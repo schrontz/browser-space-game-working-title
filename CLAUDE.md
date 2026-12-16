@@ -12,10 +12,26 @@
 ## Team
 
 - **Jan** (GitHub: schrontz) – Repo-Owner, etwas Erfahrung mit Claude und GitHub
-- **[NAME BRUDER]** (GitHub: [USERNAME]) – Einsteiger bei Claude und GitHub, lernt beides in diesem Projekt
+- **Lutz** (GitHub: LutzH17) – Einsteiger bei Claude und GitHub, lernt beides in diesem Projekt
 
 Beide schreiben Code ausschließlich mit Claude, jeder mit seinem eigenen Claude-Konto.
 Abstimmung läuft per Videocall oder Chat – Entscheidungen von dort landen in `docs/stand.md`.
+
+## Backlog
+
+- **Alle Aufgaben, Ideen und Bugs sind GitHub Issues** – nicht in `docs/stand.md` doppelt führen. Dort stehen nur Issue-Nummern (z. B. „#4 Grundgerüst“).
+- Neue Aufgabe? Issue mit passender Vorlage anlegen (Feature, Bug, Idee) und Labels setzen: Art (`feature`, `bug`, `idee`, `doku`), Bereich (`gameplay`, `grafik`, `technik`), ggf. Priorität (`prio: hoch`, `prio: später`).
+- Vor dem Start einer Aufgabe: das Issue sich selbst zuweisen und auf dem Kanban-Board nach „In Arbeit“ schieben.
+- Pull Requests verweisen auf ihr Issue mit „Schließt #NR“ in der Beschreibung – dann schließt GitHub das Issue beim Merge automatisch.
+- Ideen (Label `idee`) sind noch nicht entschieden. Nicht umsetzen, bevor sie im Call besprochen und zu einem Feature gemacht wurden.
+
+### Arbeitsweise mit Board und Issues
+
+- **Ein einziges Board.** Keine Unter-Boards – sonst liegen Karten doppelt oder werden vergessen.
+- **Große Themen als Sammel-Issues.** Für einen Bereich wie „Produktionsgebäude“ gibt es ein Sammel-Issue; die einzelnen Teile (z. B. jedes Gebäude) hängen als **Sub-Issues** darunter. So sieht man den Fortschritt pro Thema.
+- **Themen-Labels statt Unter-Boards.** Wird ein Thema groß, bekommt es ein Label wie `bereich: wirtschaft`. Im Board gibt es dafür eine gefilterte Ansicht als eigenen Tab – die wirkt wie ein Unter-Board.
+- **Ideen erst locker sammeln.** Nach jedem Call wird jede Idee ein Issue mit Label `idee`. Erst wenn wir uns entschieden haben, sie zu bauen, wird daraus ein Feature (Label ändern, „Fertig, wenn …“ ergänzen).
+- **Das Warum steht im Konzept.** Wie Dinge zusammenspielen (z. B. wie Produktionsgebäude sich gegenseitig beliefern), gehört in `docs/konzept.md`. Issues beschreiben nur die konkreten Aufgaben und verlinken auf den passenden Konzept-Abschnitt.
 
 ## Wie du mit uns arbeitest
 
@@ -27,10 +43,10 @@ Abstimmung läuft per Videocall oder Chat – Entscheidungen von dort landen in 
 
 ## Git-Regeln
 
-1. **Nie direkt auf `main` arbeiten.** Für jede Aufgabe einen eigenen Branch anlegen, z. B. `jan/spielfeld` oder `[name]/menue`.
+1. **Nie direkt auf `main` arbeiten.** Für jede Aufgabe einen eigenen Branch anlegen, z. B. `jan/spielfeld` oder `lutz/menue`.
 2. **Vor dem Start:** `main` aktualisieren (pull), dann den Branch davon abzweigen.
 3. **Fertig = Pull Request** nach `main`. Der jeweils andere schaut kurz drüber und merged.
-4. **Nicht gleichzeitig an denselben Dateien arbeiten.** Wer gerade woran arbeitet, steht in `docs/stand.md` unter „In Arbeit“.
+4. **Nicht gleichzeitig an denselben Dateien arbeiten.** Wer gerade woran arbeitet, steht in `docs/stand.md` unter „In Arbeit“ und ist am zugewiesenen Issue zu sehen.
 5. Bei einem Merge-Konflikt: anhalten, erklären, was kollidiert, und gemeinsam mit dem Menschen lösen – nicht stillschweigend eine Seite überschreiben.
 
 ## Technik
@@ -45,6 +61,7 @@ Abstimmung läuft per Videocall oder Chat – Entscheidungen von dort landen in 
 ```
 /
 ├── CLAUDE.md          ← diese Datei
+├── .github/           ← Issue-Vorlagen
 ├── index.html         ← Einstieg ins Spiel
 ├── src/               ← Spiel-Code
 ├── assets/            ← Grafiken, Sounds
@@ -55,6 +72,6 @@ Abstimmung läuft per Videocall oder Chat – Entscheidungen von dort landen in 
 
 ## Session-Ritual
 
-**Am Anfang:** `CLAUDE.md` und `docs/stand.md` lesen, kurz zusammenfassen, was offen ist, dann fragen, woran wir heute arbeiten.
+**Am Anfang:** `CLAUDE.md` und `docs/stand.md` lesen, offene Issues ansehen, kurz zusammenfassen, was offen ist, dann fragen, woran wir heute arbeiten.
 
 **Am Ende:** `docs/stand.md` aktualisieren (was erledigt wurde, was neu offen ist, was entschieden wurde) und mit committen.

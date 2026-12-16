@@ -25,6 +25,14 @@ Abstimmung läuft per Videocall oder Chat – Entscheidungen von dort landen in 
 - Pull Requests verweisen auf ihr Issue mit „Schließt #NR“ in der Beschreibung – dann schließt GitHub das Issue beim Merge automatisch.
 - Ideen (Label `idee`) sind noch nicht entschieden. Nicht umsetzen, bevor sie im Call besprochen und zu einem Feature gemacht wurden.
 
+### Arbeitsweise mit Board und Issues
+
+- **Ein einziges Board.** Keine Unter-Boards – sonst liegen Karten doppelt oder werden vergessen.
+- **Große Themen als Sammel-Issues.** Für einen Bereich wie „Produktionsgebäude“ gibt es ein Sammel-Issue; die einzelnen Teile (z. B. jedes Gebäude) hängen als **Sub-Issues** darunter. So sieht man den Fortschritt pro Thema.
+- **Themen-Labels statt Unter-Boards.** Wird ein Thema groß, bekommt es ein Label wie `bereich: wirtschaft`. Im Board gibt es dafür eine gefilterte Ansicht als eigenen Tab – die wirkt wie ein Unter-Board.
+- **Ideen erst locker sammeln.** Nach jedem Call wird jede Idee ein Issue mit Label `idee`. Erst wenn wir uns entschieden haben, sie zu bauen, wird daraus ein Feature (Label ändern, „Fertig, wenn …“ ergänzen).
+- **Das Warum steht im Konzept.** Wie Dinge zusammenspielen (z. B. wie Produktionsgebäude sich gegenseitig beliefern), gehört in `docs/konzept.md`. Issues beschreiben nur die konkreten Aufgaben und verlinken auf den passenden Konzept-Abschnitt.
+
 ## Wie du mit uns arbeitest
 
 - **Erkläre Git-Schritte kurz**, bevor du sie ausführst (Branch, Commit, Push, Pull Request). Wir sind Git-Anfänger und wollen verstehen, was passiert – ein Satz pro Schritt reicht.

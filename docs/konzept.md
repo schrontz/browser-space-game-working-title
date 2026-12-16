@@ -54,12 +54,27 @@ Arbeitsnamen (alle ❓):
 - Wie steuert man es: Förderanlagen bauen und ausbauen, Kraftwerke bauen.
 - Warum macht es Spaß: Man sieht die Zahlen wachsen und muss abwägen, wohin die Rohstoffe fließen.
 
-### Planetenoberfläche mit Bauplätzen (eigene Idee, Abgrenzung zu OGame) ❓
-- Was passiert: Jeder Planet hat eine kleine Karte aus Feldern (z. B. Sechsecke). Gebäude stehen sichtbar
-  auf Feldern. Manche Felder haben Vorkommen (z. B. „reiche Ferritader“) oder Vorläufer-Ruinen.
+### Ansichts-Ebenen (von Lutz festgelegt)
+Das Spiel hat mehrere Ebenen, zwischen denen man hinein- und herauszoomt. Vom Kleinsten zum Größten:
+
+1. **Siedlung** – hier wird gebaut, auf einer Karte aus Sechseck-Kacheln (siehe nächster Abschnitt).
+2. **Kontinent** – der Kontinent des Planeten, auf dem die Siedlung(en) liegen.
+3. **Planet** – der gesamte Planet.
+4. **Orbit** – der Raum rund um den Planeten.
+5. **Sonnensystem** – alle Planeten des Systems.
+
+Galaxien bzw. mehrere Sonnensysteme sind vorerst nicht geplant, aber für spätere Erweiterungen nicht
+ausgeschlossen.
+
+Offen ist noch, was man auf den Ebenen 2–5 jeweils tun kann (siehe „Noch offen“).
+
+### Siedlung mit Sechseck-Kacheln (eigene Idee, Abgrenzung zu OGame)
+- Was passiert: Jede Siedlung hat eine Karte aus Sechseck-Kacheln. Gebäude stehen sichtbar
+  auf Kacheln. Manche Felder haben Vorkommen (z. B. „reiche Ferritader“) oder Vorläufer-Ruinen.
   **Nachbarschaftsboni:** z. B. eine Raffinerie neben einer Plasmaquelle produziert mehr.
-- Wie steuert man es: Gebäude auf ein freies Feld setzen, später ausbauen (Stufe 1, 2, 3 …).
-- Warum macht es Spaß: Echte Aufbau-Tüftelei statt nur „nächste Stufe klicken“. Jeder Planet sieht anders aus.
+- Wie steuert man es: Gebäude auf eine freie Kachel setzen, später ausbauen (Stufe 1, 2, 3 …).
+- Warum macht es Spaß: Echte Aufbau-Tüftelei statt nur „nächste Stufe klicken“. Jede Siedlung sieht anders aus.
+- ❓ Noch offen: die Nachbarschaftsboni im Detail.
 
 ### Planeten mit Eigenschaften ❓
 - Was passiert: Planeten sind unterschiedlich – Eiswelt, Wüstenwelt, Vulkanwelt, Gasriesen-Mond … Jeder Typ
@@ -99,7 +114,7 @@ Arbeitsnamen (alle ❓):
 
 Vorschlag – so klein, dass wir es wirklich fertig bekommen:
 
-- [ ] Ein Planet mit kleiner Sechseck-Karte
+- [ ] Eine Siedlung mit kleiner Sechseck-Karte (die anderen Ebenen erstmal nur als einfache Ansicht oder noch gar nicht ❓)
 - [ ] Drei Rohstoffe + Energie, die mit der Zeit wachsen (auch wenn das Spiel geschlossen ist)
 - [ ] 4–5 Gebäudetypen (Ferritmine, Quarzitbohrer, Plasmaextraktor, Kraftwerk, Forschungslabor), ausbaubar
 - [ ] Bauzeiten in echter Zeit
@@ -111,6 +126,7 @@ Vorschlag – so klein, dass wir es wirklich fertig bekommen:
 - Forschungsbaum
 - Flotten, Expeditionen, Vorläufer-Ruinen und Artefakte
 - Mehrere Planeten und Planetentypen
+- Galaxie-Ebene / mehrere Sonnensysteme
 - Computergegner (Piraten)
 - Mehrspieler mit Server, Allianzen, Handel zwischen Spielern
 - Ereignisse (Meteoritenschauer, Sonnenstürme …)
@@ -123,7 +139,11 @@ Fragen, die wir im nächsten Call klären müssen:
 - [ ] Wie schnell soll das Spiel laufen? Echte Stunden/Tage wie bei OGame oder schneller (Minuten)?
 - [ ] Gefällt das Setting (Archen, verschwundene Vorläufer)? Namen für Sternhaufen, Vorläufer, Spiel?
 - [ ] Rohstoffnamen Ferrit / Quarzit / Plasma okay?
-- [ ] Sechseck-Karte mit Nachbarschaftsboni – ja oder lieber klassische Gebäudeliste?
+- [ ] Was macht man auf den Ebenen Kontinent, Planet, Orbit und Sonnensystem? Vorschläge von Claude:
+  Kontinent = Orte für weitere Siedlungen, Vorkommen und Ruinen; Planet = Klima/Planetentyp und mehrere
+  Kontinente; Orbit = Raumwerft, Raumstation, Flotten im Anflug; Sonnensystem = andere Planeten, Flüge, Besiedlung.
+- [ ] Kann man auf einem Planeten mehrere Siedlungen haben?
+- [ ] Welche Ebenen gehören schon in Version 1?
 - [ ] Wie viel Kampf soll es geben (Variante A, B oder C)?
 - [ ] Ist der MVP-Umfang richtig – zu viel, zu wenig?
 - [ ] Grafikstil und Farben

@@ -30,6 +30,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 |-------|--------------|-------|
 | 16.12.2026 | Repo auf GitHub als gemeinsame Basis | Beide Claudes greifen auf denselben Stand zu |
 | 16.12.2026 | Genre: Sci-Fi-Aufbauspiel, grobe Orientierung an OGame, aber keine Kopie | Gemeinsame Erinnerung an OGame |
+| 16.12.2026 | Ansichts-Ebenen: Siedlung (Sechseck-Kacheln, hier wird gebaut) → Kontinent → Planet → Orbit → Sonnensystem; Galaxien erstmal nicht | Vorschlag von Lutz |
 
 ## Bekannte Probleme
 

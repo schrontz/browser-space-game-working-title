@@ -1,0 +1,29 @@
+name: Feature
+description: Etwas Neues fürs Spiel, das wir bauen wollen
+labels: ["feature"]
+body:
+  - type: textarea
+    id: was
+    attributes:
+      label: Was soll gebaut werden?
+      description: In ein, zwei Sätzen, aus Sicht von jemandem, der spielt.
+    validations:
+      required: true
+  - type: textarea
+    id: warum
+    attributes:
+      label: Warum?
+      description: Was macht das Spiel dadurch besser oder lustiger?
+  - type: textarea
+    id: fertig
+    attributes:
+      label: Fertig, wenn …
+      description: Woran erkennen wir, dass es klappt? Am besten als Stichpunkte, die man im Browser prüfen kann.
+      placeholder: "- Das Raumschiff lässt sich mit den Pfeiltasten steuern"
+    validations:
+      required: true
+  - type: dropdown
+    id: bereich
+    attributes:
+      label: Bereich
+      options: [gameplay, grafik, technik]

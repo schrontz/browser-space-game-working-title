@@ -1,0 +1,15 @@
+name: Idee
+description: Lose Idee, z. B. aus einem Call – noch nicht entschieden
+labels: ["idee"]
+body:
+  - type: textarea
+    id: idee
+    attributes:
+      label: Die Idee
+      description: Ruhig unfertig. Entschieden wird gemeinsam im Call.
+    validations:
+      required: true
+  - type: textarea
+    id: notizen
+    attributes:
+      label: Notizen, Vorbilder, Links

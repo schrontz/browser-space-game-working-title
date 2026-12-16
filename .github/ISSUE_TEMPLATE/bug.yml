@@ -1,0 +1,27 @@
+name: Bug
+description: Etwas funktioniert nicht so, wie es soll
+labels: ["bug"]
+body:
+  - type: textarea
+    id: passiert
+    attributes:
+      label: Was passiert?
+    validations:
+      required: true
+  - type: textarea
+    id: erwartet
+    attributes:
+      label: Was sollte passieren?
+    validations:
+      required: true
+  - type: textarea
+    id: nachstellen
+    attributes:
+      label: Wie kann man es nachstellen?
+      description: Schritt für Schritt, damit Claude den Fehler selbst sehen kann.
+      placeholder: "1. Spiel öffnen\n2. …"
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      placeholder: z. B. Chrome, Firefox, Safari auf dem Handy

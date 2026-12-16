@@ -12,10 +12,18 @@
 ## Team
 
 - **Jan** (GitHub: schrontz) – Repo-Owner, etwas Erfahrung mit Claude und GitHub
-- **[NAME BRUDER]** (GitHub: [USERNAME]) – Einsteiger bei Claude und GitHub, lernt beides in diesem Projekt
+- **Lutz** (GitHub: LutzH17) – Einsteiger bei Claude und GitHub, lernt beides in diesem Projekt
 
 Beide schreiben Code ausschließlich mit Claude, jeder mit seinem eigenen Claude-Konto.
 Abstimmung läuft per Videocall oder Chat – Entscheidungen von dort landen in `docs/stand.md`.
+
+## Backlog
+
+- **Alle Aufgaben, Ideen und Bugs sind GitHub Issues** – nicht in `docs/stand.md` doppelt führen. Dort stehen nur Issue-Nummern (z. B. „#4 Grundgerüst“).
+- Neue Aufgabe? Issue mit passender Vorlage anlegen (Feature, Bug, Idee) und Labels setzen: Art (`feature`, `bug`, `idee`, `doku`), Bereich (`gameplay`, `grafik`, `technik`), ggf. Priorität (`prio: hoch`, `prio: später`).
+- Vor dem Start einer Aufgabe: das Issue sich selbst zuweisen und auf dem Kanban-Board nach „In Arbeit“ schieben.
+- Pull Requests verweisen auf ihr Issue mit „Schließt #NR“ in der Beschreibung – dann schließt GitHub das Issue beim Merge automatisch.
+- Ideen (Label `idee`) sind noch nicht entschieden. Nicht umsetzen, bevor sie im Call besprochen und zu einem Feature gemacht wurden.
 
 ## Wie du mit uns arbeitest
 
@@ -27,10 +35,10 @@ Abstimmung läuft per Videocall oder Chat – Entscheidungen von dort landen in 
 
 ## Git-Regeln
 
-1. **Nie direkt auf `main` arbeiten.** Für jede Aufgabe einen eigenen Branch anlegen, z. B. `jan/spielfeld` oder `[name]/menue`.
+1. **Nie direkt auf `main` arbeiten.** Für jede Aufgabe einen eigenen Branch anlegen, z. B. `jan/spielfeld` oder `lutz/menue`.
 2. **Vor dem Start:** `main` aktualisieren (pull), dann den Branch davon abzweigen.
 3. **Fertig = Pull Request** nach `main`. Der jeweils andere schaut kurz drüber und merged.
-4. **Nicht gleichzeitig an denselben Dateien arbeiten.** Wer gerade woran arbeitet, steht in `docs/stand.md` unter „In Arbeit“.
+4. **Nicht gleichzeitig an denselben Dateien arbeiten.** Wer gerade woran arbeitet, steht in `docs/stand.md` unter „In Arbeit“ und ist am zugewiesenen Issue zu sehen.
 5. Bei einem Merge-Konflikt: anhalten, erklären, was kollidiert, und gemeinsam mit dem Menschen lösen – nicht stillschweigend eine Seite überschreiben.
 
 ## Technik
@@ -45,6 +53,7 @@ Abstimmung läuft per Videocall oder Chat – Entscheidungen von dort landen in 
 ```
 /
 ├── CLAUDE.md          ← diese Datei
+├── .github/           ← Issue-Vorlagen
 ├── index.html         ← Einstieg ins Spiel
 ├── src/               ← Spiel-Code
 ├── assets/            ← Grafiken, Sounds
@@ -55,6 +64,6 @@ Abstimmung läuft per Videocall oder Chat – Entscheidungen von dort landen in 
 
 ## Session-Ritual
 
-**Am Anfang:** `CLAUDE.md` und `docs/stand.md` lesen, kurz zusammenfassen, was offen ist, dann fragen, woran wir heute arbeiten.
+**Am Anfang:** `CLAUDE.md` und `docs/stand.md` lesen, offene Issues ansehen, kurz zusammenfassen, was offen ist, dann fragen, woran wir heute arbeiten.
 
 **Am Ende:** `docs/stand.md` aktualisieren (was erledigt wurde, was neu offen ist, was entschieden wurde) und mit committen.

@@ -31,6 +31,7 @@ Abstimmung läuft per Videocall oder Chat – Entscheidungen von dort landen in 
 - **Große Themen als Sammel-Issues.** Für einen Bereich wie „Produktionsgebäude“ gibt es ein Sammel-Issue; die einzelnen Teile (z. B. jedes Gebäude) hängen als **Sub-Issues** darunter. So sieht man den Fortschritt pro Thema.
 - **Themen-Labels statt Unter-Boards.** Wird ein Thema groß, bekommt es ein Label wie `bereich: wirtschaft`. Im Board gibt es dafür eine gefilterte Ansicht als eigenen Tab – die wirkt wie ein Unter-Board.
 - **Ideen erst locker sammeln.** Nach jedem Call wird jede Idee ein Issue mit Label `idee`. Erst wenn wir uns entschieden haben, sie zu bauen, wird daraus ein Feature (Label ändern, „Fertig, wenn …“ ergänzen).
+- **Keine doppelten Ideen.** Bevor du ein neues Ideen-Issue anlegst, suche in den offenen und geschlossenen Issues nach ähnlichen Einträgen. Gibt es schon eins, ergänze dort einen Kommentar, statt ein neues anzulegen. Fallen trotzdem echte Dubletten auf: Wichtiges aus dem jüngeren Issue ins ältere übernehmen und das jüngere mit dem Kommentar „Duplikat von #X“ schließen (Grund „duplicate“), damit nichts verloren geht.
 - **Das Warum steht im Konzept.** Wie Dinge zusammenspielen (z. B. wie Produktionsgebäude sich gegenseitig beliefern), gehört in `docs/konzept.md`. Issues beschreiben nur die konkreten Aufgaben und verlinken auf den passenden Konzept-Abschnitt.
 
 ## Wie du mit uns arbeitest

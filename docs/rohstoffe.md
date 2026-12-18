@@ -71,6 +71,8 @@ Beispiel (Zahlen nur zur Veranschaulichung ❓):
 - Kohle und Gas sind Grundrohstoffe, die abgebaut und im Kraftwerk zu Energie verarbeitet werden.
 - Bei zu wenig Energie laufen Gebäude langsamer und die Zufriedenheit der Bewohner sinkt.
 - Nahrung ist ein Grundrohstoff, gewonnen z. B. über Treibhäuser.
+- Bei Nahrungsmangel sinkt die Zufriedenheit der Bevölkerung und damit die Produktivität.
+  Im schlimmsten Fall geht die Einwohnerzahl zurück.
 
 ## Noch offen
 
@@ -78,7 +80,7 @@ Beispiel (Zahlen nur zur Veranschaulichung ❓):
 2. Plasma war im ersten Entwurf ein Grundrohstoff. Ist es jetzt nur noch verarbeitet? (So verstanden.)
 3. Woraus werden Plastik und Legierungen hergestellt, und **welche weiteren verarbeiteten Rohstoffe** gibt es?
 4. Wie stark sinkt die Zufriedenheit bei Energiemangel, und was bewirkt das (#13)?
-5. Brauchen Wohngebäude neben Energie auch Wasser und Nahrung? Was passiert bei Nahrungsmangel?
+5. Brauchen Wohngebäude neben Energie auch Wasser? Wie viel Nahrung braucht ein Bewohner?
 6. Gibt es Lager-Obergrenzen (Lagerhallen) für die lagerbaren Rohstoffe?
 
 ## Nebengedanken für später

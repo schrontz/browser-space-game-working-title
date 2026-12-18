@@ -8,6 +8,84 @@
 > **Alle Zahlen sind nur Platzhalter ❓**, damit man das Zusammenspiel sieht. Balancing kommt später.
 > Die Gebäudenamen findet Lutz unter Vorbehalt gut so.
 
+## Überblick: der Gebäude-Forschungsbaum
+
+Pfeil = „schaltet frei“. Blau = Stufe 0 (Teil 1, Lutz' Vorschlag). Gestrichelt = spätere Stufen, nur grober Vorschlag ❓.
+Welches Gebäude genau welches freischaltet, ist für die Stufen 1–4 noch ein Platzhalter.
+
+```mermaid
+flowchart LR
+  subgraph S0["Stufe 0 – Landung (Teil 1)"]
+    direction TB
+    LK["🚀 Landekapsel<br/>Startvorrat + erstes Lager"]
+    WG["🏠 Wohngebäude"]
+    LA["📦 Lager"]
+    WR["🌬️ Windrad"]
+    KM["⚫ Kohlemine"]
+    KK["🏭 Kohlekraftwerk"]
+    FM["⛏️ Ferritmine"]
+    QB["💎 Quarzitbohrer"]
+    SB["🪨 Steinbruch"]
+    WP["💧 Wasserpumpe"]
+    TH["🌱 Treibhaus"]
+  end
+  subgraph S1["Stufe 1 – Grundindustrie ❓"]
+    direction TB
+    SW["Stahlwerk"]
+    BW["Betonwerk"]
+    GH["Glashütte"]
+    GF["Gasförderung"]
+    GK["Gaskraftwerk"]
+  end
+  subgraph S2["Stufe 2 – Erweiterte Förderung ❓"]
+    direction TB
+    SE["Seltene-Erden-Mine"]
+    OB["Ölbohrturm"]
+    KW["Kunststoffwerk"]
+    SS["Siliziumschmelze"]
+    SO["Solaranlage"]
+    GT["Geothermiekraftwerk"]
+    FI["Filter / Wasseraufbereitung"]
+  end
+  subgraph S3["Stufe 3 – Hochtechnologie ❓"]
+    direction TB
+    PW["Plasmawandler"]
+    RA["Treibstoff-Raffinerie<br/>→ Raumfahrt"]
+    SA["Sauerstoffanlage<br/>für andere Planeten"]
+    LS["Legierungsschmiede"]
+  end
+  subgraph S4["Stufe 4 – Spätes Spiel ❓"]
+    direction TB
+    DF["Deuteriumförderung"]
+    FK["Fusionskraftwerk"]
+  end
+  LK --> WG & LA & WR & KM & FM & QB & SB & WP
+  KM --> KK
+  WP --> TH
+  FM --> SW
+  SB --> BW
+  QB --> GH
+  KK --> GF
+  GF --> GK
+  SW --> SE
+  GF --> OB
+  OB --> KW
+  GH --> SS
+  SS --> SO
+  BW --> GT
+  WP --> FI
+  SE --> LS
+  GK --> PW
+  PW --> RA
+  PW --> SA
+  RA --> DF
+  DF --> FK
+  classDef s0 fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
+  classDef later fill:#f8fafc,stroke:#64748b,stroke-dasharray:4 3,color:#334155
+  class LK,WG,LA,FM,QB,SB,WP,KM,TH,KK,WR s0
+  class SW,BW,GH,GF,GK,OB,SE,KW,SS,SO,GT,FI,LS,PW,RA,SA,DF,FK later
+```
+
 ## Stufe 0 – Landung
 
 Lutz: Für Stufe 0 braucht es Gebäude für **Ferrit, Quarzit, Gestein, Wasser, Kohle, Nahrung** und **Energie**

@@ -9,7 +9,7 @@
 | Stufe | Was | Beispiele | Lagerbar? |
 |-------|-----|-----------|-----------|
 | 1. Energie | Fester Wert, der erzeugt und von Gebäuden verbraucht wird | Strom aus Kohle, Gas, Wind, Solar, Geothermie | Nein |
-| 2. Grundrohstoffe | Werden von Fördergebäuden abgebaut | Ferrit, Quarz, Wasser | Ja |
+| 2. Grundrohstoffe | Werden von Fördergebäuden abgebaut | Ferrit, Quarz, Wasser, Kohle, Gas | Ja |
 | 3. Verarbeitete Rohstoffe | Entstehen in Fabriken aus Energie und/oder Grundrohstoffen | Plasma, Plastik, Legierungen | Ja |
 
 ## 1. Energie
@@ -18,6 +18,10 @@
   und alle Gebäude zusammen dürfen höchstens so viel verbrauchen.
 - **Jedes Gebäude hat einen Energiebedarf.** Wohngebäude brauchen wenig, Rohstoff-Gebäude mehr.
 - **Quellen:** Kohle, Gas, Wind, Solar, Geothermie.
+- **Kohle und Gas sind Grundrohstoffe**, die erst abgebaut werden müssen. Erst im passenden Kraftwerkstyp
+  (Kohlekraftwerk, Gaskraftwerk) werden sie zu Energie verarbeitet.
+- **Zu wenig Energie:** Die Gebäude laufen langsamer, und die Zufriedenheit der Bewohner sinkt.
+  ❓ Vorschlag für „langsamer“: anteilig, also bei 80 % Deckung → 80 % Leistung.
 
 Beispiel (Zahlen nur zur Veranschaulichung ❓):
 
@@ -33,11 +37,9 @@ Beispiel (Zahlen nur zur Veranschaulichung ❓):
 ### Vorschläge ❓
 - **Unterschiede zwischen den Quellen**, damit die Wahl spannend ist:
   - Kohle und Gas: viel Energie, aber verschmutzen → schlechte Nachbarn für Wohngebäude (passt zu den
-    Wechselwirkungen, #12). ❓ Verbrauchen sie laufend Brennstoff?
+    Wechselwirkungen, #12). Sie verbrauchen laufend Kohle bzw. Gas.
   - Wind und Solar: sauber, aber wenig Energie pro Kachel; abhängig vom Planeten (Wüste = viel Sonne).
   - Geothermie: viel und sauber, aber nur auf besonderen Kacheln (#14) oder Vulkanwelten (#17).
-- **Zu wenig Energie:** Alle Gebäude arbeiten anteilig langsamer (bei 80 % Deckung → 80 % Leistung).
-  Alternative: Man legt selbst fest, welche Gebäude zuerst abgeschaltet werden.
 
 ## 2. Grundrohstoffe
 
@@ -46,6 +48,8 @@ Beispiel (Zahlen nur zur Veranschaulichung ❓):
 | Ferrit | Baumetall, für fast alle Gebäude und Schiffe | Ferritmine |
 | Quarz | Elektronik, Forschung, Solarzellen | Quarzbohrer |
 | Wasser | Bewohner, Kühlung, Herstellung von Plasma | Wasserpumpe / Eisförderung |
+| Kohle | Brennstoff für Kohlekraftwerke | Kohlemine |
+| Gas | Brennstoff für Gaskraftwerke, ❓ Ausgangsstoff für Plastik | Gasförderung |
 
 - Die Fördergebäude brauchen Energie (siehe oben).
 
@@ -60,13 +64,17 @@ Beispiel (Zahlen nur zur Veranschaulichung ❓):
 - **Idee ❓: Plasma als „Energiespeicher“.** Weil Energie nicht lagerbar ist, wird überschüssige Energie
   in Plasma umgewandelt und so haltbar gemacht. Dann hat ein Energieüberschuss immer einen Nutzen.
 
+## Entschieden (Lutz, 18.12.2026)
+
+- Kohle und Gas sind Grundrohstoffe, die abgebaut und im Kraftwerk zu Energie verarbeitet werden.
+- Bei zu wenig Energie laufen Gebäude langsamer und die Zufriedenheit der Bewohner sinkt.
+
 ## Noch offen
 
-1. Sind Kohle und Gas **eigene Grundrohstoffe**, die man erst fördern muss, oder nur die Art des Kraftwerks?
-2. Heißt es **Quarz** oder **Quarzit** (im ersten Entwurf stand Quarzit)?
-3. Plasma war im ersten Entwurf ein Grundrohstoff. Ist es jetzt nur noch verarbeitet? (So verstanden.)
-4. Was passiert bei zu wenig Energie: alles langsamer oder gezieltes Abschalten?
-5. Woraus werden Plastik und Legierungen hergestellt?
-6. Gibt es weitere Rohstoffe, z. B. **Nahrung** für die Bewohner (#13)?
-7. Brauchen Wohngebäude neben Energie auch Wasser (und Nahrung)?
-8. Gibt es Lager-Obergrenzen (Lagerhallen) für die lagerbaren Rohstoffe?
+1. Heißt es **Quarz** oder **Quarzit** (im ersten Entwurf stand Quarzit)?
+2. Plasma war im ersten Entwurf ein Grundrohstoff. Ist es jetzt nur noch verarbeitet? (So verstanden.)
+3. Woraus werden Plastik und Legierungen hergestellt, und **welche weiteren verarbeiteten Rohstoffe** gibt es?
+4. Wie stark sinkt die Zufriedenheit bei Energiemangel, und was bewirkt das (#13)?
+5. Gibt es weitere Rohstoffe, z. B. **Nahrung** für die Bewohner (#13)?
+6. Brauchen Wohngebäude neben Energie auch Wasser (und Nahrung)?
+7. Gibt es Lager-Obergrenzen (Lagerhallen) für die lagerbaren Rohstoffe?

@@ -9,7 +9,7 @@
 | Stufe | Was | Beispiele | Lagerbar? |
 |-------|-----|-----------|-----------|
 | 1. Energie | Fester Wert, der erzeugt und von Gebäuden verbraucht wird | Strom aus Kohle, Gas, Wind, Solar, Geothermie | Nein |
-| 2. Grundrohstoffe | Werden von Fördergebäuden abgebaut oder angebaut | Ferrit, Quarzit, Wasser, Kohle, Gas, Nahrung, Gestein, Seltene Erden, Sauerstoff, Deuterium | Ja |
+| 2. Grundrohstoffe | Werden von Fördergebäuden abgebaut oder angebaut | Ferrit, Quarzit, Wasser, Kohle, Gas, Öl, Nahrung, Gestein, Seltene Erden, Sauerstoff, Deuterium | Ja |
 | 3. Verarbeitete Rohstoffe | Entstehen in Fabriken aus Energie und/oder Grundrohstoffen | Plasma, Plastik, Stahl, Legierungen, Glas, Silizium, Beton, Treibstoff | Ja |
 
 ## 1. Energie
@@ -17,7 +17,7 @@
 - Energie ist **kein Vorrat**, sondern eine feste Menge: Die Kraftwerke erzeugen z. B. 500 Energie,
   und alle Gebäude zusammen dürfen höchstens so viel verbrauchen.
 - **Jedes Gebäude hat einen Energiebedarf.** Wohngebäude brauchen wenig, Rohstoff-Gebäude mehr.
-- **Quellen:** Kohle, Gas, Wind, Solar, Geothermie.
+- **Quellen:** Kohle, Gas, Wind, Solar, Geothermie, später Fusion (Deuterium).
 - **Kohle und Gas sind Grundrohstoffe**, die erst abgebaut werden müssen. Erst im passenden Kraftwerkstyp
   (Kohlekraftwerk, Gaskraftwerk) werden sie zu Energie verarbeitet.
 - **Zu wenig Energie:** Die Gebäude laufen langsamer, und die Zufriedenheit der Bewohner sinkt.
@@ -50,6 +50,7 @@ Beispiel (Zahlen nur zur Veranschaulichung ❓):
 | Wasser | Bewohner, Kühlung, Herstellung von Plasma | Wasserpumpe / Eisförderung |
 | Kohle | Brennstoff für Kohlekraftwerke | Kohlemine |
 | Gas | Brennstoff für Gaskraftwerke | Gasförderung |
+| Öl | Ausgangsstoff für Plastik | Ölbohrturm; erst in der Mitte des Forschungsbaums abbaubar (vor Deuterium) |
 | Nahrung | Versorgung der Bewohner | Treibhaus (❓ weitere Gebäude) |
 | Gestein | Billiger Massenrohstoff für den Bau | ❓ Steinbruch |
 | Seltene Erden | Knapp, nur an bestimmten Orten; für Hightech und spätere Forschung | ❓ Spezialmine auf besonderen Kacheln (#14) |
@@ -75,6 +76,47 @@ Beispiel (Zahlen nur zur Veranschaulichung ❓):
 - **Idee ❓: Plasma als „Energiespeicher“.** Weil Energie nicht lagerbar ist, wird überschüssige Energie
   in Plasma umgewandelt und so haltbar gemacht. Dann hat ein Energieüberschuss immer einen Nutzen.
 
+## 4. Freischaltung: Rohstoff-Forschungsbaum ❓
+
+> Entwurf von Claude, noch nicht entschieden. Fest stehen nur: Öl kommt in der Mitte, Deuterium ganz spät.
+> Jede Stufe wird durch Forschung freigeschaltet und baut auf der vorherigen auf.
+
+```
+STUFE 0 – Landung (von Anfang an da)
+  Abbau:     Ferrit, Quarzit, Gestein, Wasser, Kohle
+  Anbau:     Nahrung (Treibhaus)
+  Gewinnung: Sauerstoff (aus Wasser)
+  Energie:   Kohlekraftwerk, Windrad
+        │
+        ▼
+STUFE 1 – Grundindustrie
+  Verarbeitung: Stahl (Ferrit + Kohle), Beton (Gestein + Wasser), Glas (Quarzit)
+  Abbau:        Gas
+  Energie:      Gaskraftwerk
+        │
+        ▼
+STUFE 2 – Erweiterte Förderung
+  Abbau:        Öl, Seltene Erden (nur auf besonderen Kacheln)
+  Verarbeitung: Plastik (Kohle bzw. Öl + ?), Silizium (Quarzit)
+  Energie:      Solaranlage (braucht Glas + Silizium), Geothermie
+        │
+        ▼
+STUFE 3 – Hochtechnologie
+  Verarbeitung: Legierungen (Stahl + Seltene Erden), Plasma (aus Energie)
+                Treibstoff (Gas oder Plasma) → öffnet die Raumfahrt
+        │
+        ▼
+STUFE 4 – Spätes Spiel
+  Abbau:   Deuterium
+  Energie: Fusionskraftwerk (Deuterium)
+```
+
+Gedanken dahinter:
+- Am Anfang reichen einfache Rohstoffe und schmutzige, billige Energie (Kohle). Saubere Energie kommt später
+  und belohnt das Forschen.
+- Jede Stufe nutzt Rohstoffe der vorherigen (z. B. Solar braucht Glas und Silizium, Legierungen brauchen Stahl).
+- Treibstoff am Ende von Stufe 3 verbindet den Rohstoffbaum mit Flotten und Expeditionen (#19).
+
 ## Entschieden (Lutz, 18.12.2026)
 
 - Kohle und Gas sind Grundrohstoffe, die abgebaut und im Kraftwerk zu Energie verarbeitet werden.
@@ -86,6 +128,7 @@ Beispiel (Zahlen nur zur Veranschaulichung ❓):
 - Rezepte: Stahl = Ferrit + Kohle, Legierungen = Stahl oder Ferrit + Seltene Erden, Glas = Quarzit,
   Beton = Gestein + Wasser, Treibstoff = Gas oder Plasma. Plastik entsteht aus Kohle bzw. Öl plus etwas Weiterem.
 - Der Rohstoff heißt **Quarzit** (Eigenname).
+- **Öl** ist ein eigener Grundrohstoff wie Kohle. Abbaubar erst später, aber früher als Deuterium.
 - **Medizin ist kein Rohstoff**, sondern eine Forschung im Forschungsbaum, die die Zufriedenheit der
   Bevölkerung dauerhaft erhöht.
 - Bei Nahrungsmangel sinkt die Zufriedenheit der Bevölkerung und damit die Produktivität.
@@ -94,7 +137,7 @@ Beispiel (Zahlen nur zur Veranschaulichung ❓):
 ## Noch offen
 
 1. Plasma war im ersten Entwurf ein Grundrohstoff. Ist es jetzt nur noch verarbeitet? (So verstanden.)
-2. Plastik: Was kommt außer Kohle bzw. Öl noch dazu? Wird **Öl** ein eigener Grundrohstoff?
+2. Plastik: Was kommt außer Kohle bzw. Öl noch dazu?
 3. Silizium aus Quarzit: so übernehmen?
 4. Wie stark sinkt die Zufriedenheit bei Energiemangel, und was bewirkt das (#13)?
 5. Brauchen Wohngebäude neben Energie auch Wasser? Wie viel Nahrung braucht ein Bewohner?

@@ -9,7 +9,7 @@
 | Stufe | Was | Beispiele | Lagerbar? |
 |-------|-----|-----------|-----------|
 | 1. Energie | Fester Wert, der erzeugt und von Gebäuden verbraucht wird | Strom aus Kohle, Gas, Wind, Solar, Geothermie | Nein |
-| 2. Grundrohstoffe | Werden von Fördergebäuden abgebaut | Ferrit, Quarz, Wasser, Kohle, Gas | Ja |
+| 2. Grundrohstoffe | Werden von Fördergebäuden abgebaut oder angebaut | Ferrit, Quarz, Wasser, Kohle, Gas, Nahrung | Ja |
 | 3. Verarbeitete Rohstoffe | Entstehen in Fabriken aus Energie und/oder Grundrohstoffen | Plasma, Plastik, Legierungen | Ja |
 
 ## 1. Energie
@@ -50,8 +50,10 @@ Beispiel (Zahlen nur zur Veranschaulichung ❓):
 | Wasser | Bewohner, Kühlung, Herstellung von Plasma | Wasserpumpe / Eisförderung |
 | Kohle | Brennstoff für Kohlekraftwerke | Kohlemine |
 | Gas | Brennstoff für Gaskraftwerke, ❓ Ausgangsstoff für Plastik | Gasförderung |
+| Nahrung | Versorgung der Bewohner | Treibhaus (❓ weitere Gebäude) |
 
 - Die Fördergebäude brauchen Energie (siehe oben).
+- **Nahrung** ist ein wichtiger Grundrohstoff und wird z. B. in Treibhäusern gewonnen.
 
 ## 3. Verarbeitete Rohstoffe
 
@@ -68,6 +70,7 @@ Beispiel (Zahlen nur zur Veranschaulichung ❓):
 
 - Kohle und Gas sind Grundrohstoffe, die abgebaut und im Kraftwerk zu Energie verarbeitet werden.
 - Bei zu wenig Energie laufen Gebäude langsamer und die Zufriedenheit der Bewohner sinkt.
+- Nahrung ist ein Grundrohstoff, gewonnen z. B. über Treibhäuser.
 
 ## Noch offen
 
@@ -75,6 +78,10 @@ Beispiel (Zahlen nur zur Veranschaulichung ❓):
 2. Plasma war im ersten Entwurf ein Grundrohstoff. Ist es jetzt nur noch verarbeitet? (So verstanden.)
 3. Woraus werden Plastik und Legierungen hergestellt, und **welche weiteren verarbeiteten Rohstoffe** gibt es?
 4. Wie stark sinkt die Zufriedenheit bei Energiemangel, und was bewirkt das (#13)?
-5. Gibt es weitere Rohstoffe, z. B. **Nahrung** für die Bewohner (#13)?
-6. Brauchen Wohngebäude neben Energie auch Wasser (und Nahrung)?
-7. Gibt es Lager-Obergrenzen (Lagerhallen) für die lagerbaren Rohstoffe?
+5. Brauchen Wohngebäude neben Energie auch Wasser und Nahrung? Was passiert bei Nahrungsmangel?
+6. Gibt es Lager-Obergrenzen (Lagerhallen) für die lagerbaren Rohstoffe?
+
+## Nebengedanken für später
+
+- **Bevorzugte Nahrungsarten:** Bewohner könnten bestimmte Nahrungsarten bevorzugen (z. B. pflanzlich,
+  tierisch). Nur als Gedanke festgehalten, noch nicht entschieden.

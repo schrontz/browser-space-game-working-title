@@ -9,7 +9,7 @@
 | Stufe | Was | Beispiele | Lagerbar? |
 |-------|-----|-----------|-----------|
 | 1. Energie | Fester Wert, der erzeugt und von Gebäuden verbraucht wird | Strom aus Kohle, Gas, Wind, Solar, Geothermie | Nein |
-| 2. Grundrohstoffe | Werden von Fördergebäuden abgebaut oder angebaut | Ferrit, Quarz, Wasser, Kohle, Gas, Nahrung, Gestein, Seltene Erden, Sauerstoff, Deuterium | Ja |
+| 2. Grundrohstoffe | Werden von Fördergebäuden abgebaut oder angebaut | Ferrit, Quarzit, Wasser, Kohle, Gas, Nahrung, Gestein, Seltene Erden, Sauerstoff, Deuterium | Ja |
 | 3. Verarbeitete Rohstoffe | Entstehen in Fabriken aus Energie und/oder Grundrohstoffen | Plasma, Plastik, Stahl, Legierungen, Glas, Silizium, Beton, Treibstoff | Ja |
 
 ## 1. Energie
@@ -46,10 +46,10 @@ Beispiel (Zahlen nur zur Veranschaulichung ❓):
 | Rohstoff | Wofür (Vorschlag ❓) | Gewonnen durch |
 |----------|---------------------|----------------|
 | Ferrit | Baumetall, für fast alle Gebäude und Schiffe | Ferritmine |
-| Quarz | Elektronik, Forschung, Solarzellen | Quarzbohrer |
+| Quarzit | Elektronik, Forschung, Solarzellen | Quarzitbohrer |
 | Wasser | Bewohner, Kühlung, Herstellung von Plasma | Wasserpumpe / Eisförderung |
 | Kohle | Brennstoff für Kohlekraftwerke | Kohlemine |
-| Gas | Brennstoff für Gaskraftwerke, ❓ Ausgangsstoff für Plastik | Gasförderung |
+| Gas | Brennstoff für Gaskraftwerke | Gasförderung |
 | Nahrung | Versorgung der Bewohner | Treibhaus (❓ weitere Gebäude) |
 | Gestein | Billiger Massenrohstoff für den Bau | ❓ Steinbruch |
 | Seltene Erden | Knapp, nur an bestimmten Orten; für Hightech und spätere Forschung | ❓ Spezialmine auf besonderen Kacheln (#14) |
@@ -61,16 +61,16 @@ Beispiel (Zahlen nur zur Veranschaulichung ❓):
 
 ## 3. Verarbeitete Rohstoffe
 
-| Rohstoff | Hergestellt aus (Vorschlag ❓) | Wofür (Vorschlag ❓) |
+| Rohstoff | Hergestellt aus | Wofür (Vorschlag ❓) |
 |----------|-------------------------------|---------------------|
 | Plasma | Energie (Lutz), ❓ plus Wasser | Hochtechnologie, ❓ Ausgangsstoff für Treibstoff |
-| Plastik | ❓ Gas + Energie | Wohngebäude, Einrichtung, leichte Bauteile |
-| Stahl | ❓ Ferrit + Kohle | Tragende Bauteile, größere Gebäude |
-| Legierungen | ❓ Stahl oder Ferrit + Seltene Erden | Schiffsrümpfe, Hightech-Gebäude, Ausbaustufen |
-| Glas | ❓ Quarz (+ Energie) | Treibhäuser, Solarzellen, Kuppeln |
-| Silizium | ❓ Quarz (+ Energie) | Elektronik, Computer, Forschung |
-| Beton | ❓ Gestein + Wasser | Fundamente, Massenbau, Wohngebäude |
-| Treibstoff | ❓ Gas oder Plasma | Raumschiffe und Flotten |
+| Plastik | Kohle bzw. Öl + ❓ (noch offen) | Wohngebäude, Einrichtung, leichte Bauteile |
+| Stahl | Ferrit + Kohle | Tragende Bauteile, größere Gebäude |
+| Legierungen | Stahl oder Ferrit + Seltene Erden | Schiffsrümpfe, Hightech-Gebäude, Ausbaustufen |
+| Glas | Quarzit (+ Energie) | Treibhäuser, Solarzellen, Kuppeln |
+| Silizium | ❓ Quarzit (+ Energie) | Elektronik, Computer, Forschung |
+| Beton | Gestein + Wasser | Fundamente, Massenbau, Wohngebäude |
+| Treibstoff | Gas oder Plasma | Raumschiffe und Flotten |
 
 - **Idee ❓: Plasma als „Energiespeicher“.** Weil Energie nicht lagerbar ist, wird überschüssige Energie
   in Plasma umgewandelt und so haltbar gemacht. Dann hat ein Energieüberschuss immer einen Nutzen.
@@ -83,6 +83,9 @@ Beispiel (Zahlen nur zur Veranschaulichung ❓):
 - Weitere Grundrohstoffe: Gestein, Seltene Erden, Sauerstoff und Deuterium. Deuterium kann man erst spät
   im Forschungsbaum abbauen.
 - Verarbeitete Rohstoffe: Plasma, Plastik, Stahl, Legierungen, Glas, Silizium, Beton, Treibstoff.
+- Rezepte: Stahl = Ferrit + Kohle, Legierungen = Stahl oder Ferrit + Seltene Erden, Glas = Quarzit,
+  Beton = Gestein + Wasser, Treibstoff = Gas oder Plasma. Plastik entsteht aus Kohle bzw. Öl plus etwas Weiterem.
+- Der Rohstoff heißt **Quarzit** (Eigenname).
 - **Medizin ist kein Rohstoff**, sondern eine Forschung im Forschungsbaum, die die Zufriedenheit der
   Bevölkerung dauerhaft erhöht.
 - Bei Nahrungsmangel sinkt die Zufriedenheit der Bevölkerung und damit die Produktivität.
@@ -90,9 +93,9 @@ Beispiel (Zahlen nur zur Veranschaulichung ❓):
 
 ## Noch offen
 
-1. Heißt es **Quarz** oder **Quarzit** (im ersten Entwurf stand Quarzit)?
-2. Plasma war im ersten Entwurf ein Grundrohstoff. Ist es jetzt nur noch verarbeitet? (So verstanden.)
-3. Stimmen die vorgeschlagenen „Rezepte“ der verarbeiteten Rohstoffe (Tabelle oben)?
+1. Plasma war im ersten Entwurf ein Grundrohstoff. Ist es jetzt nur noch verarbeitet? (So verstanden.)
+2. Plastik: Was kommt außer Kohle bzw. Öl noch dazu? Wird **Öl** ein eigener Grundrohstoff?
+3. Silizium aus Quarzit: so übernehmen?
 4. Wie stark sinkt die Zufriedenheit bei Energiemangel, und was bewirkt das (#13)?
 5. Brauchen Wohngebäude neben Energie auch Wasser? Wie viel Nahrung braucht ein Bewohner?
 6. Gibt es Lager-Obergrenzen (Lagerhallen) für die lagerbaren Rohstoffe?

@@ -11,7 +11,7 @@ Wer arbeitet gerade woran? (Verhindert, dass zwei Claudes dieselben Dateien anfa
 
 | Wer | Was | Branch | Betroffene Dateien |
 |-----|-----|--------|--------------------|
-| –   | –   | –      | –                  |
+| Lutz (mit Claude) | Vorschlag: Gebäude für Rohstoffe, Stufe 0 (zum Besprechen mit Jan) | `claude/project-thread-cfefda` | `docs/gebaeude.md`, `docs/rohstoffe.md` |
 
 ## Als Nächstes
 

@@ -54,7 +54,7 @@ Beispiel (Zahlen nur zur Veranschaulichung ❓):
 | Nahrung | Versorgung der Bewohner | Treibhaus (❓ weitere Gebäude) |
 | Gestein | Billiger Massenrohstoff für den Bau | ❓ Steinbruch |
 | Seltene Erden | Knapp, nur an bestimmten Orten; für Hightech und spätere Forschung | ❓ Spezialmine auf besonderen Kacheln (#14) |
-| Sauerstoff | Atemluft; Wohngebäude brauchen ihn | Gewonnen aus Wasser oder Pflanzen (❓ Elektrolyseanlage, Treibhaus) |
+| Sauerstoff | Atemluft; Wohngebäude brauchen ihn | Auf dem Startplanet reichlich vorhanden. Eigenes Gebäude erst in Stufe 3 (Hochtechnologie), für die Besiedlung anderer Planeten (❓ z. B. Elektrolyseanlage aus Wasser) |
 | Deuterium | Brennstoff für ein starkes Kraftwerk später im Spiel (Fusion) | Erst spät im Forschungsbaum abbaubar |
 
 - Die Fördergebäude brauchen Energie (siehe oben).
@@ -85,7 +85,6 @@ Beispiel (Zahlen nur zur Veranschaulichung ❓):
 STUFE 0 – Landung (von Anfang an da)
   Abbau:     Ferrit, Quarzit, Gestein, Wasser, Kohle
   Anbau:     Nahrung (Treibhaus)
-  Gewinnung: Sauerstoff (je nach Planet)
   Energie:   Kohlekraftwerk, Windrad
         │
         ▼
@@ -104,6 +103,7 @@ STUFE 2 – Erweiterte Förderung
 STUFE 3 – Hochtechnologie
   Verarbeitung: Legierungen (Stahl + Seltene Erden), Plasma (aus Energie)
                 Treibstoff (Gas oder Plasma) → öffnet die Raumfahrt
+  Gewinnung:    Sauerstoff (Gebäude nötig für die Besiedlung anderer Planeten)
         │
         ▼
 STUFE 4 – Spätes Spiel
@@ -141,6 +141,7 @@ Gedanken dahinter:
   selbst eine Ressource.
 - **Wohngebäude brauchen Wasser und Sauerstoff.** Auf dem Startplaneten ist Sauerstoff so reichlich da, dass
   man ihn nicht abbauen muss. Wasser dagegen muss man von Anfang an gewinnen.
+  Ein Gebäude zur Sauerstoffgewinnung kommt erst in Stufe 3 (Hochtechnologie), wenn man andere Planeten besiedeln will.
 
 ## 8. Erschöpfung der Vorkommen
 
@@ -177,6 +178,8 @@ Gedanken dahinter:
 - Vorkommen erschöpfen sich, aber erst im späten Spiel.
 - Umwelt und Verschmutzung als wichtiger Faktor, mit Gegenmitteln wie Wasseraufbereitung und Filtern.
 - Währung und Handel kommen erst sehr spät (siehe unten).
+- **Sauerstoffgewinnung** als Gebäude erst in Stufe 3 (Hochtechnologie), für die Besiedlung anderer Planeten.
+- Gebäude für die Rohstoffe: siehe `docs/gebaeude.md`.
 
 ## Noch offen
 
@@ -184,8 +187,8 @@ Gedanken dahinter:
 2. Plastik: Was kommt außer Kohle bzw. Öl noch dazu?
 3. Silizium aus Quarzit: so übernehmen?
 4. Wie stark sinkt die Zufriedenheit bei Energiemangel, und was bewirkt das (#13)?
-5. Wie viel Nahrung, Wasser und Sauerstoff braucht ein Bewohner?
-6. Wie viele Arbeitskräfte braucht ein Gebäude, und was passiert bei zu wenigen?
+5. Wie viel Nahrung, Wasser und Sauerstoff braucht ein Bewohner? → Vorschlag in `docs/gebaeude.md`
+6. Wie viele Arbeitskräfte braucht ein Gebäude, und was passiert bei zu wenigen? → Vorschlag in `docs/gebaeude.md`
 
 ## Nebengedanken für später
 

@@ -76,16 +76,16 @@ Beispiel (Zahlen nur zur Veranschaulichung ❓):
 - **Idee ❓: Plasma als „Energiespeicher“.** Weil Energie nicht lagerbar ist, wird überschüssige Energie
   in Plasma umgewandelt und so haltbar gemacht. Dann hat ein Energieüberschuss immer einen Nutzen.
 
-## 4. Freischaltung: Rohstoff-Forschungsbaum ❓
+## 4. Freischaltung: Rohstoff-Forschungsbaum
 
-> Entwurf von Claude, noch nicht entschieden. Fest stehen nur: Öl kommt in der Mitte, Deuterium ganz spät.
-> Jede Stufe wird durch Forschung freigeschaltet und baut auf der vorherigen auf.
+> Stufenfolge von Lutz bestätigt (18.12.2026). Jede Stufe wird durch Forschung freigeschaltet und baut auf
+> der vorherigen auf. Die genaue Zuordnung einzelner Rohstoffe zu Stufen kann sich noch verschieben.
 
 ```
 STUFE 0 – Landung (von Anfang an da)
   Abbau:     Ferrit, Quarzit, Gestein, Wasser, Kohle
   Anbau:     Nahrung (Treibhaus)
-  Gewinnung: Sauerstoff (aus Wasser)
+  Gewinnung: Sauerstoff (je nach Planet)
   Energie:   Kohlekraftwerk, Windrad
         │
         ▼
@@ -111,11 +111,23 @@ STUFE 4 – Spätes Spiel
   Energie: Fusionskraftwerk (Deuterium)
 ```
 
+**Einstieg über den Kampagnenmodus (Tutorial, #28):** Man landet mit einem Startvorrat an Rohstoffen und baut
+damit zuerst die Grundgebäude (Stufe 0). So kommt man an alles, was die Grundindustrie braucht: Stahl, Beton,
+Glas und Energie. Von dort geht es weiter zur erweiterten Förderung und dann zur Hochtechnologie.
+
 Gedanken dahinter:
 - Am Anfang reichen einfache Rohstoffe und schmutzige, billige Energie (Kohle). Saubere Energie kommt später
   und belohnt das Forschen.
 - Jede Stufe nutzt Rohstoffe der vorherigen (z. B. Solar braucht Glas und Silizium, Legierungen brauchen Stahl).
 - Treibstoff am Ende von Stufe 3 verbindet den Rohstoffbaum mit Flotten und Expeditionen (#19).
+
+## 5. Rohstoffvorkommen je nach Planet
+
+- Welche Rohstoffe es gibt und wie viel, hängt von der **Beschaffenheit des Planeten** ab (#17).
+  Das gilt z. B. auch für Sauerstoff.
+- Der **Startplanet** liegt in einer Art Exozone: Dort gibt es von allem etwas, in einem ausgewogenen Maß.
+- Bei der **Besiedlung anderer Planeten** werden die Vorkommen zum Entscheidungsfaktor: Planeten unterscheiden
+  sich darin, was es dort gibt.
 
 ## Entschieden (Lutz, 18.12.2026)
 
@@ -128,6 +140,8 @@ Gedanken dahinter:
 - Rezepte: Stahl = Ferrit + Kohle, Legierungen = Stahl oder Ferrit + Seltene Erden, Glas = Quarzit,
   Beton = Gestein + Wasser, Treibstoff = Gas oder Plasma. Plastik entsteht aus Kohle bzw. Öl plus etwas Weiterem.
 - Der Rohstoff heißt **Quarzit** (Eigenname).
+- Rohstoff-Forschungsbaum mit den Stufen 0 (Landung) bis 4 (Spätes Spiel), Einstieg über den Kampagnenmodus.
+- Rohstoffvorkommen hängen vom Planeten ab; der Startplanet ist ausgewogen.
 - **Öl** ist ein eigener Grundrohstoff wie Kohle. Abbaubar erst später, aber früher als Deuterium.
 - **Medizin ist kein Rohstoff**, sondern eine Forschung im Forschungsbaum, die die Zufriedenheit der
   Bevölkerung dauerhaft erhöht.

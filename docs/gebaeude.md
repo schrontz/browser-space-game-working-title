@@ -1,4 +1,6 @@
-# Gebäude für Rohstoffe (Entwurf)
+# Gebäude-Forschungsbaum (Entwurf)
+
+**Teil 1: Stufe 0 – Landung.** Weitere Stufen folgen als eigene Teile.
 
 > Stand 18.12.2026. Grundlage: `docs/rohstoffe.md` (Rohstoff-Forschungsbaum, Energie, Lager, Bevölkerung, Umwelt).
 > **Nichts hiervon ist schon entschieden.** Das sind Lutz' Gedanken, mit Claude ausgearbeitet, als Vorschlag

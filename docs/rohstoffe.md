@@ -1,8 +1,8 @@
 # Rohstoffsystem (Entwurf)
 
 > Stand 18.12.2026. Grundlage: Lutz' Beschreibung im Thread „Rohstoffsystem ausarbeiten“.
-> Was Lutz festgelegt hat, steht ohne Markierung. Alles mit ❓ ist ein Vorschlag von Claude und muss
-> mit Jan besprochen werden. Soll später den Abschnitt „Rohstoffe“ in `docs/konzept.md` und Issue #16 ersetzen.
+> **Nichts hiervon ist schon entschieden.** Das sind Lutz' Gedanken, mit Claude ausgearbeitet, als Vorschlag
+> zum gemeinsamen Besprechen mit Jan. Ohne Markierung = Lutz' Vorschlag. Mit ❓ = zusätzlicher Vorschlag von Claude. Soll später den Abschnitt „Rohstoffe“ in `docs/konzept.md` und Issue #16 ersetzen.
 
 ## Überblick: drei Stufen
 
@@ -78,7 +78,7 @@ Beispiel (Zahlen nur zur Veranschaulichung ❓):
 
 ## 4. Freischaltung: Rohstoff-Forschungsbaum
 
-> Stufenfolge von Lutz bestätigt (18.12.2026). Jede Stufe wird durch Forschung freigeschaltet und baut auf
+> Stufenfolge: Lutz' Vorschlag (18.12.2026), mit Jan abzustimmen. Jede Stufe wird durch Forschung freigeschaltet und baut auf
 > der vorherigen auf. Die genaue Zuordnung einzelner Rohstoffe zu Stufen kann sich noch verschieben.
 
 ```
@@ -129,7 +129,7 @@ Gedanken dahinter:
 - Bei der **Besiedlung anderer Planeten** werden die Vorkommen zum Entscheidungsfaktor: Planeten unterscheiden
   sich darin, was es dort gibt.
 
-## Entschieden (Lutz, 18.12.2026)
+## Lutz' Vorschläge auf einen Blick (18.12.2026, mit Jan abzustimmen)
 
 - Kohle und Gas sind Grundrohstoffe, die abgebaut und im Kraftwerk zu Energie verarbeitet werden.
 - Bei zu wenig Energie laufen Gebäude langsamer und die Zufriedenheit der Bewohner sinkt.

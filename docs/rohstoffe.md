@@ -9,7 +9,7 @@
 | Stufe | Was | Beispiele | Lagerbar? |
 |-------|-----|-----------|-----------|
 | 1. Energie | Fester Wert, der erzeugt und von Gebäuden verbraucht wird | Strom aus Kohle, Gas, Wind, Solar, Geothermie | Nein |
-| 2. Grundrohstoffe | Werden von Fördergebäuden abgebaut oder angebaut | Ferrit, Quarz, Wasser, Kohle, Gas, Nahrung | Ja |
+| 2. Grundrohstoffe | Werden von Fördergebäuden abgebaut oder angebaut | Ferrit, Quarz, Wasser, Kohle, Gas, Nahrung, Gestein, Seltene Erden, Sauerstoff, Deuterium | Ja |
 | 3. Verarbeitete Rohstoffe | Entstehen in Fabriken aus Energie und/oder Grundrohstoffen | Plasma, Plastik, Legierungen | Ja |
 
 ## 1. Energie
@@ -51,6 +51,10 @@ Beispiel (Zahlen nur zur Veranschaulichung ❓):
 | Kohle | Brennstoff für Kohlekraftwerke | Kohlemine |
 | Gas | Brennstoff für Gaskraftwerke, ❓ Ausgangsstoff für Plastik | Gasförderung |
 | Nahrung | Versorgung der Bewohner | Treibhaus (❓ weitere Gebäude) |
+| Gestein | Billiger Massenrohstoff für den Bau | ❓ Steinbruch |
+| Seltene Erden | Knapp, nur an bestimmten Orten; für Hightech und spätere Forschung | ❓ Spezialmine auf besonderen Kacheln (#14) |
+| Sauerstoff | Atemluft; Wohngebäude brauchen ihn | Gewonnen aus Wasser oder Pflanzen (❓ Elektrolyseanlage, Treibhaus) |
+| Deuterium | Brennstoff für ein starkes Kraftwerk später im Spiel (Fusion) | Erst spät im Forschungsbaum abbaubar |
 
 - Die Fördergebäude brauchen Energie (siehe oben).
 - **Nahrung** ist ein wichtiger Grundrohstoff und wird z. B. in Treibhäusern gewonnen.
@@ -71,6 +75,8 @@ Beispiel (Zahlen nur zur Veranschaulichung ❓):
 - Kohle und Gas sind Grundrohstoffe, die abgebaut und im Kraftwerk zu Energie verarbeitet werden.
 - Bei zu wenig Energie laufen Gebäude langsamer und die Zufriedenheit der Bewohner sinkt.
 - Nahrung ist ein Grundrohstoff, gewonnen z. B. über Treibhäuser.
+- Weitere Grundrohstoffe: Gestein, Seltene Erden, Sauerstoff und Deuterium. Deuterium kann man erst spät
+  im Forschungsbaum abbauen.
 - Bei Nahrungsmangel sinkt die Zufriedenheit der Bevölkerung und damit die Produktivität.
   Im schlimmsten Fall geht die Einwohnerzahl zurück.
 

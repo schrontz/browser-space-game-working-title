@@ -4,6 +4,7 @@
 > **Nichts hiervon ist schon entschieden.** Das sind Lutz' Gedanken, mit Claude ausgearbeitet, als Vorschlag
 > zum gemeinsamen Besprechen mit Jan. Ohne Markierung = Lutz' Vorschlag. Mit ❓ = zusätzlicher Vorschlag von Claude.
 > **Alle Zahlen sind nur Platzhalter ❓**, damit man das Zusammenspiel sieht. Balancing kommt später.
+> Die Gebäudenamen findet Lutz unter Vorbehalt gut so.
 
 ## Stufe 0 – Landung
 
@@ -13,7 +14,7 @@ erst in Stufe 3 (Hochtechnologie), wenn man andere Planeten besiedelt.
 
 ### Fördergebäude und Kraftwerke
 
-Werte pro Zyklus ❓ (z. B. eine Spielminute, noch offen).
+Werte pro Zyklus ❓. Wie lang ein Zyklus ist und wie Zeit im Spiel läuft, klären Lutz und Jan als eigenes Thema.
 
 | Gebäude | Erzeugt | Verbraucht laufend | Energie | Arbeitskräfte ❓ | Umwelt ❓ |
 |---------|---------|--------------------|---------|-----------------|-----------|
@@ -24,9 +25,19 @@ Werte pro Zyklus ❓ (z. B. eine Spielminute, noch offen).
 | Kohlemine | 10 Kohle | – | −30 | 6 | hoch |
 | Treibhaus | 20 Nahrung | 5 Wasser | −20 | 4 | keine, ❓ evtl. leicht positiv |
 | Kohlekraftwerk | +150 Energie | 5 Kohle | – | 5 | hoch |
-| Windrad | +40 Energie | – | – | 0 ❓ (wartungsarm) | keine |
+| Windrad | +40 Energie | – | – | 1 (Lutz: wenig, aber nicht 0) | keine |
 
-### Grundgebäude, ohne die Stufe 0 nicht funktioniert ❓
+### Startgebäude: Landekapsel
+
+Lutz: Das Startgebäude ist wichtig. Es bringt gleichzeitig
+- einen **Grundstock an Rohstoffen**, mit dem man das Tutorial (#28) durchspielen und die ersten
+  Rohstoff-Gebäude bauen kann, und
+- den **ersten Lagerbestand**, also Lagerplatz, bevor es ein eigenes Lager gibt.
+
+❓ Zusätzlich: ein paar erste Bewohner (z. B. 5), damit die ersten Gebäude besetzt werden können.
+❓ Die Landekapsel kann man nicht abreißen, sie ist der Mittelpunkt der Siedlung auf der Sechseck-Karte (#9).
+
+### Weitere Grundgebäude ❓
 
 Lutz hat sie nicht ausdrücklich genannt, sie ergeben sich aber aus `rohstoffe.md` (Abschnitte 6 und 7):
 
@@ -34,12 +45,11 @@ Lutz hat sie nicht ausdrücklich genannt, sie ergeben sich aber aus `rohstoffe.m
 |---------|---------|--------------------|---------|---------------|
 | Wohngebäude | 10 Bewohner | Nahrung und Wasser der Bewohner (siehe unten) | −10 | – |
 | Lager | +500 Lagerplatz für feste Rohstoffe | – | −5 | 1 |
-| ❓ Landekapsel | Startgebäude: etwas Lager, ein paar Bewohner, ein wenig Notstrom | – | – | – |
 
 ### Baukosten ❓
 
 In Stufe 0 gibt es noch keinen Stahl, Beton oder Glas. Deshalb kosten alle Stufe-0-Gebäude **nur Grundrohstoffe**,
-vor allem Ferrit und Gestein (der Startvorrat aus der Landung reicht für die ersten Gebäude).
+vor allem Ferrit und Gestein. Der Startvorrat aus der Landekapsel reicht für die ersten Gebäude.
 Ab Stufe 1 kosten neue und ausgebaute Gebäude (#15) dann Stahl, Beton und Glas.
 
 ## Verbrauch pro Bewohner ❓
@@ -66,14 +76,15 @@ Ein Wohngebäude mit 10 Bewohnern braucht also 4 Nahrung und 5 Wasser pro Zyklus
 
 ## Beispiel: Eine Startkolonie geht auf ❓
 
-Je eins von jedem Fördergebäude, 1 Kohlekraftwerk, **2 Windräder**, 1 Lager, 4 Wohngebäude (40 Bewohner):
+Landekapsel (5 Bewohner ❓), je eins von jedem Fördergebäude, 1 Kohlekraftwerk, **2 Windräder**, 1 Lager,
+4 Wohngebäude (zusammen 45 Bewohner):
 
 | Bilanz | Erzeugt | Verbraucht | Ergebnis |
 |--------|---------|------------|----------|
 | Energie | 150 + 2 × 40 = 230 | 50+40+20+20+30+20+5 + 4 × 10 = 225 | passt knapp |
-| Arbeitskräfte | 40 Bewohner | 8+6+6+3+6+4+5+1 = 39 | passt |
-| Nahrung | 20 | 40 × 0,4 = 16 | +4 |
-| Wasser | 30 | 40 × 0,5 + 5 (Treibhaus) = 25 | +5 |
+| Arbeitskräfte | 45 Bewohner | 8+6+6+3+6+4+5+1 + 2 × 1 (Windräder) = 41 | passt |
+| Nahrung | 20 | 45 × 0,4 = 18 | +2 |
+| Wasser | 30 | 45 × 0,5 + 5 (Treibhaus) = 27,5 | +2,5 |
 | Kohle | 10 | 5 (Kraftwerk) | +5 |
 
 Mit nur einem Windrad hätte man 190 Energie für 225 Bedarf, also 84 % Leistung überall.
@@ -90,9 +101,8 @@ So merkt der Spieler früh, dass Energie, Arbeitskräfte und Versorgung zusammen
 
 ## Noch offen
 
-1. Wie lang ist ein Zyklus (Echtzeit-Minute, Spielrunde …)?
-2. Sollen Windräder wirklich keine Arbeitskräfte brauchen?
-3. Gehören Wohngebäude und Lager in Stufe 0 (so angenommen)? Gibt es eine Landekapsel als Startgebäude?
-4. Wie groß sind die Gebäude auf der Sechseck-Karte (#9, #10), z. B. Kraftwerk größer als Windrad?
-5. Welche Nachbarschaften wirken (#12), z. B. Kohlekraftwerk neben Wohngebäude → Zufriedenheit sinkt?
-6. Wie viel Startvorrat bringt man bei der Landung mit?
+1. Zeit im Spiel (Länge eines Zyklus usw.): eigenes Thema, wird separat besprochen.
+2. Gehören Wohngebäude und Lager in Stufe 0 (so angenommen)?
+3. Wie groß sind die Gebäude auf der Sechseck-Karte (#9, #10), z. B. Kraftwerk größer als Windrad?
+4. Welche Nachbarschaften wirken (#12), z. B. Kohlekraftwerk neben Wohngebäude → Zufriedenheit sinkt?
+5. Wie viel Startvorrat und Lagerplatz bringt die Landekapsel genau mit?

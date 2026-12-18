@@ -129,6 +129,30 @@ Gedanken dahinter:
 - Bei der **Besiedlung anderer Planeten** werden die Vorkommen zum Entscheidungsfaktor: Planeten unterscheiden
   sich darin, was es dort gibt.
 
+## 6. Lagerung
+
+- Lagerbare Rohstoffe haben **Lagergrenzen**. Mehr Platz schafft man mit **Lagergebäuden**.
+- ❓ Vorschlag: ein allgemeines Lager für feste Rohstoffe, dazu Tanks für Flüssiges und Gase (Wasser, Öl, Gas,
+  Sauerstoff, Treibstoff).
+
+## 7. Bevölkerung als Ressource
+
+- Gebäude brauchen **Bewohner als Arbeitskräfte**. Deshalb braucht man Wohngebäude, und die Bevölkerung ist
+  selbst eine Ressource.
+- **Wohngebäude brauchen Wasser und Sauerstoff.** Auf dem Startplaneten ist Sauerstoff so reichlich da, dass
+  man ihn nicht abbauen muss. Wasser dagegen muss man von Anfang an gewinnen.
+
+## 8. Erschöpfung der Vorkommen
+
+- Vorkommen können sich **erschöpfen**, aber die Grenze liegt so hoch, dass man sie erst im späten Spiel erreicht.
+
+## 9. Umwelt und Verschmutzung
+
+- Die Umwelt ist ein **wichtiger Faktor**. Kohle, Gas und andere Industrie verschmutzen.
+- Zu starke Verschmutzung schadet der **Bevölkerung** und teilweise auch den **Rohstoffen**.
+- Später gibt es Gegenmittel wie **Wasseraufbereitungsanlagen** und **Filtersysteme**.
+- ❓ Vorschlag: Die Filter und Aufbereitungsanlagen in Stufe 2 oder 3 des Forschungsbaums einordnen.
+
 ## Lutz' Vorschläge auf einen Blick (18.12.2026, mit Jan abzustimmen)
 
 - Kohle und Gas sind Grundrohstoffe, die abgebaut und im Kraftwerk zu Energie verarbeitet werden.
@@ -147,6 +171,12 @@ Gedanken dahinter:
   Bevölkerung dauerhaft erhöht.
 - Bei Nahrungsmangel sinkt die Zufriedenheit der Bevölkerung und damit die Produktivität.
   Im schlimmsten Fall geht die Einwohnerzahl zurück.
+- Lagergrenzen und Lagergebäude.
+- Gebäude brauchen Bewohner als Arbeitskräfte; die Bevölkerung ist eine Ressource.
+- Wohngebäude brauchen Wasser und Sauerstoff (auf dem Startplaneten muss man nur Wasser abbauen).
+- Vorkommen erschöpfen sich, aber erst im späten Spiel.
+- Umwelt und Verschmutzung als wichtiger Faktor, mit Gegenmitteln wie Wasseraufbereitung und Filtern.
+- Währung und Handel kommen erst sehr spät (siehe unten).
 
 ## Noch offen
 
@@ -154,10 +184,12 @@ Gedanken dahinter:
 2. Plastik: Was kommt außer Kohle bzw. Öl noch dazu?
 3. Silizium aus Quarzit: so übernehmen?
 4. Wie stark sinkt die Zufriedenheit bei Energiemangel, und was bewirkt das (#13)?
-5. Brauchen Wohngebäude neben Energie auch Wasser? Wie viel Nahrung braucht ein Bewohner?
-6. Gibt es Lager-Obergrenzen (Lagerhallen) für die lagerbaren Rohstoffe?
+5. Wie viel Nahrung, Wasser und Sauerstoff braucht ein Bewohner?
+6. Wie viele Arbeitskräfte braucht ein Gebäude, und was passiert bei zu wenigen?
 
 ## Nebengedanken für später
 
 - **Bevorzugte Nahrungsarten:** Bewohner könnten bestimmte Nahrungsarten bevorzugen (z. B. pflanzlich,
   tierisch). Nur als Gedanke festgehalten, noch nicht entschieden.
+- **Währung und Handel:** Soll es geben, aber erst sehr spät im Spiel (zwischen Planeten bzw. Spielern).
+  Als Option festgehalten, die noch ausgearbeitet werden muss.

@@ -33,8 +33,9 @@
   - Größere Kontinente haben ein höheres Kontingent.
 - **Vorbehalt** (Lutz, 19.12.2026): Je mehr Gebäude es gibt, desto mehr Wohngebäude braucht man. Ob der Platz
   reicht, prüfen wir in der Testphase und passen die Werte dann an.
-- ❓ Idee dazu: Wohngebäude lassen sich ausbauen und bieten pro Stufe mehr Bewohnern Platz. Dann wächst der
-  Platzbedarf fürs Wohnen nicht im gleichen Maß wie die Bevölkerung.
+- **Wohngebäude lassen sich ausbauen** (Idee von Claude, Lutz am 19.12.2026 dafür) und bieten pro Stufe mehr
+  Bewohnern Platz. Dann wächst der Platzbedarf fürs Wohnen nicht im gleichen Maß wie die Bevölkerung. Das passt dazu,
+  dass man auch die meisten anderen Gebäude ausbauen kann.
 
 ## Für später
 

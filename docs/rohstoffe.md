@@ -49,6 +49,37 @@ Beispiel (Zahlen nur zur Veranschaulichung ❓):
   - Wind und Solar: sauber, aber wenig Energie pro Kachel; abhängig vom Planeten (Wüste = viel Sonne).
   - Geothermie: viel und sauber, aber nur auf besonderen Kacheln (#14) oder Vulkanwelten (#17).
 
+### Energie im Detail (Entwurf von Claude, 19.12.2026, zum Besprechen mit Lutz) ❓
+
+Alles in diesem Abschnitt ist ein Vorschlag von Claude. Werte für Stufe 1 der Gebäude; sie passen zu
+`docs/gebaeude.md` (Kohlekraftwerk +150, Windrad +40).
+
+| Kraftwerk | Ab Forschungsstufe | Energie | Brennstoff pro Stunde | Kacheln | Verschmutzung |
+|-----------|--------------------|---------|-----------------------|---------|---------------|
+| Windrad | 0 – Landung | +40 | – | 1 | keine |
+| Kohlekraftwerk | 0 – Landung | +150 | Kohle | 3 | hoch |
+| Gaskraftwerk | 1 – Grundindustrie | +200 | Gas | 3 | mittel |
+| Solaranlage | 2 – Erweiterte Förderung | +60, je nach Planet mehr oder weniger | – | 2 | keine |
+| Geothermie | 2 – Erweiterte Förderung | +250 | – | 2, nur auf besonderen Kacheln | gering |
+| Fusionskraftwerk | 4 – Spätes Spiel | +1.000 | Deuterium | 4 | keine |
+
+Vorschläge dazu:
+- **Ausbau:** Kraftwerke lassen sich wie die anderen Gebäude ausbauen. Die Energie steigt mit demselben
+  Produktionsfaktor wie die Förderung (1,32 pro Stufe), der Brennstoffverbrauch etwas weniger stark. Ein Ausbau
+  lohnt sich also auch beim Brennstoff.
+- **Verbrauch der anderen Gebäude** steigt mit der Stufe ebenfalls, z. B. mit Faktor 1,1. Wer seine Minen ausbaut,
+  braucht also auch mehr Energie.
+- **Kohle zuerst, sauber später:** Am Anfang ist Kohle die einzige starke Quelle. Windräder sind sauber, liefern
+  aber wenig und belegen Platz. Diese Spannung zwischen Leistung, Platz und Umwelt ist der Kern der Energie.
+- **Plasma-Speicher** (siehe Plasma unten): Überschüssige Energie fließt automatisch in Plasma, bis zur Obergrenze.
+
+Offene Fragen an Lutz:
+1. Passen die Kraftwerke und die Reihenfolge, in der man sie freischaltet?
+2. Soll Wind auch vom Planeten abhängen (z. B. windige Welten)?
+3. Wie viel Kohle soll ein Kohlekraftwerk verbrauchen? Das hängt mit der Förderung der Kohlemine zusammen
+   (Abschnitt 12: Stufe 1 fördert etwa 200 pro Stunde).
+4. Was passiert, wenn der Brennstoff ausgeht: Fällt das Kraftwerk sofort aus oder läuft es langsam herunter?
+
 ## 2. Grundrohstoffe
 
 | Rohstoff | Wofür (Vorschlag ❓) | Gewonnen durch |

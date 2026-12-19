@@ -281,6 +281,7 @@ Die Zahlen sind nur ein Startpunkt für die Testphase. Pro Gebäude können Grun
 2. Kachel-Aufteilung besprechen: Startfläche um die **Arche** (so soll die Landekapsel heißen), wie die bebaubare
    Fläche wächst, wie groß der Startplanet ist, wie viele Kontinente es gibt, weitere Siedlungen auf dem
    Landekontinent und Hinterlassenschaften alter Zivilisationen. (Gehört zu den Themen #35 und #39.)
+   → Entwurf in `docs/karte.md`.
 3. Energie im Detail.
 4. Brennstoffverbrauch und Verschmutzung (siehe Thema Umwelt, #36).
 

@@ -37,6 +37,13 @@
   Bewohnern Platz. Dann wächst der Platzbedarf fürs Wohnen nicht im gleichen Maß wie die Bevölkerung. Das passt dazu,
   dass man auch die meisten anderen Gebäude ausbauen kann.
 
+## Gelände und Vorkommen auf Kacheln
+
+- **Für die erste Testversion** (Lutz, 19.12.2026): Alle Kacheln sind gleich, ohne Geländetypen und ohne Vorkommen.
+  Jedes Gebäude kann überall stehen.
+- **Für später fest vorgemerkt** (Lutz, 19.12.2026): **Geländetypen** wie Ebene, Berg und Wasser sowie
+  unterschiedliche **Vorkommen auf, in und unter der Erde**. Das ist wichtig, nur eben noch nicht für den ersten Test.
+
 ## Für später
 
 - **Alte Zivilisationen** (im ersten Konzeptentwurf „Die Stillen“), z. B. Ruinen als besondere Kacheln oder Orte auf

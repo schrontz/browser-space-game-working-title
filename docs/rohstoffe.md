@@ -227,6 +227,13 @@ bei etwa 1,44, steigt erst schnell und nähert sich dann langsam einer Obergrenz
 
 Mit der Obergrenze (1,6) und der Startzeit (30 Sekunden) lässt sich das Tempo später leicht verstellen.
 
+- **Höchstens 2 bis 4 Tage** (Lutz, 19.12.2026): Länger soll eine normale Baustufe nicht dauern. Der Faktor wird
+  nie wieder kleiner, darf aber nicht ewig weiter steigen.
+- **Ausnahmen** für ganz besondere Bauten oder Forschungen sind möglich. Die werden besprochen, wenn es so weit ist.
+- ❓ Damit die Grenze hält, braucht es zusätzlich eine **Höchststufe** oder eine **feste Obergrenze für die Bauzeit**.
+  Mit den Werten oben läge Stufe 21 bei etwa 2,5 Tagen und Stufe 22 bei etwa 4 Tagen. Danach wäre Schluss, oder
+  jede weitere Stufe dauert einfach so lange wie die Obergrenze.
+
 ## Nebengedanken für später
 
 - **Bevorzugte Nahrungsarten:** Bewohner könnten bestimmte Nahrungsarten bevorzugen (z. B. pflanzlich,

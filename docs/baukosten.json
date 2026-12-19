@@ -1,0 +1,161 @@
+{
+  "_hinweis": "Lutz' Vorschlag, mit Jan abzustimmen. Alle Werte sind Startwerte für die Testphase. Erklärung: docs/baukosten.md",
+  "hoechststufe": 20,
+  "faktoren": {
+    "kosten": 1.5,
+    "produktion": 1.32,
+    "energie": 1.32,
+    "arbeitskraefte": 1.32,
+    "bewohner": 1.32,
+    "lagerplatz": 1.5
+  },
+  "bauzeit": {
+    "stufe1_sekunden": 35,
+    "formel": "bauzeit(n) = bauzeit(n-1) * (1.4 + 0.27 * (1 - 0.8^(n-2)))"
+  },
+  "einheit_foerderung": "pro Stunde",
+  "startvorrat": {
+    "Ferrit": 4400,
+    "Gestein": 2600,
+    "Quarzit": 1000,
+    "Wasser": 200,
+    "Nahrung": 200
+  },
+  "gebaeude": [
+    {
+      "id": "ferritmine",
+      "name": "Ferritmine",
+      "kosten": {
+        "Ferrit": 200,
+        "Gestein": 100
+      },
+      "erzeugt": {
+        "Ferrit": 200
+      },
+      "energie": -50,
+      "arbeiter": 8
+    },
+    {
+      "id": "quarzitbohrer",
+      "name": "Quarzitbohrer",
+      "kosten": {
+        "Ferrit": 150,
+        "Gestein": 100
+      },
+      "erzeugt": {
+        "Quarzit": 160
+      },
+      "energie": -40,
+      "arbeiter": 6
+    },
+    {
+      "id": "steinbruch",
+      "name": "Steinbruch",
+      "kosten": {
+        "Ferrit": 300,
+        "Gestein": 150
+      },
+      "erzeugt": {
+        "Gestein": 300
+      },
+      "energie": -20,
+      "arbeiter": 6
+    },
+    {
+      "id": "wasserpumpe",
+      "name": "Wasserpumpe",
+      "kosten": {
+        "Ferrit": 200,
+        "Quarzit": 100,
+        "Gestein": 100
+      },
+      "erzeugt": {
+        "Wasser": 600
+      },
+      "energie": -20,
+      "arbeiter": 3
+    },
+    {
+      "id": "kohlemine",
+      "name": "Kohlemine",
+      "kosten": {
+        "Ferrit": 250,
+        "Gestein": 100
+      },
+      "erzeugt": {
+        "Kohle": 200
+      },
+      "energie": -30,
+      "arbeiter": 6
+    },
+    {
+      "id": "treibhaus",
+      "name": "Treibhaus",
+      "kosten": {
+        "Ferrit": 150,
+        "Quarzit": 200,
+        "Gestein": 100
+      },
+      "erzeugt": {
+        "Nahrung": 400
+      },
+      "verbraucht": {
+        "Wasser": 100
+      },
+      "energie": -20,
+      "arbeiter": 4
+    },
+    {
+      "id": "kohlekraftwerk",
+      "name": "Kohlekraftwerk",
+      "kosten": {
+        "Ferrit": 400,
+        "Gestein": 300,
+        "Quarzit": 100
+      },
+      "erzeugt": {},
+      "verbraucht": {
+        "Kohle": 100
+      },
+      "energie": 150,
+      "arbeiter": 5
+    },
+    {
+      "id": "windrad",
+      "name": "Windrad",
+      "kosten": {
+        "Ferrit": 200,
+        "Quarzit": 100
+      },
+      "erzeugt": {},
+      "energie": 40,
+      "arbeiter": 1
+    },
+    {
+      "id": "wohngebaeude",
+      "name": "Wohngebäude",
+      "kosten": {
+        "Ferrit": 100,
+        "Gestein": 200
+      },
+      "erzeugt": {},
+      "verbraucht": {},
+      "energie": -10,
+      "arbeiter": 0,
+      "bewohner": 10
+    },
+    {
+      "id": "lager",
+      "name": "Lager",
+      "kosten": {
+        "Ferrit": 250,
+        "Gestein": 150
+      },
+      "erzeugt": {},
+      "energie": -5,
+      "arbeiter": 1,
+      "lagerplatz": 500
+    }
+  ],
+  "_startvorrat_hinweis": "Ferrit/Gestein/Quarzit = alle Stufe-0-Gebäude zweimal (Lutz' Regel). Wasser und Nahrung je 200 sind ein Zusatzvorschlag von Claude."
+}

@@ -258,6 +258,22 @@ Die einzelnen Stufen gehen dann schneller (z. B. Stufe 20 nur noch etwa 3 Stunde
 - ❓ **Prüfregel „Amortisation“:** Wie lange dauert es, bis eine Stufe ihre Kosten durch die Mehrproduktion wieder
   eingebracht hat? Weil die Kosten schneller steigen als die Produktion, dauert das bei hohen Stufen länger. Mit
   dieser Zahl kann man prüfen, ob die Werte zusammenpassen.
+- **Ziel für die Amortisation** (Lutz, 19.12.2026): wenige Stunden am Anfang, höchstens ein paar Tage bei Stufe 20.
+
+❓ Rechenbeispiel, das dieses Ziel erfüllt: Stufe 1 kostet 300 Rohstoffe (z. B. 200 Ferrit + 100 Gestein) und
+fördert 200 pro Stunde. Kostenfaktor 1,5, Produktionsfaktor 1,32.
+
+| Stufe | Kosten | Förderung pro Stunde | Hat sich bezahlt nach |
+|-------|--------|----------------------|-----------------------|
+| 1 | 300 | 200 | – |
+| 2 | 450 | 264 | etwa 7 Stunden |
+| 5 | 1.519 | 607 | etwa 10 Stunden |
+| 10 | 11.533 | 2.433 | etwa 20 Stunden |
+| 15 | 87.579 | 9.751 | etwa 37 Stunden |
+| 20 | 665.051 | 39.078 | etwa 3 Tage |
+
+Die Zahlen sind nur ein Startpunkt für die Testphase. Pro Gebäude können Grundkosten und Förderung abweichen
+(z. B. fördert eine Wasserpumpe mehr, eine Seltene-Erden-Mine weniger).
 
 ## Nächste Schritte (Lutz, 19.12.2026)
 

@@ -200,7 +200,7 @@ Gedanken dahinter:
 4. Energiemangel → Lutz (19.12.2026): drei Stufen (unter 75 %, 50 %, 25 %), siehe Abschnitt 1. Noch offen: die
    genauen Werte für jede Stufe.
 7. **Namen der Rohstoffe** (aus #34) → Lutz (19.12.2026): bei Ferrit und Quarzit bleiben.
-8. **Spieltempo** (aus #34) → siehe Abschnitt 10. Noch offen: Startzeit und die genauen Werte für den Faktor.
+8. **Spieltempo** (aus #34) → siehe Abschnitt 10. Noch offen: die genauen Werte für Startzeit und Faktor.
 5. Wie viel Nahrung, Wasser und Sauerstoff braucht ein Bewohner?
 6. Wie viele Arbeitskräfte braucht ein Gebäude, und was passiert bei zu wenigen?
 
@@ -211,28 +211,39 @@ Gedanken dahinter:
 - Jede weitere Stufe dauert länger. Dafür braucht es einen **Faktor**, mit dem man die Steigerung berechnet.
 
 - **Steigender Faktor, der abflacht** (Lutz, 19.12.2026): Ein fester Faktor wäre zu schnell, ein immer weiter
-  steigender zu langsam. Deshalb soll der Faktor am Anfang steigen und dann abflachen.
+  steigender zu langsam. Deshalb steigt der Faktor am Anfang und flacht dann ab. Kleiner wird er nie.
+- **Höchststufe 20**, mit der Option, später auf 30 zu erhöhen (Lutz, 19.12.2026).
+- **Die letzte Stufe dauert etwa 3 Tage.** Der Faktor wird so gewählt, dass sich die Bauzeit bis dahin
+  gleichmäßig steigert (Lutz, 19.12.2026).
+- **Ausnahmen** für ganz besondere Bauten oder Forschungen sind möglich. Die werden besprochen, wenn es so weit ist.
 
 ❓ Vorschlag für die Formel: Jede Stufe dauert so lange wie die vorherige, mal einem Faktor. Der Faktor beginnt
-bei etwa 1,44, steigt erst schnell und nähert sich dann langsam einer Obergrenze von 1,6:
-*Faktor(Stufe) = 1,4 + 0,2 × (1 − 0,8^(Stufe − 1))*. Beispiel mit 30 Sekunden für Stufe 1:
+bei etwa 1,45, steigt erst schnell und nähert sich dann langsam 1,67:
+*Faktor(Stufe) = 1,4 + 0,27 × (1 − 0,8^(Stufe − 1))*. Beispiel mit 30 Sekunden für Stufe 1:
 
-| Stufe | Faktor | Bauzeit |
-|-------|--------|---------|
-| 1 | – | 30 Sekunden |
-| 5 | 1,52 | etwa 2 Minuten |
-| 10 | 1,57 | etwa 22 Minuten |
-| 15 | 1,59 | etwa 4 Stunden |
-| 20 | 1,60 | etwa 38 Stunden |
+| Stufe | Bauzeit |
+|-------|---------|
+| 1 | 30 Sekunden |
+| 5 | etwa 3 Minuten |
+| 10 | etwa 28 Minuten |
+| 15 | etwa 6 Stunden |
+| 20 | etwa 3 Tage |
 
-Mit der Obergrenze (1,6) und der Startzeit (30 Sekunden) lässt sich das Tempo später leicht verstellen.
+❓ Wird die Höchststufe später auf 30 erhöht, rechnet man den Faktor neu, sodass dann Stufe 30 etwa 3 Tage dauert.
+Die einzelnen Stufen gehen dann schneller (z. B. Stufe 20 nur noch etwa 3 Stunden).
 
-- **Höchstens 2 bis 4 Tage** (Lutz, 19.12.2026): Länger soll eine normale Baustufe nicht dauern. Der Faktor wird
-  nie wieder kleiner, darf aber nicht ewig weiter steigen.
-- **Ausnahmen** für ganz besondere Bauten oder Forschungen sind möglich. Die werden besprochen, wenn es so weit ist.
-- ❓ Damit die Grenze hält, braucht es zusätzlich eine **Höchststufe** oder eine **feste Obergrenze für die Bauzeit**.
-  Mit den Werten oben läge Stufe 21 bei etwa 2,5 Tagen und Stufe 22 bei etwa 4 Tagen. Danach wäre Schluss, oder
-  jede weitere Stufe dauert einfach so lange wie die Obergrenze.
+## 11. Grundregeln für Kosten, Forschung, Start und Wachstum
+
+- **Baukosten** (Lutz, 19.12.2026): Die Kosten steigen mit jeder Stufe, mit einem ähnlichen Faktor wie die Bauzeit.
+  ❓ Die genauen Werte legen wir zusammen mit den einzelnen Gebäuden fest.
+- **Forschung bezahlen** (Lutz, 19.12.2026): Forschung kostet Rohstoffe.
+  Idee dazu (gehört später zum Thema Forschung, #37): zusätzlich **Forschungspunkte**. Jeden Tag wird eine bestimmte
+  Menge Punkte verteilt, mit der man forschen kann. Wie viele, hängt von der Stufe und der Anzahl der
+  Forschungsgebäude ab.
+- **Startvorrat** (Lutz, 19.12.2026): Wird ausgerechnet, sobald die Baukosten feststehen. Er soll reichen, um Lager,
+  Wohngebäude und die Gebäude für die Grundrohstoffe etwa **zweimal** zu bauen.
+- **Bevölkerungswachstum** (Lutz, 19.12.2026): Neue Bewohner kommen mit einem Faktor dazu, der von der Anzahl der
+  Wohngebäude abhängt. ❓ Die genauen Werte sind noch offen.
 
 ## Nebengedanken für später
 

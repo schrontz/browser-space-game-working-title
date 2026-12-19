@@ -21,7 +21,15 @@
 - **Kohle und Gas sind Grundrohstoffe**, die erst abgebaut werden müssen. Erst im passenden Kraftwerkstyp
   (Kohlekraftwerk, Gaskraftwerk) werden sie zu Energie verarbeitet.
 - **Zu wenig Energie:** Die Gebäude laufen langsamer, und die Zufriedenheit der Bewohner sinkt.
-  ❓ Vorschlag für „langsamer“: anteilig, also bei 80 % Deckung → 80 % Leistung.
+- **Drei Stufen bei Energiemangel** (Lutz, 19.12.2026; die genauen Werte müssen noch festgelegt werden):
+
+  | Energiedeckung | Folge für Produktivität und Zufriedenheit |
+  |----------------|-------------------------------------------|
+  | unter 75 % | leichter Einbruch |
+  | unter 50 % | deutlicher Einbruch |
+  | unter 25 % | starker Einbruch |
+
+  Das ersetzt Claudes früheren Vorschlag „anteilig, 80 % Deckung → 80 % Leistung“.
 
 Beispiel (Zahlen nur zur Veranschaulichung ❓):
 
@@ -65,11 +73,11 @@ Beispiel (Zahlen nur zur Veranschaulichung ❓):
 | Rohstoff | Hergestellt aus | Wofür (Vorschlag ❓) |
 |----------|-------------------------------|---------------------|
 | Plasma | Energie (Lutz), ❓ plus Wasser | Energiespeicher; später wichtig für die Raumfahrt (❓ z. B. als Ausgangsstoff für Treibstoff) |
-| Plastik | Kohle bzw. Öl + ❓ (noch offen) | Wohngebäude, Einrichtung, leichte Bauteile |
+| Plastik | vor allem Öl + Wasser + Energie (❓ Kohle als Nebenweg?) | Wohngebäude, Einrichtung, leichte Bauteile |
 | Stahl | Ferrit + Kohle | Tragende Bauteile, größere Gebäude |
 | Legierungen | Stahl oder Ferrit + Seltene Erden | Schiffsrümpfe, Hightech-Gebäude, Ausbaustufen |
 | Glas | Quarzit (+ Energie) | Treibhäuser, Solarzellen, Kuppeln |
-| Silizium | ❓ Quarzit (+ Energie) | Elektronik, Computer, Forschung |
+| Silizium | Quarzit (+ Energie) | Elektronik, Computer, Forschung |
 | Beton | Gestein + Wasser | Fundamente, Massenbau, Wohngebäude |
 | Treibstoff | Gas oder Plasma | Raumschiffe und Flotten |
 
@@ -99,7 +107,7 @@ STUFE 1 – Grundindustrie
         ▼
 STUFE 2 – Erweiterte Förderung
   Abbau:        Öl, Seltene Erden (nur auf besonderen Kacheln)
-  Verarbeitung: Plastik (Kohle bzw. Öl + ?), Silizium (Quarzit)
+  Verarbeitung: Plastik (Öl + Wasser + Energie), Silizium (Quarzit)
   Energie:      Solaranlage (braucht Glas + Silizium), Geothermie
         │
         ▼
@@ -158,14 +166,15 @@ Gedanken dahinter:
 ## Lutz' Vorschläge auf einen Blick (18.12.2026, mit Jan abzustimmen)
 
 - Kohle und Gas sind Grundrohstoffe, die abgebaut und im Kraftwerk zu Energie verarbeitet werden.
-- Bei zu wenig Energie laufen Gebäude langsamer und die Zufriedenheit der Bewohner sinkt.
+- Bei zu wenig Energie laufen Gebäude langsamer und die Zufriedenheit der Bewohner sinkt, in drei Stufen (unter 75 %, 50 %, 25 %).
 - Nahrung ist ein Grundrohstoff, gewonnen z. B. über Treibhäuser.
 - Weitere Grundrohstoffe: Gestein, Seltene Erden, Sauerstoff und Deuterium. Deuterium kann man erst spät
   im Forschungsbaum abbauen.
 - Plasma ist ein verarbeiteter Rohstoff: Energiespeicher mit Obergrenze, später wichtig für die Raumfahrt.
 - Verarbeitete Rohstoffe: Plasma, Plastik, Stahl, Legierungen, Glas, Silizium, Beton, Treibstoff.
 - Rezepte: Stahl = Ferrit + Kohle, Legierungen = Stahl oder Ferrit + Seltene Erden, Glas = Quarzit,
-  Beton = Gestein + Wasser, Treibstoff = Gas oder Plasma. Plastik entsteht aus Kohle bzw. Öl plus etwas Weiterem.
+  Beton = Gestein + Wasser, Treibstoff = Gas oder Plasma. Plastik entsteht vor allem aus Öl, Wasser und Energie.
+- Silizium wird aus Quarzit hergestellt.
 - Der Rohstoff heißt **Quarzit** (Eigenname).
 - Rohstoff-Forschungsbaum mit den Stufen 0 (Landung) bis 4 (Spätes Spiel), Einstieg über den Kampagnenmodus.
 - Rohstoffvorkommen hängen vom Planeten ab; der Startplanet ist ausgewogen.
@@ -185,11 +194,34 @@ Gedanken dahinter:
 
 1. ~~Plasma: nur noch verarbeitet?~~ → Lutz (19.12.2026): Ja. Plasma ist ein verarbeiteter Rohstoff, dient als
    Energiespeicher mit Obergrenze und wird später für die Raumfahrt wichtig.
-2. Plastik: Was kommt außer Kohle bzw. Öl noch dazu?
-3. Silizium aus Quarzit: so übernehmen?
-4. Wie stark sinkt die Zufriedenheit bei Energiemangel, und was bewirkt das (#13)?
+2. ~~Plastik~~ → Lutz (19.12.2026): vor allem aus Öl, Wasser und Energie. ❓ Noch offen: Gibt es zusätzlich einen
+   Weg über Kohle (z. B. früher, aber schlechter)?
+3. ~~Silizium aus Quarzit~~ → Lutz (19.12.2026): ja.
+4. Energiemangel → Lutz (19.12.2026): drei Stufen (unter 75 %, 50 %, 25 %), siehe Abschnitt 1. Noch offen: die
+   genauen Werte für jede Stufe.
+7. **Namen der Rohstoffe** (aus #34) → Lutz (19.12.2026): bei Ferrit und Quarzit bleiben.
+8. **Spieltempo** (aus #34) → siehe Abschnitt 10. Noch offen: Startzeit und Steigerungsfaktor.
 5. Wie viel Nahrung, Wasser und Sauerstoff braucht ein Bewohner?
 6. Wie viele Arbeitskräfte braucht ein Gebäude, und was passiert bei zu wenigen?
+
+## 10. Spieltempo und Bauzeiten
+
+- **Ähnlich wie bei OGame** (Lutz, 19.12.2026): Gerade am Anfang soll der Grundaufbau schnell gehen.
+- Die **erste Stufe der Rohstoffgebäude** dauert auf jeden Fall **unter einer Minute**.
+- Jede weitere Stufe dauert länger. Dafür braucht es einen **Faktor**, mit dem man die Steigerung berechnet.
+
+❓ Vorschlag für die Formel: *Bauzeit = Startzeit × Faktor^(Stufe − 1)*. Beispiel mit 30 Sekunden und Faktor 1,5:
+
+| Stufe | Bauzeit |
+|-------|---------|
+| 1 | 30 Sekunden |
+| 5 | etwa 2,5 Minuten |
+| 10 | etwa 19 Minuten |
+| 15 | etwa 2,4 Stunden |
+| 20 | etwa 18 Stunden |
+
+So geht der Anfang in Minuten, und später wird es zu einem Spiel über Stunden und Tage. Mit dem Faktor kann man
+das Tempo leicht verstellen (z. B. 1,4 = gemächlicher, 1,6 = wird schneller langwierig).
 
 ## Nebengedanken für später
 

@@ -245,6 +245,15 @@ Die einzelnen Stufen gehen dann schneller (z. B. Stufe 20 nur noch etwa 3 Stunde
 - **Bevölkerungswachstum** (Lutz, 19.12.2026): Neue Bewohner kommen mit einem Faktor dazu, der von der Anzahl der
   Wohngebäude abhängt. ❓ Die genauen Werte sind noch offen.
 
+## Nächste Schritte (Lutz, 19.12.2026)
+
+1. Rohstoffgebäude abschließen: einen Plan entwerfen, wie die Baukosten berechnet werden.
+2. Kachel-Aufteilung besprechen: Startfläche um die **Arche** (so soll die Landekapsel heißen), wie die bebaubare
+   Fläche wächst, wie groß der Startplanet ist, wie viele Kontinente es gibt, weitere Siedlungen auf dem
+   Landekontinent und Hinterlassenschaften alter Zivilisationen. (Gehört zu den Themen #35 und #39.)
+3. Energie im Detail.
+4. Brennstoffverbrauch und Verschmutzung (siehe Thema Umwelt, #36).
+
 ## Nebengedanken für später
 
 - **Bevorzugte Nahrungsarten:** Bewohner könnten bestimmte Nahrungsarten bevorzugen (z. B. pflanzlich,

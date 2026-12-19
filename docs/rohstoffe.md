@@ -64,7 +64,7 @@ Beispiel (Zahlen nur zur Veranschaulichung ❓):
 
 | Rohstoff | Hergestellt aus | Wofür (Vorschlag ❓) |
 |----------|-------------------------------|---------------------|
-| Plasma | Energie (Lutz), ❓ plus Wasser | Hochtechnologie, ❓ Ausgangsstoff für Treibstoff |
+| Plasma | Energie (Lutz), ❓ plus Wasser | Energiespeicher; später wichtig für die Raumfahrt (❓ z. B. als Ausgangsstoff für Treibstoff) |
 | Plastik | Kohle bzw. Öl + ❓ (noch offen) | Wohngebäude, Einrichtung, leichte Bauteile |
 | Stahl | Ferrit + Kohle | Tragende Bauteile, größere Gebäude |
 | Legierungen | Stahl oder Ferrit + Seltene Erden | Schiffsrümpfe, Hightech-Gebäude, Ausbaustufen |
@@ -73,8 +73,10 @@ Beispiel (Zahlen nur zur Veranschaulichung ❓):
 | Beton | Gestein + Wasser | Fundamente, Massenbau, Wohngebäude |
 | Treibstoff | Gas oder Plasma | Raumschiffe und Flotten |
 
-- **Idee ❓: Plasma als „Energiespeicher“.** Weil Energie nicht lagerbar ist, wird überschüssige Energie
-  in Plasma umgewandelt und so haltbar gemacht. Dann hat ein Energieüberschuss immer einen Nutzen.
+- **Plasma als „Energiespeicher“** (Lutz, 19.12.2026). Weil Energie nicht lagerbar ist, wird überschüssige
+  Energie in Plasma umgewandelt und so haltbar gemacht. Dann hat ein Energieüberschuss immer einen Nutzen.
+  Wichtig: Auch dieser Speicher hat eine **Obergrenze**.
+- **Plasma für die Raumfahrt** (Lutz, 19.12.2026): Plasma soll später auch für die Raumfahrt wichtig werden.
 
 ## 4. Freischaltung: Rohstoff-Forschungsbaum
 
@@ -160,6 +162,7 @@ Gedanken dahinter:
 - Nahrung ist ein Grundrohstoff, gewonnen z. B. über Treibhäuser.
 - Weitere Grundrohstoffe: Gestein, Seltene Erden, Sauerstoff und Deuterium. Deuterium kann man erst spät
   im Forschungsbaum abbauen.
+- Plasma ist ein verarbeiteter Rohstoff: Energiespeicher mit Obergrenze, später wichtig für die Raumfahrt.
 - Verarbeitete Rohstoffe: Plasma, Plastik, Stahl, Legierungen, Glas, Silizium, Beton, Treibstoff.
 - Rezepte: Stahl = Ferrit + Kohle, Legierungen = Stahl oder Ferrit + Seltene Erden, Glas = Quarzit,
   Beton = Gestein + Wasser, Treibstoff = Gas oder Plasma. Plastik entsteht aus Kohle bzw. Öl plus etwas Weiterem.
@@ -180,7 +183,8 @@ Gedanken dahinter:
 
 ## Noch offen
 
-1. Plasma war im ersten Entwurf ein Grundrohstoff. Ist es jetzt nur noch verarbeitet? (So verstanden.)
+1. ~~Plasma: nur noch verarbeitet?~~ → Lutz (19.12.2026): Ja. Plasma ist ein verarbeiteter Rohstoff, dient als
+   Energiespeicher mit Obergrenze und wird später für die Raumfahrt wichtig.
 2. Plastik: Was kommt außer Kohle bzw. Öl noch dazu?
 3. Silizium aus Quarzit: so übernehmen?
 4. Wie stark sinkt die Zufriedenheit bei Energiemangel, und was bewirkt das (#13)?

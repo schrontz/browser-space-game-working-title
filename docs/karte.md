@@ -25,7 +25,16 @@
 - **Bis zu 3 Siedlungen pro Kontinent.**
 - Für eine neue Siedlung braucht man eine kleine **Siedlerkapsel** und eine **Forschung**.
 - Wichtig: Jeder Kontinent hat ein **Kontingent**, also eine Grenze, wie viel Fläche dort insgesamt bebaut werden
-  kann. ❓ Wie groß das ist, ist noch offen.
+  kann.
+- **Grundvorschlag** (von Claude vorgeschlagen, von Lutz am 19.12.2026 als Ausgangspunkt angenommen):
+  - Eine Siedlung hat über die Arche höchstens **8 Ringe** (217 Kacheln), mit Forschung höchstens **10 Ringe** (331).
+  - Das Kontingent eines Kontinents liegt bei etwa **600 Kacheln**. Drei voll ausgebaute Siedlungen passen nicht,
+    man muss sich also zwischen einer großen und mehreren kleineren Siedlungen entscheiden.
+  - Größere Kontinente haben ein höheres Kontingent.
+- **Vorbehalt** (Lutz, 19.12.2026): Je mehr Gebäude es gibt, desto mehr Wohngebäude braucht man. Ob der Platz
+  reicht, prüfen wir in der Testphase und passen die Werte dann an.
+- ❓ Idee dazu: Wohngebäude lassen sich ausbauen und bieten pro Stufe mehr Bewohnern Platz. Dann wächst der
+  Platzbedarf fürs Wohnen nicht im gleichen Maß wie die Bevölkerung.
 
 ## Für später
 
@@ -34,5 +43,5 @@
 
 ## Noch offen
 
-1. Wie groß ist das Kontingent eines Kontinents, und wie verteilt es sich auf die bis zu 3 Siedlungen?
-2. Wie viele Ringe kann eine Siedlung höchstens haben (also wie hoch kann die Arche ausgebaut werden)?
+1. Reicht der Platz (Kontingent und Höchstgröße einer Siedlung)? → in der Testphase prüfen.
+2. Bis zu welcher Stufe kann die Arche ausgebaut werden, damit sie bei 8 Ringen ankommt (z. B. Stufe 6 = 8 Ringe)?

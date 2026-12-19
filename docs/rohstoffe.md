@@ -200,7 +200,7 @@ Gedanken dahinter:
 4. Energiemangel → Lutz (19.12.2026): drei Stufen (unter 75 %, 50 %, 25 %), siehe Abschnitt 1. Noch offen: die
    genauen Werte für jede Stufe.
 7. **Namen der Rohstoffe** (aus #34) → Lutz (19.12.2026): bei Ferrit und Quarzit bleiben.
-8. **Spieltempo** (aus #34) → siehe Abschnitt 10. Noch offen: Startzeit und Steigerungsfaktor.
+8. **Spieltempo** (aus #34) → siehe Abschnitt 10. Noch offen: Startzeit und die genauen Werte für den steigenden Faktor.
 5. Wie viel Nahrung, Wasser und Sauerstoff braucht ein Bewohner?
 6. Wie viele Arbeitskräfte braucht ein Gebäude, und was passiert bei zu wenigen?
 
@@ -210,18 +210,22 @@ Gedanken dahinter:
 - Die **erste Stufe der Rohstoffgebäude** dauert auf jeden Fall **unter einer Minute**.
 - Jede weitere Stufe dauert länger. Dafür braucht es einen **Faktor**, mit dem man die Steigerung berechnet.
 
-❓ Vorschlag für die Formel: *Bauzeit = Startzeit × Faktor^(Stufe − 1)*. Beispiel mit 30 Sekunden und Faktor 1,5:
+- **Steigender Faktor** (Lutz, 19.12.2026): Ein fester Faktor wäre zu schnell. Deshalb soll der Faktor selbst
+  mit jeder Stufe größer werden. So bleibt der Anfang schnell, und die hohen Stufen dauern deutlich länger.
 
-| Stufe | Bauzeit |
-|-------|---------|
-| 1 | 30 Sekunden |
-| 5 | etwa 2,5 Minuten |
-| 10 | etwa 19 Minuten |
-| 15 | etwa 2,4 Stunden |
-| 20 | etwa 18 Stunden |
+❓ Vorschlag für die Formel: Jede Stufe dauert so lange wie die vorherige, mal einem Faktor, der mit der Stufe wächst:
+*Bauzeit(Stufe) = Bauzeit(Stufe − 1) × (1,4 + 0,03 × Stufe)*. Der Faktor beginnt also bei etwa 1,46 und
+steigt bis Stufe 20 auf 2,0. Beispiel mit 30 Sekunden für Stufe 1:
 
-So geht der Anfang in Minuten, und später wird es zu einem Spiel über Stunden und Tage. Mit dem Faktor kann man
-das Tempo leicht verstellen (z. B. 1,4 = gemächlicher, 1,6 = wird schneller langwierig).
+| Stufe | Fester Faktor 1,5 (zum Vergleich) | Steigender Faktor |
+|-------|-----------------------------------|-------------------|
+| 1 | 30 Sekunden | 30 Sekunden |
+| 5 | etwa 3 Minuten | etwa 3 Minuten |
+| 10 | etwa 19 Minuten | etwa 30 Minuten |
+| 15 | etwa 2,4 Stunden | etwa 9 Stunden |
+| 20 | etwa 18 Stunden | etwa 10 Tage |
+
+Mit den beiden Zahlen (1,4 und 0,03) lässt sich das Tempo später leicht verstellen.
 
 ## Nebengedanken für später
 

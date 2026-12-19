@@ -200,7 +200,7 @@ Gedanken dahinter:
 4. Energiemangel → Lutz (19.12.2026): drei Stufen (unter 75 %, 50 %, 25 %), siehe Abschnitt 1. Noch offen: die
    genauen Werte für jede Stufe.
 7. **Namen der Rohstoffe** (aus #34) → Lutz (19.12.2026): bei Ferrit und Quarzit bleiben.
-8. **Spieltempo** (aus #34) → siehe Abschnitt 10. Noch offen: Startzeit und die genauen Werte für den steigenden Faktor.
+8. **Spieltempo** (aus #34) → siehe Abschnitt 10. Noch offen: Startzeit und die genauen Werte für den Faktor.
 5. Wie viel Nahrung, Wasser und Sauerstoff braucht ein Bewohner?
 6. Wie viele Arbeitskräfte braucht ein Gebäude, und was passiert bei zu wenigen?
 
@@ -210,22 +210,22 @@ Gedanken dahinter:
 - Die **erste Stufe der Rohstoffgebäude** dauert auf jeden Fall **unter einer Minute**.
 - Jede weitere Stufe dauert länger. Dafür braucht es einen **Faktor**, mit dem man die Steigerung berechnet.
 
-- **Steigender Faktor** (Lutz, 19.12.2026): Ein fester Faktor wäre zu schnell. Deshalb soll der Faktor selbst
-  mit jeder Stufe größer werden. So bleibt der Anfang schnell, und die hohen Stufen dauern deutlich länger.
+- **Steigender Faktor, der abflacht** (Lutz, 19.12.2026): Ein fester Faktor wäre zu schnell, ein immer weiter
+  steigender zu langsam. Deshalb soll der Faktor am Anfang steigen und dann abflachen.
 
-❓ Vorschlag für die Formel: Jede Stufe dauert so lange wie die vorherige, mal einem Faktor, der mit der Stufe wächst:
-*Bauzeit(Stufe) = Bauzeit(Stufe − 1) × (1,4 + 0,03 × Stufe)*. Der Faktor beginnt also bei etwa 1,46 und
-steigt bis Stufe 20 auf 2,0. Beispiel mit 30 Sekunden für Stufe 1:
+❓ Vorschlag für die Formel: Jede Stufe dauert so lange wie die vorherige, mal einem Faktor. Der Faktor beginnt
+bei etwa 1,44, steigt erst schnell und nähert sich dann langsam einer Obergrenze von 1,6:
+*Faktor(Stufe) = 1,4 + 0,2 × (1 − 0,8^(Stufe − 1))*. Beispiel mit 30 Sekunden für Stufe 1:
 
-| Stufe | Fester Faktor 1,5 (zum Vergleich) | Steigender Faktor |
-|-------|-----------------------------------|-------------------|
-| 1 | 30 Sekunden | 30 Sekunden |
-| 5 | etwa 3 Minuten | etwa 3 Minuten |
-| 10 | etwa 19 Minuten | etwa 30 Minuten |
-| 15 | etwa 2,4 Stunden | etwa 9 Stunden |
-| 20 | etwa 18 Stunden | etwa 10 Tage |
+| Stufe | Faktor | Bauzeit |
+|-------|--------|---------|
+| 1 | – | 30 Sekunden |
+| 5 | 1,52 | etwa 2 Minuten |
+| 10 | 1,57 | etwa 22 Minuten |
+| 15 | 1,59 | etwa 4 Stunden |
+| 20 | 1,60 | etwa 38 Stunden |
 
-Mit den beiden Zahlen (1,4 und 0,03) lässt sich das Tempo später leicht verstellen.
+Mit der Obergrenze (1,6) und der Startzeit (30 Sekunden) lässt sich das Tempo später leicht verstellen.
 
 ## Nebengedanken für später
 

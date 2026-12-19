@@ -28,9 +28,11 @@
    den Gebäuden bleiben genau wie in `gebaeude.md`.
 2. **Bauzeit Stufe 1 = 35 Sekunden ❓** für alle Gebäude. Mit der Formel oben ergibt das für Stufe 20 genau
    etwa 3 Tage. (Mit 30 Sekunden wären es nur etwa 2,6 Tage; das Beispiel in `rohstoffe.md` hat großzügig gerundet.)
-3. **Energiebedarf, Arbeitskräfte, Brennstoff und Bewohner steigen mit demselben Faktor 1,32 ❓** wie die
+3. **Energiebedarf, Brennstoff und Bewohner steigen mit demselben Faktor 1,32 ❓** wie die
    Förderung. So bleibt das Gleichgewicht aus dem Startkolonie-Beispiel in `gebaeude.md` auf jeder Stufe erhalten:
    Eine Mine auf Stufe 10 braucht auch ein Kraftwerk auf ungefähr Stufe 10.
+   **Arbeitskräfte steigen langsamer** (Lutz, 19.12.2026), ❓ z. B. mit Faktor 1,2. Dann ist Ausbauen etwas
+   attraktiver als Neubauen, und die Bewohner reichen für mehr Gebäude.
 4. **Lagerplatz steigt mit 1,5 ❓**, also genauso schnell wie die Kosten. Sonst passt irgendwann eine einzige
    Ausbaustufe nicht mehr ins Lager (Lager Stufe 20: etwa 1,1 Millionen Platz, Mine Stufe 20 kostet etwa 665.000).
 5. **Kraftwerke, Lager und Wohngebäude haben keine Amortisation**, weil sie nichts fördern. Bei ihnen zählt nur,
@@ -39,7 +41,8 @@
    als Prüfregel. Darum amortisiert sich die Wasserpumpe schneller: Sie fördert viel von einem billigen Rohstoff.
 7. **Alle Stufe-0-Gebäude kosten nur Ferrit, Gestein und Quarzit ❓** (wie in `gebaeude.md` vorgeschlagen).
    Ab welcher Stufe Stahl, Beton usw. dazukommen, ist noch offen (siehe Abschnitt 5).
-8. **Die Arche** (Landekapsel) wird nicht gebaut und hat hier keine Kosten. Ob man sie ausbauen kann, ist offen.
+8. **Die Arche** (Landekapsel) wird nicht gebaut und hat hier noch keine Kosten. Sie wird aber ausbaubar sein
+   (siehe Abschnitt 6, Punkt 6); ihre Ausbaukosten kommen später dazu.
 
 ## 3. Überblick Stufe 1
 
@@ -63,7 +66,7 @@ Leitungen), damit Quarzit von Anfang an gebraucht wird.
 
 ## 4. Werte pro Gebäude für die Stufen 1, 5, 10, 15 und 20
 
-„Kosten gesamt“ = alle Rohstoffe zusammen. Jeder einzelne Rohstoff steigt mit demselben Faktor 1,5.
+Die Kosten stehen für jeden Rohstoff einzeln (Lutz, 19.12.2026). Jeder Rohstoff steigt mit demselben Faktor 1,5.
 „Bauzeit“ = so lange dauert der Ausbau auf diese Stufe. „Hat sich bezahlt nach“ = Kosten dieser Stufe geteilt durch
 die Mehrförderung gegenüber der Stufe davor.
 
@@ -72,130 +75,130 @@ die Mehrförderung gegenüber der Stufe davor.
 Grundkosten Stufe 1: 200 Ferrit, 100 Gestein (zusammen 300)  
 Stufe 1: erzeugt 200 Ferrit/Std., braucht 50 Energie, 8 Arbeitskräfte
 
-| Stufe | Kosten gesamt | Förderung pro Std. | Energiebedarf | Bauzeit | Hat sich bezahlt nach |
-|---|---|---|---|---|---|
-| 1 | 300 | 200 Ferrit | 50 | 35 Sek. | – |
-| 5 | 1.519 | 607 Ferrit | 152 | 3 Min. | 10,3 Std. |
-| 10 | 11.533 | 2.433 Ferrit | 608 | 28 Min. | 19,6 Std. |
-| 15 | 87.579 | 9.751 Ferrit | 2.438 | 5,7 Std. | 37 Std. |
-| 20 | 665.051 | 39.078 Ferrit | 9.770 | 3,0 Tage | 2,9 Tage |
+| Stufe | Ferrit | Gestein | Förderung pro Std. | Energiebedarf | Bauzeit | Hat sich bezahlt nach |
+|---|---|---|---|---|---|---|
+| 1 | 200 | 100 | 200 Ferrit | 50 | 35 Sek. | – |
+| 5 | 1.012 | 506 | 607 Ferrit | 152 | 3 Min. | 10,3 Std. |
+| 10 | 7.689 | 3.844 | 2.433 Ferrit | 608 | 28 Min. | 19,6 Std. |
+| 15 | 58.386 | 29.193 | 9.751 Ferrit | 2.438 | 5,7 Std. | 37 Std. |
+| 20 | 443.368 | 221.684 | 39.078 Ferrit | 9.770 | 3,0 Tage | 2,9 Tage |
 
 ### Quarzitbohrer
 
 Grundkosten Stufe 1: 150 Ferrit, 100 Gestein (zusammen 250)  
 Stufe 1: erzeugt 160 Quarzit/Std., braucht 40 Energie, 6 Arbeitskräfte
 
-| Stufe | Kosten gesamt | Förderung pro Std. | Energiebedarf | Bauzeit | Hat sich bezahlt nach |
-|---|---|---|---|---|---|
-| 1 | 250 | 160 Quarzit | 40 | 35 Sek. | – |
-| 5 | 1.266 | 486 Quarzit | 121 | 3 Min. | 10,7 Std. |
-| 10 | 9.611 | 1.947 Quarzit | 487 | 28 Min. | 20,4 Std. |
-| 15 | 72.982 | 7.801 Quarzit | 1.950 | 5,7 Std. | 38,6 Std. |
-| 20 | 554.209 | 31.263 Quarzit | 7.816 | 3,0 Tage | 3,0 Tage |
+| Stufe | Ferrit | Gestein | Förderung pro Std. | Energiebedarf | Bauzeit | Hat sich bezahlt nach |
+|---|---|---|---|---|---|---|
+| 1 | 150 | 100 | 160 Quarzit | 40 | 35 Sek. | – |
+| 5 | 759 | 506 | 486 Quarzit | 121 | 3 Min. | 10,7 Std. |
+| 10 | 5.767 | 3.844 | 1.947 Quarzit | 487 | 28 Min. | 20,4 Std. |
+| 15 | 43.789 | 29.193 | 7.801 Quarzit | 1.950 | 5,7 Std. | 38,6 Std. |
+| 20 | 332.526 | 221.684 | 31.263 Quarzit | 7.816 | 3,0 Tage | 3,0 Tage |
 
 ### Steinbruch
 
 Grundkosten Stufe 1: 300 Ferrit, 150 Gestein (zusammen 450)  
 Stufe 1: erzeugt 300 Gestein/Std., braucht 20 Energie, 6 Arbeitskräfte
 
-| Stufe | Kosten gesamt | Förderung pro Std. | Energiebedarf | Bauzeit | Hat sich bezahlt nach |
-|---|---|---|---|---|---|
-| 1 | 450 | 300 Gestein | 20 | 35 Sek. | – |
-| 5 | 2.278 | 911 Gestein | 61 | 3 Min. | 10,3 Std. |
-| 10 | 17.300 | 3.650 Gestein | 243 | 28 Min. | 19,6 Std. |
-| 15 | 131.368 | 14.627 Gestein | 975 | 5,7 Std. | 37 Std. |
-| 20 | 997.577 | 58.617 Gestein | 3.908 | 3,0 Tage | 2,9 Tage |
+| Stufe | Ferrit | Gestein | Förderung pro Std. | Energiebedarf | Bauzeit | Hat sich bezahlt nach |
+|---|---|---|---|---|---|---|
+| 1 | 300 | 150 | 300 Gestein | 20 | 35 Sek. | – |
+| 5 | 1.519 | 759 | 911 Gestein | 61 | 3 Min. | 10,3 Std. |
+| 10 | 11.533 | 5.767 | 3.650 Gestein | 243 | 28 Min. | 19,6 Std. |
+| 15 | 87.579 | 43.789 | 14.627 Gestein | 975 | 5,7 Std. | 37 Std. |
+| 20 | 665.051 | 332.526 | 58.617 Gestein | 3.908 | 3,0 Tage | 2,9 Tage |
 
 ### Wasserpumpe
 
 Grundkosten Stufe 1: 200 Ferrit, 100 Quarzit, 100 Gestein (zusammen 400)  
 Stufe 1: erzeugt 600 Wasser/Std., braucht 20 Energie, 3 Arbeitskräfte
 
-| Stufe | Kosten gesamt | Förderung pro Std. | Energiebedarf | Bauzeit | Hat sich bezahlt nach |
-|---|---|---|---|---|---|
-| 1 | 400 | 600 Wasser | 20 | 35 Sek. | – |
-| 5 | 2.025 | 1.822 Wasser | 61 | 3 Min. | 4,6 Std. |
-| 10 | 15.377 | 7.300 Wasser | 243 | 28 Min. | 8,7 Std. |
-| 15 | 116.772 | 29.254 Wasser | 975 | 5,7 Std. | 16,5 Std. |
-| 20 | 886.735 | 117.235 Wasser | 3.908 | 3,0 Tage | 31,2 Std. |
+| Stufe | Ferrit | Quarzit | Gestein | Förderung pro Std. | Energiebedarf | Bauzeit | Hat sich bezahlt nach |
+|---|---|---|---|---|---|---|---|
+| 1 | 200 | 100 | 100 | 600 Wasser | 20 | 35 Sek. | – |
+| 5 | 1.012 | 506 | 506 | 1.822 Wasser | 61 | 3 Min. | 4,6 Std. |
+| 10 | 7.689 | 3.844 | 3.844 | 7.300 Wasser | 243 | 28 Min. | 8,7 Std. |
+| 15 | 58.386 | 29.193 | 29.193 | 29.254 Wasser | 975 | 5,7 Std. | 16,5 Std. |
+| 20 | 443.368 | 221.684 | 221.684 | 117.235 Wasser | 3.908 | 3,0 Tage | 31,2 Std. |
 
 ### Kohlemine
 
 Grundkosten Stufe 1: 250 Ferrit, 100 Gestein (zusammen 350)  
 Stufe 1: erzeugt 200 Kohle/Std., braucht 30 Energie, 6 Arbeitskräfte
 
-| Stufe | Kosten gesamt | Förderung pro Std. | Energiebedarf | Bauzeit | Hat sich bezahlt nach |
-|---|---|---|---|---|---|
-| 1 | 350 | 200 Kohle | 30 | 35 Sek. | – |
-| 5 | 1.772 | 607 Kohle | 91 | 3 Min. | 12 Std. |
-| 10 | 13.455 | 2.433 Kohle | 365 | 28 Min. | 22,8 Std. |
-| 15 | 102.175 | 9.751 Kohle | 1.463 | 5,7 Std. | 43,2 Std. |
-| 20 | 775.893 | 39.078 Kohle | 5.862 | 3,0 Tage | 3,4 Tage |
+| Stufe | Ferrit | Gestein | Förderung pro Std. | Energiebedarf | Bauzeit | Hat sich bezahlt nach |
+|---|---|---|---|---|---|---|
+| 1 | 250 | 100 | 200 Kohle | 30 | 35 Sek. | – |
+| 5 | 1.266 | 506 | 607 Kohle | 91 | 3 Min. | 12 Std. |
+| 10 | 9.611 | 3.844 | 2.433 Kohle | 365 | 28 Min. | 22,8 Std. |
+| 15 | 72.982 | 29.193 | 9.751 Kohle | 1.463 | 5,7 Std. | 43,2 Std. |
+| 20 | 554.209 | 221.684 | 39.078 Kohle | 5.862 | 3,0 Tage | 3,4 Tage |
 
 ### Treibhaus
 
 Grundkosten Stufe 1: 150 Ferrit, 200 Quarzit, 100 Gestein (zusammen 450)  
 Stufe 1: erzeugt 400 Nahrung/Std., verbraucht 100 Wasser/Std., braucht 20 Energie, 4 Arbeitskräfte
 
-| Stufe | Kosten gesamt | Förderung pro Std. | Energiebedarf | Bauzeit | Hat sich bezahlt nach |
-|---|---|---|---|---|---|
-| 1 | 450 | 400 Nahrung | 20 | 35 Sek. | – |
-| 5 | 2.278 | 1.214 Nahrung | 61 | 3 Min. | 7,7 Std. |
-| 10 | 17.300 | 4.867 Nahrung | 243 | 28 Min. | 14,7 Std. |
-| 15 | 131.368 | 19.503 Nahrung | 975 | 5,7 Std. | 27,8 Std. |
-| 20 | 997.577 | 78.156 Nahrung | 3.908 | 3,0 Tage | 2,2 Tage |
+| Stufe | Ferrit | Quarzit | Gestein | Förderung pro Std. | Energiebedarf | Bauzeit | Hat sich bezahlt nach |
+|---|---|---|---|---|---|---|---|
+| 1 | 150 | 200 | 100 | 400 Nahrung | 20 | 35 Sek. | – |
+| 5 | 759 | 1.012 | 506 | 1.214 Nahrung | 61 | 3 Min. | 7,7 Std. |
+| 10 | 5.767 | 7.689 | 3.844 | 4.867 Nahrung | 243 | 28 Min. | 14,7 Std. |
+| 15 | 43.789 | 58.386 | 29.193 | 19.503 Nahrung | 975 | 5,7 Std. | 27,8 Std. |
+| 20 | 332.526 | 443.368 | 221.684 | 78.156 Nahrung | 3.908 | 3,0 Tage | 2,2 Tage |
 
 ### Kohlekraftwerk
 
 Grundkosten Stufe 1: 400 Ferrit, 300 Gestein, 100 Quarzit (zusammen 800)  
 Stufe 1: verbraucht 100 Kohle/Std., liefert 150 Energie, 5 Arbeitskräfte
 
-| Stufe | Kosten gesamt | Energie | Brennstoff pro Std. | Bauzeit |
-|---|---|---|---|---|
-| 1 | 800 | +150 | 100 Kohle | 35 Sek. |
-| 5 | 4.050 | +455 | 304 Kohle | 3 Min. |
-| 10 | 30.755 | +1.825 | 1.217 Kohle | 28 Min. |
-| 15 | 233.543 | +7.314 | 4.876 Kohle | 5,7 Std. |
-| 20 | 1.773.470 | +29.309 | 19.539 Kohle | 3,0 Tage |
+| Stufe | Ferrit | Gestein | Quarzit | Energie | Brennstoff pro Std. | Bauzeit |
+|---|---|---|---|---|---|---|
+| 1 | 400 | 300 | 100 | +150 | 100 Kohle | 35 Sek. |
+| 5 | 2.025 | 1.519 | 506 | +455 | 304 Kohle | 3 Min. |
+| 10 | 15.377 | 11.533 | 3.844 | +1.825 | 1.217 Kohle | 28 Min. |
+| 15 | 116.772 | 87.579 | 29.193 | +7.314 | 4.876 Kohle | 5,7 Std. |
+| 20 | 886.735 | 665.051 | 221.684 | +29.309 | 19.539 Kohle | 3,0 Tage |
 
 ### Windrad
 
 Grundkosten Stufe 1: 200 Ferrit, 100 Quarzit (zusammen 300)  
-Stufe 1: liefert 40 Energie, 1 Arbeitskräfte
+Stufe 1: liefert 40 Energie, 1 Arbeitskraft
 
-| Stufe | Kosten gesamt | Energie | Brennstoff pro Std. | Bauzeit |
-|---|---|---|---|---|
-| 1 | 300 | +40 | – | 35 Sek. |
-| 5 | 1.519 | +121 | – | 3 Min. |
-| 10 | 11.533 | +487 | – | 28 Min. |
-| 15 | 87.579 | +1.950 | – | 5,7 Std. |
-| 20 | 665.051 | +7.816 | – | 3,0 Tage |
+| Stufe | Ferrit | Quarzit | Energie | Brennstoff pro Std. | Bauzeit |
+|---|---|---|---|---|---|
+| 1 | 200 | 100 | +40 | – | 35 Sek. |
+| 5 | 1.012 | 506 | +121 | – | 3 Min. |
+| 10 | 7.689 | 3.844 | +487 | – | 28 Min. |
+| 15 | 58.386 | 29.193 | +1.950 | – | 5,7 Std. |
+| 20 | 443.368 | 221.684 | +7.816 | – | 3,0 Tage |
 
 ### Wohngebäude
 
 Grundkosten Stufe 1: 100 Ferrit, 200 Gestein (zusammen 300)  
 Stufe 1: braucht 10 Energie, Platz für 10 Bewohner
 
-| Stufe | Kosten gesamt | Bewohner | Energiebedarf | Bauzeit |
-|---|---|---|---|---|
-| 1 | 300 | 10 | 10 | 35 Sek. |
-| 5 | 1.519 | 30 | 30 | 3 Min. |
-| 10 | 11.533 | 122 | 122 | 28 Min. |
-| 15 | 87.579 | 488 | 488 | 5,7 Std. |
-| 20 | 665.051 | 1.954 | 1.954 | 3,0 Tage |
+| Stufe | Ferrit | Gestein | Bewohner | Energiebedarf | Bauzeit |
+|---|---|---|---|---|---|
+| 1 | 100 | 200 | 10 | 10 | 35 Sek. |
+| 5 | 506 | 1.012 | 30 | 30 | 3 Min. |
+| 10 | 3.844 | 7.689 | 122 | 122 | 28 Min. |
+| 15 | 29.193 | 58.386 | 488 | 488 | 5,7 Std. |
+| 20 | 221.684 | 443.368 | 1.954 | 1.954 | 3,0 Tage |
 
 ### Lager
 
 Grundkosten Stufe 1: 250 Ferrit, 150 Gestein (zusammen 400)  
-Stufe 1: braucht 5 Energie, +500 Lagerplatz, 1 Arbeitskräfte
+Stufe 1: braucht 5 Energie, +500 Lagerplatz, 1 Arbeitskraft
 
-| Stufe | Kosten gesamt | Lagerplatz | Energiebedarf | Bauzeit |
-|---|---|---|---|---|
-| 1 | 400 | 500 | 5 | 35 Sek. |
-| 5 | 2.025 | 2.531 | 15 | 3 Min. |
-| 10 | 15.377 | 19.222 | 61 | 28 Min. |
-| 15 | 116.772 | 145.965 | 244 | 5,7 Std. |
-| 20 | 886.735 | 1.108.419 | 977 | 3,0 Tage |
+| Stufe | Ferrit | Gestein | Lagerplatz | Energiebedarf | Bauzeit |
+|---|---|---|---|---|---|
+| 1 | 250 | 150 | 500 | 5 | 35 Sek. |
+| 5 | 1.266 | 759 | 2.531 | 15 | 3 Min. |
+| 10 | 9.611 | 5.767 | 19.222 | 61 | 28 Min. |
+| 15 | 72.982 | 43.789 | 145.965 | 244 | 5,7 Std. |
+| 20 | 554.209 | 332.526 | 1.108.419 | 977 | 3,0 Tage |
 ## 5. Startvorrat in der Arche
 
 Lutz' Regel: Der Startvorrat reicht, um Lager, Wohngebäude und die Gebäude für die Grundrohstoffe etwa
@@ -212,15 +215,27 @@ Nahrung nichts läuft.
 
 ❓ Die Arche braucht dann mindestens 5.000 Lagerplatz pro Rohstoff, damit der Vorrat hineinpasst.
 
-## 6. Noch offen
+## 6. Offene Fragen und Lutz' Antworten
 
-1. Stimmen die Grundkosten pro Gebäude, oder sollen manche Gebäude bewusst teurer oder billiger sein?
-2. Ab welcher Stufe kosten Gebäude auch verarbeitete Rohstoffe (z. B. ab Stufe 5 Stahl, ab Stufe 10 Beton)?
-   Das geht erst, wenn es die Stufe-1-Gebäude (Stahlwerk usw.) gibt.
-3. Wie lang ist ein Zyklus wirklich? (Hier angenommen: 3 Minuten.)
-4. Sollen Arbeitskräfte wirklich mit 1,32 steigen, oder langsamer (dann wird Ausbauen attraktiver als Neubauen)?
-5. Bauzeit für alle gleich, oder sollen große Gebäude (z. B. Kraftwerk) länger brauchen?
-6. Kann man die Arche ausbauen?
+Lutz' Sicht vom 19.12.2026, **noch mit Jan abzustimmen**.
+
+1. **Grundkosten pro Gebäude:** Können vorerst so bleiben.
+2. **Ab wann kosten Gebäude verarbeitete Rohstoffe?** Das hängt davon ab, ab welcher Stufe die passenden Gebäude
+   freigeschaltet werden. Beispiel: Ferritmine Stufe 3 schaltet das Stahlwerk frei, dann braucht die Ferritmine
+   ab Stufe 4 auch Stahl, in geringen Mengen. Genauso für die anderen Rohstoffe.
+   ❓ Die genauen Freischaltungen und Mengen legen wir fest, wenn die Stufe-1-Gebäude ausgearbeitet werden.
+3. **Wie lang ist ein Zyklus?** Bespricht Lutz mit Jan vor der ersten Testversion am Montag.
+   Bis dahin gilt hier die Annahme 3 Minuten ❓.
+4. **Arbeitskräfte:** Lieber etwas langsamer steigern als die Förderung. ❓ Vorschlag: Faktor 1,2 statt 1,32
+   (in `baukosten.json` schon so eingetragen).
+5. **Bauzeiten:** Manche Gebäude werden auf jeden Fall unterschiedlich lange brauchen. Welche und wie viel,
+   stimmen Lutz und Jan noch ab. Bis dahin haben alle 35 Sekunden für Stufe 1 ❓.
+6. **Arche ausbauen:** Ja, auf jeden Fall. Der Ausbau der Arche
+   - erweitert bis zu einer bestimmten Stufe die bebaubaren Kacheln (wie bei der Kachel-Aufteilung besprochen),
+   - ist Voraussetzung für weitere Gebäude,
+   - und für den Bau weiterer Siedlungen, Forschung usw.
+
+   ❓ Kosten, Bauzeit und welche Arche-Stufe was freischaltet, kommen in einem nächsten Schritt.
 
 ## Für das Grundgerüst
 

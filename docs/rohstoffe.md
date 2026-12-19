@@ -245,6 +245,20 @@ Die einzelnen Stufen gehen dann schneller (z. B. Stufe 20 nur noch etwa 3 Stunde
 - **Bevölkerungswachstum** (Lutz, 19.12.2026): Neue Bewohner kommen mit einem Faktor dazu, der von der Anzahl der
   Wohngebäude abhängt. ❓ Die genauen Werte sind noch offen.
 
+## 12. Baukosten der Rohstoffgebäude (Plan)
+
+- **Grundkosten moderat** (Lutz, 19.12.2026): Stufe 1 kostet etwa **100 bis 400 pro Rohstoff**.
+- **Fester Kostenfaktor** (Lutz, 19.12.2026): *Kosten(Stufe) = Grundkosten × Faktor^(Stufe − 1)*. Den Wert legen wir
+  noch fest (❓ OGame nutzt etwa 1,5).
+- **Später weitere Rohstoffe** (Lutz, 19.12.2026): Höhere Stufen kosten nicht nur Grundrohstoffe, sondern auch weitere,
+  z. B. verarbeitete Rohstoffe. ❓ Ab welcher Stufe welcher Rohstoff dazukommt, ist noch offen
+  (z. B. ab Stufe 5 Stahl, ab Stufe 10 Beton).
+- **Produktion steigt auch mit einem Faktor** (Lutz, 19.12.2026), aber etwas weniger stark als die Kosten. So wird
+  jeder Ausbau etwas teurer im Verhältnis zu dem, was er bringt.
+- ❓ **Prüfregel „Amortisation“:** Wie lange dauert es, bis eine Stufe ihre Kosten durch die Mehrproduktion wieder
+  eingebracht hat? Weil die Kosten schneller steigen als die Produktion, dauert das bei hohen Stufen länger. Mit
+  dieser Zahl kann man prüfen, ob die Werte zusammenpassen.
+
 ## Nächste Schritte (Lutz, 19.12.2026)
 
 1. Rohstoffgebäude abschließen: einen Plan entwerfen, wie die Baukosten berechnet werden.

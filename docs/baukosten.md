@@ -237,6 +237,18 @@ Lutz' Sicht vom 19.12.2026, **noch mit Jan abzustimmen**.
 
    ❓ Kosten, Bauzeit und welche Arche-Stufe was freischaltet, kommen in einem nächsten Schritt.
 
+## Umfang der Testversion (Montag)
+
+Lutz' Vorschlag, mit Jan abzustimmen. **Nur eine Minimalversion**, um das Zusammenspiel einmal zu testen.
+Keine Details, damit wir sparsam bleiben (auch mit Tokens).
+
+- **Drin:** Arche mit Startvorrat, Kachelfeld (siehe `docs/karte.md`), die Rohstoffgebäude, Wohngebäude und Lager.
+  ❓ Dazu Kohlekraftwerk und Windrad, weil die Rohstoffgebäude Energie brauchen.
+- **Noch nicht drin:** Umwelt, Forschung, Arche-Ausbau, verarbeitete Rohstoffe, Grafik-Details.
+- **Zeitbeschleuniger** (Lutz, 19.12.2026): Für einen Schnelldurchlauf kann man die Zeit manuell beschleunigen.
+  ❓ Vorschlag: Umschalter mit 1×, 10× und 100×. Bauzeiten werden durch den Faktor geteilt, die Förderung damit
+  malgenommen. Steht in `baukosten.json` unter `zeitbeschleuniger`.
+
 ## Für das Grundgerüst
 
 `docs/baukosten.json` enthält alle Grundwerte und Faktoren. Ein Spiel rechnet jede Stufe selbst aus:

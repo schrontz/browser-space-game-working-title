@@ -1,6 +1,15 @@
 {
   "_hinweis": "Lutz' Vorschlag, mit Jan abzustimmen. Alle Werte sind Startwerte für die Testphase. Erklärung: docs/baukosten.md",
   "hoechststufe": 20,
+  "zeitbeschleuniger": {
+    "_hinweis": "Lutz' Vorschlag, mit Jan abzustimmen: nur für Tests. Teilt Bauzeiten und multipliziert die Förderung.",
+    "stufen": [
+      1,
+      10,
+      100
+    ],
+    "standard": 1
+  },
   "faktoren": {
     "kosten": 1.5,
     "produktion": 1.32,

@@ -73,12 +73,13 @@ Vorschläge dazu:
   aber wenig und belegen Platz. Diese Spannung zwischen Leistung, Platz und Umwelt ist der Kern der Energie.
 - **Plasma-Speicher** (siehe Plasma unten): Überschüssige Energie fließt automatisch in Plasma, bis zur Obergrenze.
 
-Offene Fragen an Lutz:
-1. Passen die Kraftwerke und die Reihenfolge, in der man sie freischaltet?
-2. Soll Wind auch vom Planeten abhängen (z. B. windige Welten)?
-3. Wie viel Kohle soll ein Kohlekraftwerk verbrauchen? Das hängt mit der Förderung der Kohlemine zusammen
-   (Abschnitt 12: Stufe 1 fördert etwa 200 pro Stunde).
-4. Was passiert, wenn der Brennstoff ausgeht: Fällt das Kraftwerk sofort aus oder läuft es langsam herunter?
+Antworten von Lutz (20.12.2026):
+1. Kraftwerke und Reihenfolge passen.
+2. Wind hängt wie Solar vom Planeten ab. Für die Testversion ist er überall gleich.
+3. Ein Kohlekraftwerk verbraucht etwa die Hälfte dessen, was eine gleich hoch ausgebaute Kohlemine fördert.
+   Eine Mine versorgt also zwei Kraftwerke. Später hängt die Förderung auch von der Qualität der Förderstelle ab.
+4. Ohne Brennstoff liefert ein Kraftwerk keine Energie. Kommt nur ein Teil des Brennstoffs nach, liefert es
+   entsprechend weniger (z. B. halber Brennstoff → halbe Energie).
 
 ## 2. Grundrohstoffe
 

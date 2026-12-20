@@ -20,4 +20,8 @@ Beispiel: `- 18.12. Lutz: Windrad fällt bei Sturm aus`
 
 ## Welt und Weltraum (#39)
 
+- 20.12. Lutz (Kampf, ehem. #20): Variante C bevorzugt, aber PvP freiwillig: Spieler wählt PvP-Modus, Übergangszeit ca. 22–24 Std. rein und auch wieder raus (kein schnelles Reinwechseln, Raiden, Rauswechseln). Grund: Wer nicht von großen Spielern dauergeraidet werden will, kann PvP weglassen.
+- 20.12. Lutz (Flotte/Spionage, ehem. #19): Satelliten im Orbit scannen den Planeten: Kontinente, je nach Forschung und Satellitenstufe auch Rohstoffvorkommen und ob der Planet schon von anderen besiedelt ist.
+- 20.12. Lutz/Jan (Ereignisse, ehem. #21): Meteoritenschauer und Sonnenstürme beschädigen Gebäude oder lassen Technik ausfallen. Jans Idee: Meteoriten können auch Rohstoffe bringen; fällt einer auf unbebautes Gebiet, meldet das der Satellit, und man schickt eine Expedition zum Abbauen.
+
 ## Passt noch nirgends hin

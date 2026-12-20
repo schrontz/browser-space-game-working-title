@@ -125,5 +125,7 @@ schon im Tutorial (#28): Kohle ist billig, aber hat einen Preis.
    einen Teil davon von selbst wieder ab, wie in der Realität.
 3. ~~Dauerhaft verseucht?~~ → Lutz (20.12.2026): Nein, alles lässt sich reparieren. Je stärker die Verschmutzung
    bzw. Verseuchung, desto teurer und zeitaufwändiger ist die Reparatur.
-4. Gibt es schon in Stufe 0 und 1 Gegenmittel (Windrad, Abstand, Kläranlage), oder erst ab Stufe 2? (noch offen)
+4. ~~Frühe Gegenmittel?~~ → Lutz (20.12.2026): Ja. Am Anfang wird Kohle wahrscheinlich stark genutzt, aber schon
+   die Platzierung ist wichtig (Kohlekraftwerk weit weg von Wohngebäuden). Wer früh auf umweltschonende
+   Alternativen wie Windräder setzt, hat auf lange Sicht einen Vorteil. Richtige Filter und Kläranlagen erst ab Stufe 2.
 5. ~~Bonus für saubere Umwelt?~~ → Lutz (20.12.2026): Ja, auf jeden Fall, ein Bonus auf die Zufriedenheit.

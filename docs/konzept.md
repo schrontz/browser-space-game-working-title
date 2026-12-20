@@ -135,6 +135,7 @@ Offen ist noch, was man auf den Ebenen 2–5 jeweils tun kann (siehe „Noch off
 
 **Warum so:** GitHub Pages und Supabase haben kostenlose Einstiegsstufen, wir müssen keinen eigenen Server betreiben, und Claude kennt beides gut.
 
+## Umfang Version 1 (MVP) ❓
 
 Vorschlag – so klein, dass wir es wirklich fertig bekommen:
 
@@ -173,6 +174,3 @@ Fragen, die wir im nächsten Call klären müssen:
 - [ ] Wie viel Kampf soll es geben (Variante A, B oder C)?
 - [ ] Ist der MVP-Umfang richtig – zu viel, zu wenig?
 - [ ] Grafikstil und Farben
-
-- Technik-Vorschlag oben (Multiplayer mit GitHub Pages + Supabase) annehmen? → Issue #3
-- [ ]

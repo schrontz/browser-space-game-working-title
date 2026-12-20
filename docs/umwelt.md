@@ -119,8 +119,11 @@ schon im Tutorial (#28): Kohle ist billig, aber hat einen Preis.
 
 ## Noch offen (Fragen an Lutz und Jan)
 
-1. Drei Arten (Luft, Wasser, Boden) oder ein einziger Verschmutzungswert?
-2. Soll sich Verschmutzung ansammeln (schleichend, mit Selbstreinigung) oder wie Energie ein fester Wert sein?
-3. Dürfen Kacheln dauerhaft verseucht werden, oder lässt sich alles wieder reparieren?
-4. Gibt es schon in Stufe 0 und 1 Gegenmittel (Windrad, Abstand, Kläranlage), oder erst ab Stufe 2?
-5. Soll eine saubere Umwelt einen Bonus geben, oder nur Verschmutzung einen Malus?
+1. ~~Drei Arten oder ein Wert?~~ → Lutz (20.12.2026): Für die Testversion ein einziger Wert, die drei Arten
+   (Luft, Wasser, Boden) kommen später.
+2. ~~Ansammeln oder fester Wert?~~ → Lutz (20.12.2026): Verschmutzung sammelt sich langsam an, und die Natur baut
+   einen Teil davon von selbst wieder ab, wie in der Realität.
+3. ~~Dauerhaft verseucht?~~ → Lutz (20.12.2026): Nein, alles lässt sich reparieren. Je stärker die Verschmutzung
+   bzw. Verseuchung, desto teurer und zeitaufwändiger ist die Reparatur.
+4. Gibt es schon in Stufe 0 und 1 Gegenmittel (Windrad, Abstand, Kläranlage), oder erst ab Stufe 2? (noch offen)
+5. ~~Bonus für saubere Umwelt?~~ → Lutz (20.12.2026): Ja, auf jeden Fall, ein Bonus auf die Zufriedenheit.

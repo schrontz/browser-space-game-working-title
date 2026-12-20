@@ -1,0 +1,195 @@
+# Rohstoffsystem (Entwurf)
+
+> Stand 18.12.2026. Grundlage: Lutz' Beschreibung im Thread „Rohstoffsystem ausarbeiten“.
+> **Nichts hiervon ist schon entschieden.** Das sind Lutz' Gedanken, mit Claude ausgearbeitet, als Vorschlag
+> zum gemeinsamen Besprechen mit Jan. Ohne Markierung = Lutz' Vorschlag. Mit ❓ = zusätzlicher Vorschlag von Claude. Soll später den Abschnitt „Rohstoffe“ in `docs/konzept.md` und Issue #16 ersetzen.
+
+## Überblick: drei Stufen
+
+| Stufe | Was | Beispiele | Lagerbar? |
+|-------|-----|-----------|-----------|
+| 1. Energie | Fester Wert, der erzeugt und von Gebäuden verbraucht wird | Strom aus Kohle, Gas, Wind, Solar, Geothermie | Nein |
+| 2. Grundrohstoffe | Werden von Fördergebäuden abgebaut oder angebaut | Ferrit, Quarzit, Wasser, Kohle, Gas, Öl, Nahrung, Gestein, Seltene Erden, Sauerstoff, Deuterium | Ja |
+| 3. Verarbeitete Rohstoffe | Entstehen in Fabriken aus Energie und/oder Grundrohstoffen | Plasma, Plastik, Stahl, Legierungen, Glas, Silizium, Beton, Treibstoff | Ja |
+
+## 1. Energie
+
+- Energie ist **kein Vorrat**, sondern eine feste Menge: Die Kraftwerke erzeugen z. B. 500 Energie,
+  und alle Gebäude zusammen dürfen höchstens so viel verbrauchen.
+- **Jedes Gebäude hat einen Energiebedarf.** Wohngebäude brauchen wenig, Rohstoff-Gebäude mehr.
+- **Quellen:** Kohle, Gas, Wind, Solar, Geothermie, später Fusion (Deuterium).
+- **Kohle und Gas sind Grundrohstoffe**, die erst abgebaut werden müssen. Erst im passenden Kraftwerkstyp
+  (Kohlekraftwerk, Gaskraftwerk) werden sie zu Energie verarbeitet.
+- **Zu wenig Energie:** Die Gebäude laufen langsamer, und die Zufriedenheit der Bewohner sinkt.
+  ❓ Vorschlag für „langsamer“: anteilig, also bei 80 % Deckung → 80 % Leistung.
+
+Beispiel (Zahlen nur zur Veranschaulichung ❓):
+
+| Gebäude | Energie |
+|---------|---------|
+| Kohlekraftwerk | +150 |
+| Windrad | +40 |
+| Wohngebäude | −10 |
+| Ferritmine | −50 |
+| Plasmawandler | −100 |
+| **Bilanz** | z. B. 500 erzeugt, 430 verbraucht → passt |
+
+### Vorschläge ❓
+- **Unterschiede zwischen den Quellen**, damit die Wahl spannend ist:
+  - Kohle und Gas: viel Energie, aber verschmutzen → schlechte Nachbarn für Wohngebäude (passt zu den
+    Wechselwirkungen, #12). Sie verbrauchen laufend Kohle bzw. Gas.
+  - Wind und Solar: sauber, aber wenig Energie pro Kachel; abhängig vom Planeten (Wüste = viel Sonne).
+  - Geothermie: viel und sauber, aber nur auf besonderen Kacheln (#14) oder Vulkanwelten (#17).
+
+## 2. Grundrohstoffe
+
+| Rohstoff | Wofür (Vorschlag ❓) | Gewonnen durch |
+|----------|---------------------|----------------|
+| Ferrit | Baumetall, für fast alle Gebäude und Schiffe | Ferritmine |
+| Quarzit | Elektronik, Forschung, Solarzellen | Quarzitbohrer |
+| Wasser | Bewohner, Kühlung, Herstellung von Plasma | Wasserpumpe / Eisförderung |
+| Kohle | Brennstoff für Kohlekraftwerke | Kohlemine |
+| Gas | Brennstoff für Gaskraftwerke | Gasförderung |
+| Öl | Ausgangsstoff für Plastik | Ölbohrturm; erst in der Mitte des Forschungsbaums abbaubar (vor Deuterium) |
+| Nahrung | Versorgung der Bewohner | Treibhaus (❓ weitere Gebäude) |
+| Gestein | Billiger Massenrohstoff für den Bau | ❓ Steinbruch |
+| Seltene Erden | Knapp, nur an bestimmten Orten; für Hightech und spätere Forschung | ❓ Spezialmine auf besonderen Kacheln (#14) |
+| Sauerstoff | Atemluft; Wohngebäude brauchen ihn | Gewonnen aus Wasser oder Pflanzen (❓ Elektrolyseanlage, Treibhaus) |
+| Deuterium | Brennstoff für ein starkes Kraftwerk später im Spiel (Fusion) | Erst spät im Forschungsbaum abbaubar |
+
+- Die Fördergebäude brauchen Energie (siehe oben).
+- **Nahrung** ist ein wichtiger Grundrohstoff und wird z. B. in Treibhäusern gewonnen.
+
+## 3. Verarbeitete Rohstoffe
+
+| Rohstoff | Hergestellt aus | Wofür (Vorschlag ❓) |
+|----------|-------------------------------|---------------------|
+| Plasma | Energie (Lutz), ❓ plus Wasser | Hochtechnologie, ❓ Ausgangsstoff für Treibstoff |
+| Plastik | Kohle bzw. Öl + ❓ (noch offen) | Wohngebäude, Einrichtung, leichte Bauteile |
+| Stahl | Ferrit + Kohle | Tragende Bauteile, größere Gebäude |
+| Legierungen | Stahl oder Ferrit + Seltene Erden | Schiffsrümpfe, Hightech-Gebäude, Ausbaustufen |
+| Glas | Quarzit (+ Energie) | Treibhäuser, Solarzellen, Kuppeln |
+| Silizium | ❓ Quarzit (+ Energie) | Elektronik, Computer, Forschung |
+| Beton | Gestein + Wasser | Fundamente, Massenbau, Wohngebäude |
+| Treibstoff | Gas oder Plasma | Raumschiffe und Flotten |
+
+- **Idee ❓: Plasma als „Energiespeicher“.** Weil Energie nicht lagerbar ist, wird überschüssige Energie
+  in Plasma umgewandelt und so haltbar gemacht. Dann hat ein Energieüberschuss immer einen Nutzen.
+
+## 4. Freischaltung: Rohstoff-Forschungsbaum
+
+> Stufenfolge: Lutz' Vorschlag (18.12.2026), mit Jan abzustimmen. Jede Stufe wird durch Forschung freigeschaltet und baut auf
+> der vorherigen auf. Die genaue Zuordnung einzelner Rohstoffe zu Stufen kann sich noch verschieben.
+
+```
+STUFE 0 – Landung (von Anfang an da)
+  Abbau:     Ferrit, Quarzit, Gestein, Wasser, Kohle
+  Anbau:     Nahrung (Treibhaus)
+  Gewinnung: Sauerstoff (je nach Planet)
+  Energie:   Kohlekraftwerk, Windrad
+        │
+        ▼
+STUFE 1 – Grundindustrie
+  Verarbeitung: Stahl (Ferrit + Kohle), Beton (Gestein + Wasser), Glas (Quarzit)
+  Abbau:        Gas
+  Energie:      Gaskraftwerk
+        │
+        ▼
+STUFE 2 – Erweiterte Förderung
+  Abbau:        Öl, Seltene Erden (nur auf besonderen Kacheln)
+  Verarbeitung: Plastik (Kohle bzw. Öl + ?), Silizium (Quarzit)
+  Energie:      Solaranlage (braucht Glas + Silizium), Geothermie
+        │
+        ▼
+STUFE 3 – Hochtechnologie
+  Verarbeitung: Legierungen (Stahl + Seltene Erden), Plasma (aus Energie)
+                Treibstoff (Gas oder Plasma) → öffnet die Raumfahrt
+        │
+        ▼
+STUFE 4 – Spätes Spiel
+  Abbau:   Deuterium
+  Energie: Fusionskraftwerk (Deuterium)
+```
+
+**Einstieg über den Kampagnenmodus (Tutorial, #28):** Man landet mit einem Startvorrat an Rohstoffen und baut
+damit zuerst die Grundgebäude (Stufe 0). So kommt man an alles, was die Grundindustrie braucht: Stahl, Beton,
+Glas und Energie. Von dort geht es weiter zur erweiterten Förderung und dann zur Hochtechnologie.
+
+Gedanken dahinter:
+- Am Anfang reichen einfache Rohstoffe und schmutzige, billige Energie (Kohle). Saubere Energie kommt später
+  und belohnt das Forschen.
+- Jede Stufe nutzt Rohstoffe der vorherigen (z. B. Solar braucht Glas und Silizium, Legierungen brauchen Stahl).
+- Treibstoff am Ende von Stufe 3 verbindet den Rohstoffbaum mit Flotten und Expeditionen (#19).
+
+## 5. Rohstoffvorkommen je nach Planet
+
+- Welche Rohstoffe es gibt und wie viel, hängt von der **Beschaffenheit des Planeten** ab (#17).
+  Das gilt z. B. auch für Sauerstoff.
+- Der **Startplanet** liegt in einer Art Exozone: Dort gibt es von allem etwas, in einem ausgewogenen Maß.
+- Bei der **Besiedlung anderer Planeten** werden die Vorkommen zum Entscheidungsfaktor: Planeten unterscheiden
+  sich darin, was es dort gibt.
+
+## 6. Lagerung
+
+- Lagerbare Rohstoffe haben **Lagergrenzen**. Mehr Platz schafft man mit **Lagergebäuden**.
+- ❓ Vorschlag: ein allgemeines Lager für feste Rohstoffe, dazu Tanks für Flüssiges und Gase (Wasser, Öl, Gas,
+  Sauerstoff, Treibstoff).
+
+## 7. Bevölkerung als Ressource
+
+- Gebäude brauchen **Bewohner als Arbeitskräfte**. Deshalb braucht man Wohngebäude, und die Bevölkerung ist
+  selbst eine Ressource.
+- **Wohngebäude brauchen Wasser und Sauerstoff.** Auf dem Startplaneten ist Sauerstoff so reichlich da, dass
+  man ihn nicht abbauen muss. Wasser dagegen muss man von Anfang an gewinnen.
+
+## 8. Erschöpfung der Vorkommen
+
+- Vorkommen können sich **erschöpfen**, aber die Grenze liegt so hoch, dass man sie erst im späten Spiel erreicht.
+
+## 9. Umwelt und Verschmutzung
+
+- Die Umwelt ist ein **wichtiger Faktor**. Kohle, Gas und andere Industrie verschmutzen.
+- Zu starke Verschmutzung schadet der **Bevölkerung** und teilweise auch den **Rohstoffen**.
+- Später gibt es Gegenmittel wie **Wasseraufbereitungsanlagen** und **Filtersysteme**.
+- ❓ Vorschlag: Die Filter und Aufbereitungsanlagen in Stufe 2 oder 3 des Forschungsbaums einordnen.
+
+## Lutz' Vorschläge auf einen Blick (18.12.2026, mit Jan abzustimmen)
+
+- Kohle und Gas sind Grundrohstoffe, die abgebaut und im Kraftwerk zu Energie verarbeitet werden.
+- Bei zu wenig Energie laufen Gebäude langsamer und die Zufriedenheit der Bewohner sinkt.
+- Nahrung ist ein Grundrohstoff, gewonnen z. B. über Treibhäuser.
+- Weitere Grundrohstoffe: Gestein, Seltene Erden, Sauerstoff und Deuterium. Deuterium kann man erst spät
+  im Forschungsbaum abbauen.
+- Verarbeitete Rohstoffe: Plasma, Plastik, Stahl, Legierungen, Glas, Silizium, Beton, Treibstoff.
+- Rezepte: Stahl = Ferrit + Kohle, Legierungen = Stahl oder Ferrit + Seltene Erden, Glas = Quarzit,
+  Beton = Gestein + Wasser, Treibstoff = Gas oder Plasma. Plastik entsteht aus Kohle bzw. Öl plus etwas Weiterem.
+- Der Rohstoff heißt **Quarzit** (Eigenname).
+- Rohstoff-Forschungsbaum mit den Stufen 0 (Landung) bis 4 (Spätes Spiel), Einstieg über den Kampagnenmodus.
+- Rohstoffvorkommen hängen vom Planeten ab; der Startplanet ist ausgewogen.
+- **Öl** ist ein eigener Grundrohstoff wie Kohle. Abbaubar erst später, aber früher als Deuterium.
+- **Medizin ist kein Rohstoff**, sondern eine Forschung im Forschungsbaum, die die Zufriedenheit der
+  Bevölkerung dauerhaft erhöht.
+- Bei Nahrungsmangel sinkt die Zufriedenheit der Bevölkerung und damit die Produktivität.
+  Im schlimmsten Fall geht die Einwohnerzahl zurück.
+- Lagergrenzen und Lagergebäude.
+- Gebäude brauchen Bewohner als Arbeitskräfte; die Bevölkerung ist eine Ressource.
+- Wohngebäude brauchen Wasser und Sauerstoff (auf dem Startplaneten muss man nur Wasser abbauen).
+- Vorkommen erschöpfen sich, aber erst im späten Spiel.
+- Umwelt und Verschmutzung als wichtiger Faktor, mit Gegenmitteln wie Wasseraufbereitung und Filtern.
+- Währung und Handel kommen erst sehr spät (siehe unten).
+
+## Noch offen
+
+1. Plasma war im ersten Entwurf ein Grundrohstoff. Ist es jetzt nur noch verarbeitet? (So verstanden.)
+2. Plastik: Was kommt außer Kohle bzw. Öl noch dazu?
+3. Silizium aus Quarzit: so übernehmen?
+4. Wie stark sinkt die Zufriedenheit bei Energiemangel, und was bewirkt das (#13)?
+5. Wie viel Nahrung, Wasser und Sauerstoff braucht ein Bewohner?
+6. Wie viele Arbeitskräfte braucht ein Gebäude, und was passiert bei zu wenigen?
+
+## Nebengedanken für später
+
+- **Bevorzugte Nahrungsarten:** Bewohner könnten bestimmte Nahrungsarten bevorzugen (z. B. pflanzlich,
+  tierisch). Nur als Gedanke festgehalten, noch nicht entschieden.
+- **Währung und Handel:** Soll es geben, aber erst sehr spät im Spiel (zwischen Planeten bzw. Spielern).
+  Als Option festgehalten, die noch ausgearbeitet werden muss.

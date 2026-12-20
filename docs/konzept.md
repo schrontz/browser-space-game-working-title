@@ -111,7 +111,30 @@ Offen ist noch, was man auf den Ebenen 2–5 jeweils tun kann (siehe „Noch off
   (Ferrit = grau/orange, Quarzit = türkis, Plasma = violett).
 - **Sound:** ❓ Erstmal keiner, später vielleicht leise Ambient-Musik.
 
-## Umfang Version 1 (MVP) ❓
+## Technik-Vorschlag: Multiplayer (noch nicht entschieden)
+
+> **Vorschlag von Jan + Claude, 16.12.2026 – im nächsten Call mit Lutz besprechen.** Gehört zu Issue #3 „Technik festlegen“. Erst nach der Absprache in `CLAUDE.md` unter „Technik“ übernehmen.
+
+**Feststeht:** Das Spiel wird Multiplayer. Der Ablauf läuft über **Wartezeiten** (z. B. Gebäude bauen, Produktion), nicht in Echtzeit. Echtzeit-Elemente für PvP vielleicht irgendwann später.
+
+**Vorgeschlagener Aufbau:**
+
+| Teil | Womit | Was es macht |
+|------|-------|--------------|
+| Frontend | HTML + JavaScript, gehostet auf **GitHub Pages** | Das, was man im Browser sieht und anklickt |
+| Logins | **Supabase** Auth | Konto anlegen, einloggen |
+| Spielstand | **Supabase** Datenbank (Postgres) | Planeten, Gebäude, Ressourcen aller Spieler |
+| Spiellogik | **Supabase** (Datenbank-Funktionen / Edge Functions) | Prüft und berechnet, was passiert |
+| Später: Echtzeit | **Supabase** Realtime | Live-Updates, z. B. für einfaches PvP |
+
+**Grundregeln dahinter:**
+
+- **Der Server entscheidet, nicht der Browser.** Der Browser schickt nur Wünsche („baue Mine“), der Server prüft, ob das geht. Sonst kann jeder schummeln.
+- **Wartezeiten als Zeitstempel.** Gespeichert wird „Mine fertig um 14:32“. Wer das Spiel öffnet, bekommt den Stand anhand der Uhrzeit ausgerechnet. Dafür muss kein Server dauerhaft laufen.
+- **Klein anfangen.** Erst wenn Supabase Realtime für PvP nicht mehr reicht, kommt ein eigener Spielserver dazu.
+
+**Warum so:** GitHub Pages und Supabase haben kostenlose Einstiegsstufen, wir müssen keinen eigenen Server betreiben, und Claude kennt beides gut.
+
 
 Vorschlag – so klein, dass wir es wirklich fertig bekommen:
 
@@ -150,3 +173,6 @@ Fragen, die wir im nächsten Call klären müssen:
 - [ ] Wie viel Kampf soll es geben (Variante A, B oder C)?
 - [ ] Ist der MVP-Umfang richtig – zu viel, zu wenig?
 - [ ] Grafikstil und Farben
+
+- Technik-Vorschlag oben (Multiplayer mit GitHub Pages + Supabase) annehmen? → Issue #3
+- [ ]

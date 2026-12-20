@@ -128,4 +128,6 @@ schon im Tutorial (#28): Kohle ist billig, aber hat einen Preis.
 4. ~~Frühe Gegenmittel?~~ → Lutz (20.12.2026): Ja. Am Anfang wird Kohle wahrscheinlich stark genutzt, aber schon
    die Platzierung ist wichtig (Kohlekraftwerk weit weg von Wohngebäuden). Wer früh auf umweltschonende
    Alternativen wie Windräder setzt, hat auf lange Sicht einen Vorteil. Richtige Filter und Kläranlagen erst ab Stufe 2.
+6. **Umweltsystem mit Zahlen fehlt noch** (Thema #36, noch nicht ausgearbeitet): Verschmutzung pro Gebäude,
+   Abbaurate durch die Natur, Schwellen für die Folgen und Kosten der Reparatur. Für die erste Testversion nicht nötig.
 5. ~~Bonus für saubere Umwelt?~~ → Lutz (20.12.2026): Ja, auf jeden Fall, ein Bonus auf die Zufriedenheit.

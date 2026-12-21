@@ -6,7 +6,7 @@
   <title>Browser Space Game – Testversion</title>
   <!-- Versionsnummer (?v=…): Bei jeder Änderung an src/ hochzählen, sonst nehmen Browser bis zu
        10 Minuten lang die alte Datei aus dem Cache. Gleiche Nummer an allen Stellen. -->
-  <link rel="stylesheet" href="src/style.css?v=2026-12-21g">
+  <link rel="stylesheet" href="src/style.css?v=2026-12-21h">
 </head>
 <body>
   <!-- Anmeldung -->
@@ -33,6 +33,7 @@
         <div id="zeitfaktor" class="umschalter">
           <button data-f="1">1×</button><button data-f="10">10×</button><button data-f="100">100×</button>
         </div>
+        <button id="btn-forschung" class="zweit klein">Forschung</button>
         <button id="btn-menue" class="zweit klein">⋯</button>
       </div>
     </header>
@@ -46,13 +47,14 @@
       <div id="karte" class="karte" aria-label="Siedlung (ziehen = drehen, Mausrad = zoomen, rechte Maustaste = verschieben)"></div>
       <aside id="panel" class="panel"></aside>
     </div>
+    <section id="forschung" class="forschung-ebene" aria-label="Forschung" hidden></section>
     <p id="fehler" class="fehler" hidden></p>
     <div id="hinweis" class="hinweis" role="tooltip" hidden></div>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
-  <script src="src/config.js?v=2026-12-21g"></script>
-  <script src="src/karte.js?v=2026-12-21g"></script>
-  <script src="src/spiel.js?v=2026-12-21g"></script>
+  <script src="src/config.js?v=2026-12-21h"></script>
+  <script src="src/karte.js?v=2026-12-21h"></script>
+  <script src="src/spiel.js?v=2026-12-21h"></script>
 </body>
 </html>

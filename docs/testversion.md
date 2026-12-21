@@ -111,6 +111,25 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     - Gas, Öl und Seltene Erden bleiben unverändert: nur auf ihren eigenen Feldern.
     - Anzeige: Kachel antippen zeigt den Gehalt aller 5 Rohstoffe. Oben im Seitenbereich kann man den Gehalt
       eines Rohstoffs auf allen freien Kacheln einblenden. Beim Umziehen einer Mine erscheint er automatisch.
+18. **Forschung** (Lutz, 21.12.2026, nach `docs/forschung.md` aus PR #47). Eigene Migration
+    `20261221140000_forschung.sql` und eigener Commit, damit man sie als Ganzes zurücknehmen kann.
+    - Vier Labore (je eins pro Spieler): Wirtschaft und Kolonie ab Arche Stufe 3, Energie und Umwelt ab Arche Stufe 4.
+      Kosten 400 Ferrit, 200 Quarzit, 100 Gestein. ❓ Annahme von Claude: jedes Labor braucht 30 Energie und 4 Arbeiter.
+    - Labor Stufe n: 10 × 1,32^(n−1) Punkte pro Stunde (mal Leistung bei Energie-/Arbeitermangel),
+      Vorrat 300 × 1,5^(n−1), jede Stufe forscht 10 % schneller. Gemeinsamer Punktetopf.
+      Der Vorrat ist nie kleiner als die teuerste Forschung, die man gerade starten könnte.
+    - Ein Auftrag pro Labor gleichzeitig, gemeinsame Warteliste = Anzahl Labore + 1.
+      Punkte und Rohstoffe werden beim Einreihen abgezogen und beim Abbrechen voll erstattet.
+    - Kosten nach Stufe im Baum (Tabelle in `docs/forschung.md`). ❓ Annahmen von Claude: Stufe 3 kostet zusätzlich
+      200 Silizium und 200 Plastik, Stufe 4 zusätzlich 200 Seltene Erden. Forschungen mit Stufen kosten
+      150 Ferrit und 100 Quarzit (×1,5 je Stufe).
+    - ❓ Zuordnung zur Stufe im Baum (Annahme von Claude): Stufe 1 = W2, W3, W7, U2, K4; Stufe 2 = W4, W5, E4, U3, K5;
+      Stufe 3 = W6, E3, E5, U4, U5, K6; Stufe 4 = E6.
+    - Wirkungen, die schon gehen: W1 (+5 % Grundrohstoffe), E2 (−5 % Energieverbrauch), K1 (+1 Ring),
+      K2 (❓ +5 % Bewohner pro Wohngebäude), K3 (❓ Treibhaus +5 % Nahrung, −5 % Wasser), alle Freischaltungen.
+      Die übrigen (Umwelt, Legierungen, Plasma, Fusion, Erkundung, Siedlerkapsel, Atemluft) stehen schon im Baum,
+      wirken aber erst, wenn es die Gebäude bzw. die Umwelt gibt.
+    - Schon gebaute Gebäude bleiben, auch wenn jetzt eine Forschung dafür nötig wäre.
 
 ## Später (Lutz, 21.12.2026)
 

@@ -80,7 +80,7 @@ input { font: inherit; font-size: 16px; width: 100%; padding: 10px; border-radiu
 button[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
 
 /* Hinweis am Mauszeiger */
-.hinweis { position: fixed; z-index: 20; max-width: 280px; padding: 8px 10px; border-radius: 8px;
+.hinweis { position: fixed; z-index: 6000; max-width: 280px; padding: 8px 10px; border-radius: 8px;
   background: #222b4d; color: var(--text); border: 1px solid var(--rand); font-size: 13px;
   white-space: pre-line; pointer-events: none; box-shadow: 0 4px 16px #0008; }
 .hinweis.fehlt { border-color: var(--rot); }
@@ -121,3 +121,21 @@ button.mini { min-height: 26px; padding: 2px 8px; font-size: 12px; }
 .umschalter.kat button { flex: 1; padding: 6px 4px; }
 .umschalter.kat.unter button { font-size: 13px; min-height: 30px; }
 .umschalter.kat small { opacity: 0.7; }
+
+/* Forschung */
+.forschung-ebene { position: fixed; inset: 0; z-index: 5000; background: #050816cc; overflow: auto; padding: 24px 12px; }
+.forschung-ebene .fenster { max-width: 1100px; margin: 0 auto; background: var(--flaeche); border: 1px solid var(--rand);
+  border-radius: 12px; padding: 16px; }
+.forschung-ebene .kopfzeile { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.forschung-ebene h2 { margin: 0; }
+.f-auftraege { list-style: none; padding: 0; margin: 8px 0 14px; display: grid; gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.f-auftraege li { background: var(--bg); border: 1px solid var(--rand); border-radius: 8px; padding: 8px; }
+.f-labore { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.f-labor h3 { margin: 4px 0 8px; font-size: 16px; }
+.f-karte { display: grid; gap: 3px; background: var(--bg); border: 1px solid var(--rand); border-radius: 8px;
+  padding: 8px; margin-bottom: 8px; }
+.f-karte.fertig { border-color: #2f6f5a; }
+.f-karte .zeile1, .f-auftraege .zeile1 { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
+.mini-knopf { min-height: 32px; padding: 4px 10px; margin-top: 4px; justify-self: start; }
+.mini-knopf[data-gesperrt] { opacity: .45; }

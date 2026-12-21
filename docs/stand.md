@@ -38,6 +38,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 
 ## Erledigt
 
+- 21.12.2026 Testversion: Forschung (4 Labore, Forschungsbaum, Punkte, Warteliste) nach `docs/forschung.md`
 - 21.12.2026 Testversion: Bauliste nach Kategorien (Rohstoffe: Grund, Verarbeitet, Energie; Infrastruktur: Wohnen und Versorgung, Lager)
 - 21.12.2026 Testversion: Rohstoffgehalt jeder Kachel (kaum/wenig/normal/reich), Anzeige auf der Karte
 - 21.12.2026 Testversion: Nahrung/Wasser für Bewohner, Gebäude umziehen, Stufe 2 (Öl, Seltene Erden, Plastik, Silizium, Solar, Geothermie)

@@ -66,59 +66,14 @@
   const laden = () => rufe('spiel_laden');
 
   // ---------- Karte ----------
-  const GROESSE = 34;
-  function hexPunkt(q, r) {
-    return [GROESSE * Math.sqrt(3) * (q + r / 2), GROESSE * 1.5 * r];
-  }
-  function hexEcken(x, y) {
-    const p = [];
-    for (let i = 0; i < 6; i++) {
-      const w = (Math.PI / 180) * (60 * i - 30);
-      p.push((x + (GROESSE - 1) * Math.cos(w)).toFixed(1) + ',' + (y + (GROESSE - 1) * Math.sin(w)).toFixed(1));
-    }
-    return p.join(' ');
-  }
-  const abstand = (q, r) => (Math.abs(q) + Math.abs(r) + Math.abs(q + r)) / 2;
-
-  function zeichneKarte() {
-    const sichtbar = stand.ringe + 1; // ein Ring mehr, ausgegraut, als Ausblick
-    const proKachel = {};
-    stand.gebaeude.forEach((g) => (proKachel[g.q + ',' + g.r] = g));
-    let svg = '';
-    for (let q = -sichtbar; q <= sichtbar; q++) {
-      for (let r = -sichtbar; r <= sichtbar; r++) {
-        const d = abstand(q, r);
-        if (d > sichtbar) continue;
-        const [x, y] = hexPunkt(q, r);
-        const g = proKachel[q + ',' + r];
-        const gesperrt = d > stand.ringe;
-        const klassen = ['kachel'];
-        if (gesperrt) klassen.push('gesperrt');
-        if (gewaehlt && gewaehlt.q === q && gewaehlt.r === r) klassen.push('gewaehlt');
-        if (g && g.ziel_stufe) klassen.push('bau');
-        let inhalt = '';
-        if (g) {
-          const [kurz, farbe] = AUSSEHEN[g.typ] || [g.name, '#888'];
-          inhalt = `<text x="${x}" y="${y - 2}">${esc(kurz)}</text>` +
-            `<text class="stufe" x="${x}" y="${y + 12}">${g.ziel_stufe ? 'Bau → ' + g.ziel_stufe : 'Stufe ' + g.stufe}</text>`;
-          svg += `<g class="${klassen.join(' ')}" data-q="${q}" data-r="${r}"><polygon points="${hexEcken(x, y)}" style="fill:${farbe}33"/>${inhalt}</g>`;
-        } else {
-          svg += `<g class="${klassen.join(' ')}" data-q="${q}" data-r="${r}"><polygon points="${hexEcken(x, y)}"/></g>`;
-        }
-      }
-    }
-    const el = $('karte');
-    const rand = GROESSE * Math.sqrt(3) * (sichtbar + 0.6);
-    el.setAttribute('viewBox', `${-rand} ${-rand} ${rand * 2} ${rand * 2}`);
-    el.innerHTML = svg;
-  }
-
-  $('karte').addEventListener('click', (e) => {
-    const k = e.target.closest('.kachel');
-    if (!k || k.classList.contains('gesperrt')) return;
-    gewaehlt = { q: +k.dataset.q, r: +k.dataset.r };
+  // Die isometrische 3D-Karte steckt in src/karte.js. Hier nur: Daten übergeben, Klicks annehmen.
+  const karte = window.IsoKarte.erstelle($('karte'), (kachel) => {
+    gewaehlt = kachel;
     zeichneKarte(); zeichnePanel();
   });
+  function zeichneKarte() {
+    karte.zeichne({ ringe: stand.ringe, gebaeude: stand.gebaeude, gewaehlt, aussehen: AUSSEHEN });
+  }
 
   // ---------- Seitenleiste ----------
   function kostenText(kosten) {

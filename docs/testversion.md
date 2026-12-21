@@ -143,6 +143,18 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     - Keine Zufriedenheit (Lutz: erst mit Jan besprechen).
     - U1 Nachhaltigkeit wirkt jetzt: −5 % Ausstoß je Stufe. Kläranlage, Filter und Renaturierung kommen später.
 
+20. **Kacheln erkunden** (Lutz, 21.12.2026). Eigene Migration `20261221160000_kacheln_erkunden.sql` und eigener Commit.
+    - Die ersten 4 Ringe kennt man. Dahinter sind Rohstoffgehalt und Sonderfelder (Gas, Öl, Seltene Erden) versteckt.
+      Auf der Karte steht dort „?“.
+    - Erkunden braucht die Forschung K4 Erkundung (Kolonielabor). Je Stufe: +1 Erkundung gleichzeitig und 10 % schneller.
+    - Kosten: 50 Ferrit + 10 Forschungspunkte. Dauer: 5 Min. in Ring 5, je weiterem Ring 2 Min. mehr.
+    - Eigene Erkundungsliste (in der Box mit den Bauaufträgen), mit Abbrechen (Kosten kommen zurück).
+      ❓ Annahme von Claude: 5 Warteplätze wie bei der Bauliste.
+    - Blind bauen geht: Eine Mine auf unerkundetem Feld zeigt nur den Gehalt ihres Rohstoffs.
+    - ❓ Annahme von Claude: Gebäude für Sonderfelder (Gasförderung, Ölbohrturm, Seltene-Erden-Mine) nur auf erkundeten Kacheln,
+      sonst wüsste man ja nicht, wo das Feld ist.
+    - Erkunden geht nur innerhalb der bebaubaren Ringe (Grenze bleibt die Arche-Stufe).
+
 ## Später (Lutz, 21.12.2026)
 
 - Erschöpfung: Der Gehalt einer Kachel nimmt beim Abbauen ab (vorgemerkt von Lutz, 21.12.2026).

@@ -83,6 +83,8 @@
 
   // ---------- Server ----------
   async function rufe(funktion, args) {
+    // Ein Klick während des automatischen Nachladens geht nicht verloren, sondern wartet kurz
+    if (beschaeftigt && funktion !== 'spiel_laden') { for (let i = 0; i < 100 && beschaeftigt; i++) await new Promise((r) => setTimeout(r, 50)); }
     if (beschaeftigt) return;
     beschaeftigt = true;
     try {
@@ -190,13 +192,16 @@
   const GEHALT_FARBE = { kaum: '#8a3434', wenig: '#8a6d2a', normal: '#3d6b45', reich: '#1f9a72' };
   const GEHALT_KURZ = { Ferrit: 'Fe', Quarzit: 'Qu', Gestein: 'Ge', Kohle: 'Ko', Wasser: 'Wa' };
   let gehaltFuer = null, gehaltIndex = {};
-  function gehaltAuf(q, r) {
+  function gehaltEintrag(q, r) {
     if (gehaltFuer !== stand) {
       gehaltFuer = stand; gehaltIndex = {};
-      (stand.gehalt || []).forEach((k) => (gehaltIndex[k.q + ',' + k.r] = k.g));
+      (stand.gehalt || []).forEach((k) => (gehaltIndex[k.q + ',' + k.r] = k));
     }
     return gehaltIndex[q + ',' + r] || null;
   }
+  const gehaltAuf = (q, r) => { const k = gehaltEintrag(q, r); return k ? k.g : null; };
+  // Ganz bekannt? (erste Ringe oder erkundet). Ältere Stände ohne "voll" gelten als bekannt.
+  const kachelBekannt = (q, r) => { const k = gehaltEintrag(q, r); return !k || k.voll !== false; };
   const gehaltName = (f) => ((stand.gehalt_stufen || []).find((st) => Math.abs(st.faktor - f) < 1e-9) || { name: '?' }).name;
   const prozent = (f) => Math.round(f * 100) + ' %';
   // Welchen Grundrohstoff fördert dieses Gebäude aus seiner Kachel? (Gas, Öl, SE nicht: die brauchen ihr eigenes Feld)
@@ -204,18 +209,22 @@
   // Werte mit dem Gehalt der Kachel verrechnet
   function mitGehalt(werte, braucht, q, r) {
     const roh = foerdert(werte, braucht), g = gehaltAuf(q, r);
-    if (!roh || !g) return werte;
+    if (!roh || !g || g[roh] === undefined) return werte;
     return Object.assign({}, werte, { erzeugt: Object.assign({}, werte.erzeugt, { [roh]: werte.erzeugt[roh] * g[roh] }) });
   }
   function gehaltMarke(f) {
+    if (f === undefined || f === null) return '<span class="gehalt-k" style="background:#4a5070">unbekannt</span>';
     const n = gehaltName(f);
     return `<span class="gehalt-k" style="background:${GEHALT_FARBE[n] || '#555'}">${esc(n)} ${prozent(f)}</span>`;
   }
   function gehaltText(q, r) {
     const g = gehaltAuf(q, r);
     if (!g) return '';
-    return '<p class="leise">Rohstoffgehalt dieser Kachel:</p><ul class="gehalt-liste">' +
-      (stand.gehalt_rohstoffe || []).map((roh) => `<li><span>${esc(roh)}</span>${gehaltMarke(g[roh])}</li>`).join('') + '</ul>';
+    const bekannt = kachelBekannt(q, r);
+    return `<p class="leise">${bekannt ? 'Rohstoffgehalt dieser Kachel:' : 'Unerkundete Kachel. Rohstoffgehalt und Sonderfelder sind noch unbekannt.'}</p>` +
+      '<ul class="gehalt-liste">' +
+      (stand.gehalt_rohstoffe || []).map((roh) => `<li><span>${esc(roh)}</span>${gehaltMarke(g[roh])}</li>`).join('') + '</ul>' +
+      (bekannt ? '' : erkundenText(q, r));
   }
   function gehaltLeiste() {
     const auto = umzugRohstoff();
@@ -234,13 +243,37 @@
   }
   function beschriftung() {
     const roh = umzugRohstoff() || gehaltAnsicht;
-    if (!roh) return null;
     const b = {};
+    const inErkundung = new Set(((stand.erkundung || {}).auftraege || []).map((e) => e.q + ',' + e.r));
     (stand.gehalt || []).forEach((k) => {
-      const f = k.g[roh];
-      b[k.q + ',' + k.r] = { text: String(Math.round(f * 100)), farbe: GEHALT_FARBE[gehaltName(f)] || '#555' };
+      const schl = k.q + ',' + k.r;
+      const f = roh ? k.g[roh] : undefined;
+      if (roh && f !== undefined) b[schl] = { text: String(Math.round(f * 100)), farbe: GEHALT_FARBE[gehaltName(f)] || '#555' };
+      else if (k.voll === false) b[schl] = { text: inErkundung.has(schl) ? '…' : '?', farbe: '#4a5070' };
     });
     return b;
+  }
+  // Erkunden einer Kachel (eigene Liste, braucht die Forschung Erkundung)
+  function erkundenText(q, r) {
+    const e = stand.erkundung;
+    if (!e) return '';
+    const auftrag = e.auftraege.find((a) => a.q === q && a.r === r);
+    if (auftrag) {
+      return '<h3>Erkundung</h3>' + (auftrag.ende != null
+        ? `<p class="leise" data-erest="${auftrag.id}">wird erkundet · noch ${dauer((auftrag.ende - spielzeitJetzt()) / stand.zeitfaktor)}</p>`
+        : '<p class="leise">wartet in der Erkundungsliste</p>') +
+        `<button class="zweit" data-eabbrechen="${auftrag.id}" data-hinweis="Abbrechen: Kosten kommen zurück.">Erkundung abbrechen</button>`;
+    }
+    const fehlt = [];
+    if (!e.stufe) fehlt.push('Erst die Forschung Erkundung (Kolonielabor) erforschen.');
+    if (punkteJetzt() < e.punkte) fehlt.push(`Es fehlen ${zahl(Math.ceil(e.punkte - punkteJetzt()))} Forschungspunkte.`);
+    Object.entries(e.kosten).forEach(([rr, m]) => { const v = vorratJetzt(rr); if (v < m) fehlt.push(`Es fehlen ${zahl(Math.ceil(m - v))} ${rr}.`); });
+    const wartend = e.auftraege.filter((a) => a.ende == null).length, laufend = e.auftraege.length - wartend;
+    if (e.stufe && laufend >= e.gleichzeitig && wartend >= e.warteplaetze) fehlt.push('Die Erkundungsliste ist voll.');
+    const ring = (Math.abs(q) + Math.abs(r) + Math.abs(q + r)) / 2;
+    const d = (300 + 120 * Math.max(0, ring - e.bekannt_bis - 1)) * Math.pow(0.9, Math.max(e.stufe, 1) - 1);
+    return `<h3>Erkunden</h3><p class="leise">${zahl(e.punkte)} Forschungspunkte, ${esc(kostenText(e.kosten))} · ${dauer(d / stand.zeitfaktor)}</p>` +
+      `<button data-erkunden="1"${knopfAttr({ fehlt, warnung: [] })}>Kachel erkunden</button>`;
   }
 
   // ---------- Bauliste nach Kategorien ----------
@@ -279,6 +312,14 @@
         ? `<div class="balken"><i data-balken="${a.id}" style="width:${fortschritt(a)}%"></i></div><small class="leise" data-rest="${a.id}">noch ${dauer(restSek(a))}</small>`
         : `<small class="leise">wartet · dauert ${dauer(a.bauzeit / stand.zeitfaktor)}</small>`) +
       '</li>').join('') + '</ol>';
+    const ek = (stand.erkundung || {}).auftraege || [];
+    if (ek.length) {
+      html += `<div class="kopfzeile"><b>Erkundungen</b><span class="leise">${ek.filter((a) => a.ende != null).length}/${stand.erkundung.gleichzeitig} laufen</span></div><ol>` +
+        ek.map((a) => `<li class="${a.ende != null ? 'laeuft' : 'wartet'}"><div class="zeile1"><span>Kachel ${a.q}/${a.r}</span>` +
+          `<button class="zweit mini" data-eabbrechen="${a.id}" data-hinweis="Abbrechen: Kosten kommen zurück.">✕</button></div>` +
+          (a.ende != null ? `<small class="leise" data-erest="${a.id}">noch ${dauer((a.ende - spielzeitJetzt()) / stand.zeitfaktor)}</small>` : '<small class="leise">wartet</small>') +
+          '</li>').join('') + '</ol>';
+    }
     $('auftraege').innerHTML = html;
   }
   const fortschritt = (a) => Math.min(100, Math.max(0, (spielzeitJetzt() - a.bau_start) / (a.bau_ende - a.bau_start) * 100)).toFixed(1);
@@ -322,6 +363,7 @@
           html += '<p class="leise">Wird gerade gebaut oder wartet in der Bauliste.</p>';
         }
         if (roh && gk) html += `<p class="leise">${esc(roh)}-Gehalt dieser Kachel: ${gehaltMarke(gk[roh])}</p>`;
+        if (!kachelBekannt(g.q, g.r)) html += '<p class="leise">Die Kachel ist noch nicht ganz erkundet.</p>' + erkundenText(g.q, g.r);
         if (g.naechste) {
           const n = g.naechste;
           html += `<h3>Ausbau auf Stufe ${n.stufe}</h3><p class="leise">${esc(kostenText(n.kosten))} · ${dauer(n.bauzeit / stand.zeitfaktor)}</p>` +
@@ -370,6 +412,8 @@
     if (b.dataset.abbrechen) rufe('spiel_abbrechen', { p_auftrag: +b.dataset.abbrechen });
     if (b.dataset.umzug) { umzug = { id: +b.dataset.umzug }; zeichneKarte(); zeichnePanel(); }
     if (b.dataset.umzugAb) { umzug = null; zeichneKarte(); zeichnePanel(); }
+    if (b.dataset.erkunden) rufe('spiel_erkunden', { p_q: gewaehlt.q, p_r: gewaehlt.r });
+    if (b.dataset.eabbrechen) rufe('spiel_erkundung_abbrechen', { p_auftrag: +b.dataset.eabbrechen });
     if (b.dataset.forschen) rufe('spiel_forschen', { p_forschung: b.dataset.forschen });
     if (b.dataset.fabbrechen) rufe('spiel_forschung_abbrechen', { p_auftrag: +b.dataset.fabbrechen });
     if (b.dataset.forschungAuf) { $('forschung').hidden = false; zeichneForschung(); }
@@ -524,7 +568,9 @@
   // Jede Sekunde: Zahlen hochzählen. Wenn ein Bau fertig ist oder 20 Sekunden vorbei sind: neu laden.
   setInterval(() => {
     if (!stand || $('spiel').hidden) return;
+    const eLaufend = ((stand.erkundung || {}).auftraege || []).filter((a) => a.ende != null);
     if (laufende().some((a) => a.bau_ende <= spielzeitJetzt()) || fLaufende().some((a) => a.ende <= spielzeitJetzt()) ||
+        eLaufend.some((a) => a.ende <= spielzeitJetzt()) ||
         Date.now() - geladenUm > 20000) { laden(); return; }
     fLaufende().forEach((a) => {
       const el = document.querySelector(`[data-frest="${a.id}"]`);
@@ -532,6 +578,9 @@
       const bl = document.querySelector(`[data-fbalken="${a.id}"]`);
       if (bl) bl.style.width = fFortschritt(a) + '%';
     });
+    eLaufend.forEach((a) => document.querySelectorAll(`[data-erest="${a.id}"]`).forEach((el) => {
+      el.textContent = el.textContent.replace(/noch .*/, 'noch ' + dauer((a.ende - spielzeitJetzt()) / stand.zeitfaktor));
+    }));
     const fp = document.querySelector('[data-fpunkte]');
     if (fp) fp.textContent = zahl(punkteJetzt());
     zeichneRohstoffe(); zeichneStatus();

@@ -7,7 +7,7 @@
   const db = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey);
   const $ = (id) => document.getElementById(id);
 
-  const ROHSTOFFE = ['Ferrit', 'Gestein', 'Quarzit', 'Wasser', 'Kohle', 'Nahrung', 'Stahl', 'Beton', 'Glas', 'Gas'];
+  const ROHSTOFFE = ['Ferrit', 'Gestein', 'Quarzit', 'Wasser', 'Kohle', 'Nahrung', 'Stahl', 'Beton', 'Glas', 'Gas', 'Öl', 'Seltene Erden', 'Plastik', 'Silizium'];
   // Kurzname und Farbe pro Gebäude auf der Karte (nur für die Testversion)
   const AUSSEHEN = {
     arche: ['Arche', '#4fc1c6'], ferritmine: ['Ferrit', '#b0603f'], quarzitbohrer: ['Quarzit', '#b9a3e3'],
@@ -15,17 +15,20 @@
     treibhaus: ['Treibh.', '#4f9a55'], kohlekraftwerk: ['Kraftw.', '#c46a2f'], windrad: ['Wind', '#d9d36a'],
     wohngebaeude: ['Wohnen', '#d78fb0'], lager: ['Lager', '#7a6a4f'],
     stahlwerk: ['Stahl', '#7d8ea3'], betonmischwerk: ['Beton', '#a39e93'], glashuette: ['Glas', '#8fd3e8'],
-    gasfoerderung: ['Gas', '#9bc47a'], gaskraftwerk: ['Gaskraftw.', '#e0a24a'], gastank: ['Tank', '#6f9c5a']
+    gasfoerderung: ['Gas', '#9bc47a'], gaskraftwerk: ['Gaskraftw.', '#e0a24a'], gastank: ['Tank', '#6f9c5a'],
+    oelbohrturm: ['Öl', '#3d3a35'], seltene_erden_mine: ['S. Erden', '#c98fd6'], kunststoffwerk: ['Plastik', '#e8e3d0'],
+    siliziumschmelze: ['Silizium', '#6c7fa8'], solaranlage: ['Solar', '#2f5fa8'], geothermie: ['Geoth.', '#d0583a']
   };
 
   // Farbe der Vorkommen-Markierung
-  const ROH_FARBE = { Ferrit: '#c0714f', Quarzit: '#b9a3e3', Gestein: '#9aa0ad', Kohle: '#2b2b33', Wasser: '#3b82c4', Gas: '#9bc47a' };
+  const ROH_FARBE = { Ferrit: '#c0714f', Quarzit: '#b9a3e3', Gestein: '#9aa0ad', Kohle: '#2b2b33', Wasser: '#3b82c4', Gas: '#9bc47a', 'Öl': '#3d3a35', 'Seltene Erden': '#c98fd6' };
   const PRIO = { 1: 'hoch', 2: 'normal', 3: 'niedrig' };
 
   let stand = null;       // letzter Stand vom Server
   let geladenUm = 0;      // Echtzeit (ms), zu der "stand" galt
   let gewaehlt = null;    // {q, r} der gewählten Kachel
   let beschaeftigt = false;
+  let umzug = null;       // Gebäude, das gerade umziehen soll
 
   // ---------- Hilfen ----------
   const zahl = (x) => Math.floor(x).toLocaleString('de-DE');
@@ -47,7 +50,8 @@
   const spielzeitJetzt = () => stand.spielzeit + ((Date.now() - geladenUm) / 1000) * stand.zeitfaktor;
 
   // Gas lagert nur im Gastank, alles andere im normalen Lager
-  const platzFuer = (r) => (r === 'Gas' ? stand.bilanz.gasplatz : stand.bilanz.lagerplatz) || 0;
+  const imTank = (r) => (stand.tank_rohstoffe || ['Gas']).includes(r);
+  const platzFuer = (r) => (imTank(r) ? stand.bilanz.gasplatz : stand.bilanz.lagerplatz) || 0;
   function vorratJetzt(r) {
     const dt = spielzeitJetzt() - stand.spielzeit;
     const v = stand.vorrat[r] || 0, rate = stand.bilanz.raten[r] || 0, cap = platzFuer(r);
@@ -76,6 +80,10 @@
   // ---------- Karte ----------
   // Die isometrische 3D-Karte steckt in src/karte.js. Hier nur: Daten übergeben, Klicks annehmen.
   const karte = window.IsoKarte.erstelle($('karte'), (kachel) => {
+    if (umzug) {
+      const id = umzug.id; umzug = null;
+      if (kachel) { rufe('spiel_umziehen', { p_gebaeude: id, p_q: kachel.q, p_r: kachel.r }); gewaehlt = kachel; return; }
+    }
     gewaehlt = kachel;
     zeichneKarte(); zeichnePanel();
   });
@@ -135,8 +143,11 @@
     if (w.energie < 0) z.push(`braucht ${zahl(-w.energie)} Energie`);
     if (w.arbeiter) z.push(`braucht ${w.arbeiter} Arbeitskräfte`);
     if (w.bewohner) z.push(`Platz für ${w.bewohner} Bewohner`);
-    if (w.lagerplatz) z.push(`${zahl(w.lagerplatz)} Lagerplatz je Rohstoff (außer Gas)`);
-    if (w.gasplatz) z.push(`${zahl(w.gasplatz)} Platz für Gas`);
+    if (w.lagerplatz) z.push(`${zahl(w.lagerplatz)} Lagerplatz je Rohstoff (außer Gas und Öl)`);
+    if (w.gasplatz) z.push(`${zahl(w.gasplatz)} Tankplatz je für Gas und Öl`);
+    if (w.bewohner && stand.verbrauch_pro_bewohner) {
+      z.push('Bewohner brauchen ' + Object.entries(stand.verbrauch_pro_bewohner).map(([r, m]) => `${zahl(m * w.bewohner)} ${r}`).join(' und ') + ' pro Std.');
+    }
     return '<ul class="werte">' + z.map((t) => `<li>${esc(t)}</li>`).join('') + '</ul>';
   }
   const laufende = () => stand.auftraege.filter((a) => a.bau_ende);
@@ -207,6 +218,14 @@
         } else if (g.typ === 'arche') {
           html += '<p class="leise">Die Arche hat ihre höchste Stufe erreicht.</p>';
         }
+        if (g.umzug) {
+          const pr = { fehlt: [], warnung: [] };
+          if (stand.auftraege.some((a) => a.gebaeude_id === g.id)) pr.fehlt.push('Erst die Bauaufträge für dieses Gebäude abbrechen.');
+          Object.entries(g.umzug).forEach(([r, m]) => { const da = vorratJetzt(r); if (da < m) pr.fehlt.push(`Es fehlen ${zahl(Math.ceil(m - da))} ${r}.`); });
+          html += `<h3>Umziehen</h3>` + (umzug && umzug.id === g.id
+            ? `<p>Tippe jetzt auf eine freie Kachel${g.braucht_vorkommen ? ' mit ' + esc(g.braucht_vorkommen) + '-Feld' : ''}.</p><button class="zweit" data-umzug-ab="1">Umzug abbrechen</button>`
+            : `<p class="leise">Kostet ${esc(kostenText(g.umzug))}.</p><button class="zweit" data-umzug="${g.id}"${knopfAttr(pr)}>Umziehen</button>`);
+        }
         if (g.abriss) {
           html += `<h3>Abreißen</h3><p class="leise">Du bekommst ${esc(kostenText(g.abriss))} zurück.</p>` +
             `<button class="zweit" data-abreissen="${g.id}"${knopfAttr({ fehlt: stand.auftraege.some((a) => a.gebaeude_id === g.id) ? ['Erst die Bauaufträge für dieses Gebäude abbrechen.'] : [], warnung: [] })}>Abreißen</button>`;
@@ -234,6 +253,8 @@
     if (b.dataset.bauen) rufe('spiel_bauen', { p_typ: b.dataset.bauen, p_q: gewaehlt.q, p_r: gewaehlt.r });
     if (b.dataset.ausbauen) rufe('spiel_ausbauen', { p_gebaeude: +b.dataset.ausbauen });
     if (b.dataset.abbrechen) rufe('spiel_abbrechen', { p_auftrag: +b.dataset.abbrechen });
+    if (b.dataset.umzug) { umzug = { id: +b.dataset.umzug }; zeichnePanel(); }
+    if (b.dataset.umzugAb) { umzug = null; zeichnePanel(); }
     if (b.dataset.prio) {
       const g = stand.gebaeude.find((x) => x.q === gewaehlt.q && x.r === gewaehlt.r);
       if (g) rufe('spiel_prioritaet', { p_gebaeude: g.id, p_prioritaet: +b.dataset.prio });
@@ -271,18 +292,19 @@
   // ---------- Kopfzeile und Status ----------
   function zeichneRohstoffe() {
     const cap = stand.bilanz.lagerplatz, b = stand.bilanz;
-    const energieFrei = b.energie_erzeugt - b.energie_bedarf, bewFrei = b.bewohner - b.arbeiter_bedarf;
+    const versorgt = b.versorgung === undefined ? 1 : b.versorgung;
+    const energieFrei = b.energie_erzeugt - b.energie_bedarf, bewFrei = b.bewohner * versorgt - b.arbeiter_bedarf;
     const extra =
       `<div class="roh trenner ${energieFrei < -0.5 ? 'mangel' : ''}" data-hinweis="Energie: ${zahl(b.energie_erzeugt)} erzeugt, ${zahl(b.energie_bedarf)} gebraucht.${b.energie_anteil < 1 ? ' Verbraucher laufen nur mit ' + Math.round(b.energie_anteil * 100) + ' %.' : ''}">` +
         `Energie<b>${zahl(b.energie_erzeugt)} / ${zahl(b.energie_bedarf)}</b><span class="rate ${energieFrei < -0.5 ? 'minus' : 'plus'}">${energieFrei < -0.5 ? 'nur ' + Math.round(b.energie_anteil * 100) + ' %' : zahl(energieFrei) + ' frei'}</span></div>` +
-      `<div class="roh ${bewFrei < 0 ? 'mangel' : ''}" data-hinweis="Bewohner: ${zahl(b.bewohner)}, Arbeitsplätze: ${zahl(b.arbeiter_bedarf)}.${b.arbeiter_anteil < 1 ? ' Gebäude sind nur zu ' + Math.round(b.arbeiter_anteil * 100) + ' % besetzt.' : ''}">` +
-        `Bewohner<b>${zahl(b.bewohner)}</b><span class="rate ${bewFrei < 0 ? 'minus' : 'plus'}">${bewFrei < 0 ? zahl(-bewFrei) + ' Arbeiter fehlen' : zahl(bewFrei) + ' frei'}</span></div>` +
-      `<div class="roh" data-hinweis="Lagerplatz gilt für jeden Rohstoff einzeln. Gas lagert nur im Gastank (${zahl(b.gasplatz || 0)} Platz).">Lager<b>${zahl(cap)}</b><span class="rate">je Rohstoff</span></div>`;
+      `<div class="roh ${bewFrei < 0 || versorgt < 1 ? 'mangel' : ''}" data-hinweis="Bewohner: ${zahl(b.bewohner)}, Arbeitsplätze: ${zahl(b.arbeiter_bedarf)}.${b.arbeiter_anteil < 1 ? ' Gebäude sind nur zu ' + Math.round(b.arbeiter_anteil * 100) + ' % besetzt.' : ''}${versorgt < 1 ? ' Es fehlt Nahrung oder Wasser: nur ' + Math.round(versorgt * 100) + ' % der Bewohner können arbeiten.' : ''}">` +
+        `Bewohner<b>${zahl(b.bewohner)}</b><span class="rate ${bewFrei < 0 || versorgt < 1 ? 'minus' : 'plus'}">${versorgt < 1 ? 'hungern/dursten' : bewFrei < 0 ? zahl(-bewFrei) + ' Arbeiter fehlen' : zahl(bewFrei) + ' frei'}</span></div>` +
+      `<div class="roh" data-hinweis="Lagerplatz gilt für jeden Rohstoff einzeln. Gas und Öl lagern nur im Gastank (je ${zahl(b.gasplatz || 0)} Platz).">Lager<b>${zahl(cap)}</b><span class="rate">je Rohstoff</span></div>`;
     $('rohstoffe').innerHTML = ROHSTOFFE.map((r) => {
       const v = vorratJetzt(r), rate = stand.bilanz.raten[r] || 0;
       const platz = platzFuer(r);
       const voll = rate > 0 && v >= platz - 0.5;
-      const rt = voll ? (r === 'Gas' ? (platz ? 'Tank voll' : 'kein Tank') : 'Lager voll') : (rate >= 0 ? '+' : '−') + zahl(Math.abs(rate)) + '/Std.';
+      const rt = voll ? (imTank(r) ? (platz ? 'Tank voll' : 'kein Tank') : 'Lager voll') : (rate >= 0 ? '+' : '−') + zahl(Math.abs(rate)) + '/Std.';
       return `<div class="roh ${voll ? 'voll' : ''}">${r}<b>${zahl(v)}</b><span class="rate ${rate > 0 ? 'plus' : rate < 0 ? 'minus' : ''}">${rt}</span></div>`;
     }).join('') + extra;
   }

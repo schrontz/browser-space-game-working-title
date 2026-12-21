@@ -79,12 +79,30 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     - **Ab Stufe 4** kosten alle Grundgebäude zusätzlich Stahl (10 % ihrer Ferrit-Kosten), das Wohngebäude
       zusätzlich Beton (10 % der Gestein-Kosten) und das Treibhaus Glas (10 % der Quarzit-Kosten).
     - ❓ Der Gastank wird zusammen mit der Gasförderung freigeschaltet.
+14. **Verbrauch der Bewohner** (Lutz, 21.12.2026): Jeder Bewohner (auch die 5 aus der Arche) braucht pro Stunde
+    8 Nahrung und 10 Wasser (aus `gebaeude.md`: 0,4 und 0,5 pro Zyklus à 3 Minuten). Bei Mangel arbeiten nur
+    entsprechend weniger Bewohner (halbe Nahrung → 50 % der Arbeitskräfte). Zufriedenheit und Abwandern kommen später.
+15. **Gebäude umziehen** (Lutz): sofort auf eine freie Kachel, kostet 25 % der Baukosten der aktuellen Stufe.
+    Nicht die Arche, nicht während eines Bauauftrags. Gebäude, die ein Vorkommen-Feld brauchen, nur auf ihr Feld.
+16. **Stufe 2** (Lutz). Werte pro Stunde auf Stufe 1:
+
+    | Gebäude | Braucht | Macht | Energie / Arbeiter | Kosten Stufe 1 | Freigeschaltet durch |
+    |---|---|---|---|---|---|
+    | Ölbohrturm (nur Öl-Feld) | – | 120 Öl | −40 / 6 | 500 Ferrit, 300 Gestein, 50 Stahl | Gasförderung Stufe 3 |
+    | Seltene-Erden-Mine (nur SE-Feld) | – | 60 Seltene Erden | −50 / 8 | 600 Ferrit, 300 Gestein, 50 Stahl | Quarzitbohrer Stufe 5 |
+    | Kunststoffwerk | 100 Öl + 25 Kohle | 50 Plastik | −50 / 6 | 400 Ferrit, 200 Gestein, 50 Stahl, 50 Beton | Ölbohrturm Stufe 1 |
+    | Siliziumschmelze | 100 Quarzit | 40 Silizium | −80 / 6 | 400 Ferrit, 200 Gestein, 50 Stahl | Glashütte Stufe 3 |
+    | Solaranlage | – | +60 Energie | – / 1 | 200 Ferrit, 50 Glas, 30 Silizium | Siliziumschmelze Stufe 1 |
+    | Geothermiekraftwerk | – | +250 Energie | – / 4 | 600 Ferrit, 100 Stahl, 300 Beton | Gaskraftwerk Stufe 3 |
+
+    - Öl- und Seltene-Erden-Felder sind seltener: je 1 in den ersten 3 Ringen, je 1 pro neuem Ring.
+    - Öl lagert wie Gas im Gastank (Tankplatz gilt für Gas und Öl jeweils einzeln).
+    - Plastik aus Öl + Kohle ist ein Vorschlag von Claude (in `rohstoffe.md` noch offen).
+    - Filter / Wasseraufbereitung fehlt bewusst, weil sie zur Umwelt gehört.
 
 ## Später (Lutz, 21.12.2026)
 
 - Jede Kachel hat einen Rohstoffgehalt für alle Rohstoffe (manche Kacheln haben wenig oder kein Ferrit usw.).
-- Gebäude umziehen.
 
 ## Offen
 
-- Wasser- und Nahrungsverbrauch der Bewohner (Lutz, 21.12.2026: nach dem Test nachtragen).

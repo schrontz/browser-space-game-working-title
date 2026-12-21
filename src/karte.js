@@ -200,7 +200,8 @@
     function vorkommenMarke(rohstoff, x, z) {
       const el = document.createElement('div');
       el.className = 'vk-marke';
-      el.textContent = rohstoff === 'Gas' ? 'Ga' : rohstoff[0]; // "Ga", damit Gas nicht wie Gestein aussieht
+      // Kürzel: "Ga" (Gas) und "SE" (Seltene Erden), damit sie nicht wie Gestein aussehen
+      el.textContent = { Gas: 'Ga', 'Seltene Erden': 'SE' }[rohstoff] || rohstoff[0];
       el.title = rohstoff + '-Vorkommen';
       el.style.background = (daten.rohFarbe && daten.rohFarbe[rohstoff]) || '#888';
       schildEbene.appendChild(el);

@@ -38,6 +38,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 
 ## Erledigt
 
+- 21.12.2026 Testversion: Nahrung/Wasser für Bewohner, Gebäude umziehen, Stufe 2 (Öl, Seltene Erden, Plastik, Silizium, Solar, Geothermie)
 - 21.12.2026 Testversion: Grundindustrie (Stahl, Beton, Glas, Gas, Gastank), Stahl als Baukosten ab Stufe 4
 - 21.12.2026 Testversion: Hinweis am Mauszeiger, was zum Bauen fehlt; Bauaufträge-Box über der Karte; Energie, Bewohner und Lager oben in der Leiste
 - 21.12.2026 Testversion gebaut (PR offen): Arche, Stufe-0-Gebäude, Kachelfeld, Zeitbeschleuniger, Spielstand in Supabase. Anleitung und Annahmen: `docs/testversion.md`

@@ -24,4 +24,10 @@ Beispiel: `- 18.12. Lutz: Windrad fällt bei Sturm aus`
 - 20.12. Lutz (Flotte/Spionage, ehem. #19): Satelliten im Orbit scannen den Planeten: Kontinente, je nach Forschung und Satellitenstufe auch Rohstoffvorkommen und ob der Planet schon von anderen besiedelt ist.
 - 20.12. Lutz/Jan (Ereignisse, ehem. #21): Meteoritenschauer und Sonnenstürme beschädigen Gebäude oder lassen Technik ausfallen. Jans Idee: Meteoriten können auch Rohstoffe bringen; fällt einer auf unbebautes Gebiet, meldet das der Satellit, und man schickt eine Expedition zum Abbauen.
 
+## Design und Grafik
+
+> Sammelstelle für alle Design-Gedanken, egal zu welchem Thema.
+
+- 21.12. Lutz (Rohstofffelder): Jeder Planet hat ein eigenes, klares Design-Layout. Zusätzlich prägt der Rohstoffgehalt einer Kachel ihre Landschaft, je mehr, desto deutlicher: Hat ein Feld z. B. 150 Ferrit, sieht man das (etwa Gestein mit Eisenadern).
+
 ## Passt noch nirgends hin

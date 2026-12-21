@@ -99,10 +99,22 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     - Öl lagert wie Gas im Gastank (Tankplatz gilt für Gas und Öl jeweils einzeln).
     - Plastik aus Öl + Kohle ist ein Vorschlag von Claude (in `rohstoffe.md` noch offen).
     - Filter / Wasseraufbereitung fehlt bewusst, weil sie zur Umwelt gehört.
+17. **Rohstoffgehalt jeder Kachel** (Lutz, 21.12.2026): Jede Kachel hat für Ferrit, Quarzit, Gestein, Kohle
+    und Wasser einen Gehalt. Die Mine fördert dort Grundmenge × Gehalt.
+    | Stufe | Förderung | Anteil |
+    |---|---|---|
+    | kaum | 25 % | etwa 20 % der Kacheln |
+    | wenig | 60 % | etwa 30 % |
+    | normal | 100 % | etwa 40 % |
+    | reich | 150 % | die Vorkommen-Felder aus Punkt 12 |
+    - Der Gehalt ist zufällig, aber für jeden Spieler und jede Kachel fest. Er wird nicht weniger.
+    - Gas, Öl und Seltene Erden bleiben unverändert: nur auf ihren eigenen Feldern.
+    - Anzeige: Kachel antippen zeigt den Gehalt aller 5 Rohstoffe. Oben im Seitenbereich kann man den Gehalt
+      eines Rohstoffs auf allen freien Kacheln einblenden. Beim Umziehen einer Mine erscheint er automatisch.
 
 ## Später (Lutz, 21.12.2026)
 
-- Jede Kachel hat einen Rohstoffgehalt für alle Rohstoffe (manche Kacheln haben wenig oder kein Ferrit usw.).
+- Erschöpfung: Der Gehalt einer Kachel nimmt beim Abbauen ab (vorgemerkt von Lutz, 21.12.2026).
 
 ## Offen
 

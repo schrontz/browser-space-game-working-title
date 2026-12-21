@@ -105,3 +105,13 @@ button[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
 button.mini { min-height: 26px; padding: 2px 8px; font-size: 12px; }
 .balken { height: 5px; border-radius: 3px; background: var(--bg); margin: 4px 0 2px; overflow: hidden; }
 .balken i { display: block; height: 100%; background: var(--akzent); }
+
+/* Rohstoffgehalt der Kacheln */
+.gehalt-marke { position: absolute; left: 0; top: 0; padding: 1px 5px; border-radius: 6px; pointer-events: none;
+  border: 1px solid #0b1020; color: #fff; font-size: 10px; font-weight: 700; white-space: nowrap; opacity: 0.92; }
+@media (max-width: 800px) { .gehalt-marke { font-size: 8px; padding: 0 3px; } }
+.gehalt-k { display: inline-block; padding: 0 6px; border-radius: 6px; color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.gehalt-liste { list-style: none; padding: 0; margin: 4px 0 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+.gehalt-liste li { display: flex; justify-content: space-between; gap: 6px; }
+.gehalt-leiste { margin: -4px 0 12px; display: grid; gap: 4px; }
+.gehalt-leiste .umschalter button { flex: 1; padding: 6px 4px; }

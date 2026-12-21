@@ -29,6 +29,7 @@
   let gewaehlt = null;    // {q, r} der gewählten Kachel
   let beschaeftigt = false;
   let umzug = null;       // Gebäude, das gerade umziehen soll
+  let gehaltAnsicht = null; // Rohstoff, dessen Gehalt auf der Karte steht (null = aus)
 
   // ---------- Hilfen ----------
   const zahl = (x) => Math.floor(x).toLocaleString('de-DE');
@@ -90,7 +91,7 @@
   function zeichneKarte() {
     karte.zeichne({
       ringe: stand.ringe, gebaeude: stand.gebaeude, auftraege: stand.auftraege, vorkommen: stand.vorkommen,
-      gewaehlt, aussehen: AUSSEHEN, rohFarbe: ROH_FARBE
+      gewaehlt, aussehen: AUSSEHEN, rohFarbe: ROH_FARBE, beschriftung: beschriftung()
     });
   }
 
@@ -155,10 +156,66 @@
   const listeVoll = () => stand.auftraege.length >= stand.bauliste_plaetze.gleichzeitig + stand.bauliste_plaetze.warteplaetze;
   const vorkommenAuf = (q, r) => (stand.vorkommen.find((v) => v.q === q && v.r === r) || {}).rohstoff;
 
+  // ---------- Rohstoffgehalt der Kacheln ----------
+  const GEHALT_FARBE = { kaum: '#8a3434', wenig: '#8a6d2a', normal: '#3d6b45', reich: '#1f9a72' };
+  const GEHALT_KURZ = { Ferrit: 'Fe', Quarzit: 'Qu', Gestein: 'Ge', Kohle: 'Ko', Wasser: 'Wa' };
+  let gehaltFuer = null, gehaltIndex = {};
+  function gehaltAuf(q, r) {
+    if (gehaltFuer !== stand) {
+      gehaltFuer = stand; gehaltIndex = {};
+      (stand.gehalt || []).forEach((k) => (gehaltIndex[k.q + ',' + k.r] = k.g));
+    }
+    return gehaltIndex[q + ',' + r] || null;
+  }
+  const gehaltName = (f) => ((stand.gehalt_stufen || []).find((st) => Math.abs(st.faktor - f) < 1e-9) || { name: '?' }).name;
+  const prozent = (f) => Math.round(f * 100) + ' %';
+  // Welchen Grundrohstoff fördert dieses Gebäude aus seiner Kachel? (Gas, Öl, SE nicht: die brauchen ihr eigenes Feld)
+  const foerdert = (werte, braucht) => (braucht ? null : (stand.gehalt_rohstoffe || []).find((r) => werte && werte.erzeugt && werte.erzeugt[r]) || null);
+  // Werte mit dem Gehalt der Kachel verrechnet
+  function mitGehalt(werte, braucht, q, r) {
+    const roh = foerdert(werte, braucht), g = gehaltAuf(q, r);
+    if (!roh || !g) return werte;
+    return Object.assign({}, werte, { erzeugt: Object.assign({}, werte.erzeugt, { [roh]: werte.erzeugt[roh] * g[roh] }) });
+  }
+  function gehaltMarke(f) {
+    const n = gehaltName(f);
+    return `<span class="gehalt-k" style="background:${GEHALT_FARBE[n] || '#555'}">${esc(n)} ${prozent(f)}</span>`;
+  }
+  function gehaltText(q, r) {
+    const g = gehaltAuf(q, r);
+    if (!g) return '';
+    return '<p class="leise">Rohstoffgehalt dieser Kachel:</p><ul class="gehalt-liste">' +
+      (stand.gehalt_rohstoffe || []).map((roh) => `<li><span>${esc(roh)}</span>${gehaltMarke(g[roh])}</li>`).join('') + '</ul>';
+  }
+  function gehaltLeiste() {
+    const auto = umzugRohstoff();
+    const an = auto || gehaltAnsicht;
+    return '<div class="gehalt-leiste"><span class="leise">Gehalt auf der Karte (in %):</span><div class="umschalter">' +
+      `<button data-gehalt="" class="${an ? '' : 'an'}">aus</button>` +
+      (stand.gehalt_rohstoffe || []).map((roh) =>
+        `<button data-gehalt="${esc(roh)}" class="${an === roh ? 'an' : ''}" data-hinweis="${esc(roh)}: Gehalt jeder freien Kachel anzeigen">${esc(GEHALT_KURZ[roh] || roh)}</button>`).join('') +
+      '</div></div>';
+  }
+  // Beim Umziehen einer Mine automatisch den passenden Gehalt zeigen
+  function umzugRohstoff() {
+    if (!umzug) return null;
+    const g = stand.gebaeude.find((x) => x.id === umzug.id);
+    return g ? foerdert(g.werte, g.braucht_vorkommen) : null;
+  }
+  function beschriftung() {
+    const roh = umzugRohstoff() || gehaltAnsicht;
+    if (!roh) return null;
+    const b = {};
+    (stand.gehalt || []).forEach((k) => {
+      const f = k.g[roh];
+      b[k.q + ',' + k.r] = { text: String(Math.round(f * 100)), farbe: GEHALT_FARBE[gehaltName(f)] || '#555' };
+    });
+    return b;
+  }
+
   function vorkommenText(vk) {
-    if (!vk) return '';
-    const plus = Math.round((stand.vorkommen_bonus - 1) * 100);
-    return `<p class="vk-hinweis"><span class="punkt" style="background:${ROH_FARBE[vk]}"></span>Reiches ${esc(vk)}-Vorkommen: ein Gebäude, das ${esc(vk)} fördert, bringt hier +${plus} %.</p>`;
+    if (!vk || (stand.gehalt_rohstoffe || []).includes(vk)) return '';
+    return `<p class="vk-hinweis"><span class="punkt" style="background:${ROH_FARBE[vk]}"></span>${esc(vk)}-Feld: Nur hier kann ${esc(vk)} gefördert werden.</p>`;
   }
 
   // Bauaufträge: eigene Box über der Karte, immer sichtbar
@@ -182,26 +239,28 @@
     const p = $('panel');
     let html = '';
     if (!gewaehlt) {
-      html = '<h2>Siedlung</h2><p class="leise">Tippe auf eine Kachel, um dort zu bauen oder ein Gebäude anzusehen. Farbige Punkte sind reiche Vorkommen.</p>';
+      html = '<h2>Siedlung</h2><p class="leise">Tippe auf eine Kachel, um dort zu bauen oder ein Gebäude anzusehen. Farbige Punkte sind reiche Vorkommen. Jede Kachel hat einen eigenen Rohstoffgehalt: Minen fördern dort mehr oder weniger.</p>';
     } else {
       const g = stand.gebaeude.find((x) => x.q === gewaehlt.q && x.r === gewaehlt.r);
       const vk = vorkommenAuf(gewaehlt.q, gewaehlt.r);
       if (!g) {
-        html = '<h2>Freie Kachel</h2>' + vorkommenText(vk) +
+        html = '<h2>Freie Kachel</h2>' + vorkommenText(vk) + gehaltText(gewaehlt.q, gewaehlt.r) +
           (listeVoll() ? '<p class="leise">Die Bauliste ist voll.</p>' : '<p class="leise">Was soll hier entstehen?</p>') +
-          '<div class="bauliste">' + stand.bauliste.map((b) =>
-            `<button class="bau-eintrag" data-bauen="${esc(b.typ)}"${knopfAttr(pruefeBau(b, vk))}>` +
-            `<strong>${esc(b.name)}${vk && b.werte.erzeugt[vk] ? ' <span class="plus">+' + Math.round((stand.vorkommen_bonus - 1) * 100) + ' %</span>' : ''}</strong>` +
-            `<small>${esc(kostenText(b.kosten))} · ${dauer(b.bauzeit / stand.zeitfaktor)}</small>` +
-            `<small>${esc(kurzWirkung(b.werte))}</small></button>`).join('') + '</div>';
+          '<div class="bauliste">' + stand.bauliste.map((b) => {
+            const roh = foerdert(b.werte, b.braucht_vorkommen), g = gehaltAuf(gewaehlt.q, gewaehlt.r);
+            return `<button class="bau-eintrag" data-bauen="${esc(b.typ)}"${knopfAttr(pruefeBau(b, vk))}>` +
+              `<strong>${esc(b.name)}${roh && g ? ' ' + gehaltMarke(g[roh]) : ''}</strong>` +
+              `<small>${esc(kostenText(b.kosten))} · ${dauer(b.bauzeit / stand.zeitfaktor)}</small>` +
+              `<small>${esc(kurzWirkung(mitGehalt(b.werte, b.braucht_vorkommen, gewaehlt.q, gewaehlt.r)))}</small></button>`;
+          }).join('') + '</div>';
       } else {
         html = `<h2>${esc(g.name)}</h2>` + vorkommenText(vk);
+        const roh = foerdert(g.werte || (g.naechste && g.naechste.werte), g.braucht_vorkommen), gk = gehaltAuf(g.q, g.r);
         if (g.stufe > 0) {
           const leistung = stand.bilanz.leistung[g.id];
           const zeigtLeistung = leistung !== undefined && (g.werte.arbeiter || g.werte.energie < 0);
           html += `<p class="leise">Stufe ${g.stufe}` + (zeigtLeistung ? ` · läuft mit ${Math.round(leistung * 100)} %` : '') + '</p>';
-          html += werteListe(g.werte);
-          if (vk && g.werte.erzeugt[vk]) html += `<p class="plus">Vorkommen-Bonus: +${Math.round((stand.vorkommen_bonus - 1) * 100)} % ${esc(vk)}</p>`;
+          html += werteListe(mitGehalt(g.werte, g.braucht_vorkommen, g.q, g.r));
           if (zeigtLeistung) {
             html += '<p class="leise">Vorrang bei Mangel an Energie oder Arbeitskräften:</p><div class="umschalter prio">' +
               [1, 2, 3].map((n) => `<button data-prio="${n}" class="${g.prioritaet === n ? 'an' : ''}">${PRIO[n]}</button>`).join('') + '</div>';
@@ -209,10 +268,11 @@
         } else {
           html += '<p class="leise">Wird gerade gebaut oder wartet in der Bauliste.</p>';
         }
+        if (roh && gk) html += `<p class="leise">${esc(roh)}-Gehalt dieser Kachel: ${gehaltMarke(gk[roh])}</p>`;
         if (g.naechste) {
           const n = g.naechste;
           html += `<h3>Ausbau auf Stufe ${n.stufe}</h3><p class="leise">${esc(kostenText(n.kosten))} · ${dauer(n.bauzeit / stand.zeitfaktor)}</p>` +
-            (g.typ === 'arche' ? `<p>Bringt einen neuen Ring: ${n.stufe + 2} Ringe bebaubar.</p>` : werteListe(n.werte)) +
+            (g.typ === 'arche' ? `<p>Bringt einen neuen Ring: ${n.stufe + 2} Ringe bebaubar.</p>` : werteListe(mitGehalt(n.werte, g.braucht_vorkommen, g.q, g.r))) +
             `<button data-ausbauen="${g.id}"${knopfAttr(pruefe(n.kosten, unterschied(n.werte, g.werte)))}>In die Bauliste</button>`;
           if (listeVoll()) html += '<p class="leise">Die Bauliste ist voll.</p>';
         } else if (g.typ === 'arche') {
@@ -232,7 +292,7 @@
         }
       }
     }
-    p.innerHTML = html;
+    p.innerHTML = gehaltLeiste() + html;
   }
   function kurzWirkung(w) {
     const e = Object.entries(w.erzeugt || {}).map(([r, m]) => `+${zahl(m)} ${r}/Std.`);
@@ -253,8 +313,9 @@
     if (b.dataset.bauen) rufe('spiel_bauen', { p_typ: b.dataset.bauen, p_q: gewaehlt.q, p_r: gewaehlt.r });
     if (b.dataset.ausbauen) rufe('spiel_ausbauen', { p_gebaeude: +b.dataset.ausbauen });
     if (b.dataset.abbrechen) rufe('spiel_abbrechen', { p_auftrag: +b.dataset.abbrechen });
-    if (b.dataset.umzug) { umzug = { id: +b.dataset.umzug }; zeichnePanel(); }
-    if (b.dataset.umzugAb) { umzug = null; zeichnePanel(); }
+    if (b.dataset.umzug) { umzug = { id: +b.dataset.umzug }; zeichneKarte(); zeichnePanel(); }
+    if (b.dataset.umzugAb) { umzug = null; zeichneKarte(); zeichnePanel(); }
+    if (b.dataset.gehalt !== undefined) { gehaltAnsicht = b.dataset.gehalt || null; zeichneKarte(); zeichnePanel(); }
     if (b.dataset.prio) {
       const g = stand.gebaeude.find((x) => x.q === gewaehlt.q && x.r === gewaehlt.r);
       if (g) rufe('spiel_prioritaet', { p_gebaeude: g.id, p_prioritaet: +b.dataset.prio });

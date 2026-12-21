@@ -147,6 +147,8 @@
           if (g) gebaeudeKlotz(g, imAuftrag[g.id], x, z);
           const vk = vorkommen[schluessel];
           if (vk && !gesperrt) vorkommenMarke(vk, x, z);
+          const bs = daten.beschriftung && daten.beschriftung[schluessel];
+          if (bs && !gesperrt && !g) gehaltMarke(bs, x, z);
         }
       }
       gruppe.updateMatrixWorld(true); // sofort klickbar, nicht erst nach dem nächsten Bild
@@ -206,6 +208,16 @@
       el.style.background = (daten.rohFarbe && daten.rohFarbe[rohstoff]) || '#888';
       schildEbene.appendChild(el);
       schilder.push({ el, pos: new THREE.Vector3(x, KACHEL_HOEHE / 2, z - GROESSE * 0.55), mitte: true });
+    }
+
+    // Rohstoffgehalt einer freien Kachel (z. B. "25 %"), mittig auf der Kachel
+    function gehaltMarke(bs, x, z) {
+      const el = document.createElement('div');
+      el.className = 'gehalt-marke';
+      el.textContent = bs.text;
+      el.style.background = bs.farbe || '#555';
+      schildEbene.appendChild(el);
+      schilder.push({ el, pos: new THREE.Vector3(x, KACHEL_HOEHE / 2, z), mitte: true });
     }
 
     // ---------- Zeichnen ----------

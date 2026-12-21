@@ -56,6 +56,7 @@ Abstimmung läuft per Videocall oder Chat – Entscheidungen von dort landen in 
 - **Stack:** [z. B. HTML + JavaScript + Canvas, ohne Framework – noch festlegen]
 - **Hosting:** [z. B. GitHub Pages – noch festlegen]
 - **Starten zum Testen:** [z. B. `index.html` im Browser öffnen – noch festlegen]
+- **Cache:** Bei jeder Änderung an Dateien in `src/` die Versionsnummer `?v=…` in `index.html` hochzählen (alle Stellen gleich). Sonst sehen Spieler bis zu 10 Minuten lang eine Mischung aus alten und neuen Dateien.
 
 ### Ordnerstruktur
 

@@ -4,7 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Browser Space Game – Testversion</title>
-  <link rel="stylesheet" href="src/style.css">
+  <!-- Versionsnummer (?v=…): Bei jeder Änderung an src/ hochzählen, sonst nehmen Browser bis zu
+       10 Minuten lang die alte Datei aus dem Cache. Gleiche Nummer an allen Stellen. -->
+  <link rel="stylesheet" href="src/style.css?v=2026-12-21b">
 </head>
 <body>
   <!-- Anmeldung -->
@@ -48,8 +50,8 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
-  <script src="src/config.js"></script>
-  <script src="src/karte.js"></script>
-  <script src="src/spiel.js"></script>
+  <script src="src/config.js?v=2026-12-21b"></script>
+  <script src="src/karte.js?v=2026-12-21b"></script>
+  <script src="src/spiel.js?v=2026-12-21b"></script>
 </body>
 </html>

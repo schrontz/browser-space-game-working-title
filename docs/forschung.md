@@ -1,0 +1,119 @@
+# Forschungssystem (Entwurf)
+
+> Stand 21.12.2026. Grundlage: Gespräch von Lutz mit Claude im Thread „Forschungssystem gemeinsam besprechen“.
+> **Nichts hiervon ist schon entschieden.** Das ist Lutz' Vorschlag, mit Jan abzustimmen.
+> Ohne Markierung = von Lutz so gewünscht oder abgenickt. Mit ❓ = Vorschlag von Claude, den Lutz „vorerst“
+> übernommen hat oder der noch offen ist.
+> Gehört zum Themen-Issue #37 (Forschung). Ergänzt `docs/rohstoffe.md` (Abschnitt 4, Rohstoff-Forschungsbaum)
+> und den Gebäude-Forschungsbaum (`docs/gebaeude.md`, PR #32).
+
+## Grundidee
+
+- Forschung schaltet neue Gebäude frei und gibt Boni (mehr Förderung, weniger Verschmutzung, mehr Kacheln …).
+- Forschung **ergänzt** die Freischaltung über Gebäudestufen, sie ersetzt sie nicht.
+  Beispiel: Das Stahlwerk braucht Ferritmine Stufe 3 **und** die Forschung „Metallurgie“.
+  Das ist besonders für späte Gebäude wichtig (Seltene Erden, Geothermie …).
+- Forschung hilft auch bei der Umwelt (Nachhaltigkeit, Wasseraufbereitung) und bei der Produktivität.
+- Aufbau wie ein **Skilltree**: Forschungen haben Voraussetzungen und verzweigen sich.
+
+## Was kostet Forschen?
+
+- Jede Forschung kostet **Rohstoffe und Forschungspunkte**.
+- Es gibt **einen gemeinsamen Punktetopf** für alle Labore, ähnlich wie Fördergelder, die verteilt werden.
+  Punkte aus dem Umweltlabor kann man also auch für Wirtschaftsforschung ausgeben.
+
+## Forschungsgebäude (Labore)
+
+- Für jedes Fachgebiet gibt es ein **eigenes Labor**:
+
+  | Labor | Fachgebiet | Baubar ab |
+  |-------|-----------|-----------|
+  | 🏭 Wirtschaftslabor | Förderung, Industrie, Gas | Arche Stufe 3 ❓ |
+  | 🏘️ Kolonielabor | Kacheln, Siedlungen, Bewohner | Arche Stufe 3 ❓ |
+  | ⚡ Energielabor | Kraftwerke, Energieverbrauch | Arche Stufe 4 ❓ |
+  | 🌱 Umweltlabor | Verschmutzung, Wasser, Nachhaltigkeit | Arche Stufe 4 ❓ |
+  | 🚀 Raumfahrtlabor | Treibstoff, Antriebe, Flotten | später |
+
+- Die Liste kann später weiter aufgeteilt werden.
+- **Laborausbau** verkürzt die Forschungszeit und erhöht die Forschungspunkte.
+- Jedes Labor forscht **gleichzeitig** mit den anderen (eine Forschung pro Labor).
+- Es gibt **eine gemeinsame Warteliste**. Länge = Anzahl der verschiedenen Labore, die man hat, **+ 1**.
+  Beispiel: 3 Labore → 4 Warteplätze.
+
+### Zahlen für Labore ❓
+
+- Kosten Stufe 1: 400 Ferrit, 200 Quarzit, 100 Gestein. Kostenfaktor ×1,5 je Stufe (wie die Gebäude).
+- Punkte: Stufe 1 = 10 Punkte pro Stunde, ×1,32 je Stufe (wie die Förderung). Stufe 10 ≈ 120 Punkte/h.
+- Tempo: Jede Laborstufe macht die Forschungen dieses Labors 10 % schneller.
+
+## Punkte-Limit
+
+- Wie viele Punkte man pro Tag bekommt, hängt von den Laborstufen ab (siehe oben).
+- Auch der **Vorrat** (wie viele Punkte man höchstens ansammeln kann) hängt an den Laborstufen. ❓ Vorschlag:
+  jedes Labor fasst 300 Punkte, ×1,5 je Stufe; alle Labore zählen zusammen.
+- **Regel:** Der Vorrat darf nie kleiner sein als die Kosten der teuersten Forschung, die man gerade starten
+  könnte. ❓ Umsetzung: Ist die Summe der Labore kleiner, gilt automatisch diese teuerste Forschung als Vorrat.
+
+## Kosten und Dauer der Forschungen ❓
+
+| Stufe im Baum | Punkte | Rohstoffe | Dauer (Labor Stufe 1) |
+|---------------|--------|-----------|-----------------------|
+| 1 (z. B. Metallurgie) | 100 | 300 Ferrit, 200 Quarzit | 30 Min |
+| 2 (z. B. Tiefbohrung) | 400 | 1.000 Ferrit, 600 Quarzit, 200 Stahl | 2 Std |
+| 3 (z. B. Legierungen) | 1.500 | wie Stufe 2, dazu Silizium und Kunststoff | 8 Std |
+| 4 (z. B. Fusion) | 5.000 | wie Stufe 3, dazu Seltene Erden | 24 Std |
+
+- **Forschungen mit Stufen** (in der Liste mit „Stufen“ markiert) kann man mehrmals erforschen; jede Stufe gibt
+  den Bonus noch einmal. Start: 50 Punkte, 20 Minuten. Kosten und Dauer ×1,5 je Stufe. Höchststufe 10.
+- Geprüft: Stahl braucht man erst ab Stufe 2 (dann gibt es das Stahlwerk schon), Silizium und Kunststoff erst ab
+  Stufe 3 (die schaltet „Chemie“ vorher frei).
+
+## Skilltree (erster Entwurf ❓, von Lutz vorerst übernommen)
+
+### 🏭 Wirtschaftslabor
+- **W1 Effizienter Bergbau** (Stufen): +5 % Förderung der Grundrohstoffe je Stufe
+- **W2 Metallurgie**: Stahlwerk
+- **W3 Baustoffe**: Betonmischwerk und Glashütte
+- **W7 Gastechnik**: Gasförderung, Gastank und Gaskraftwerk
+  (vom Energielabor hierher verschoben, damit die ganze Grundindustrie mit dem ersten Labor erreichbar ist)
+- **W4 Tiefbohrung** (nach W2): Ölbohrturm und Seltene-Erden-Mine
+- **W5 Chemie** (nach W4): Kunststoffwerk und Siliziumschmelze
+- **W6 Legierungen** (nach W5): Legierungsschmiede
+
+### ⚡ Energielabor
+- **E2 Netzeffizienz** (Stufen): −5 % Energieverbrauch je Stufe
+- **E3 Photovoltaik** (nach W5): Solaranlage
+- **E4 Erdwärme** (nach W7): Geothermiekraftwerk
+- **E5 Plasmatechnik** (nach E3): Plasmawandler
+- **E6 Fusion** (nach E5, spät): Deuteriumförderung und Fusionskraftwerk
+
+### 🌱 Umweltlabor
+- **U1 Nachhaltigkeit** (Stufen): −5 % Verschmutzung je Stufe
+- **U2 Wasseraufbereitung**: Aufbereitungsanlage
+- **U3 Filtertechnik** (nach U2): Filter für Kraftwerke und Industrie
+- **U4 Renaturierung** (nach U3): verschmutzte Kacheln heilen langsam
+- **U5 Kreislaufwirtschaft** (nach U4 und W5): weniger Rohstoffverbrauch der Industrie
+
+### 🏘️ Kolonielabor
+- **K1 Landvermessung** (Stufen): +1 Kachelring je Stufe, zusätzlich zur Arche (siehe `docs/karte.md`, PR #41)
+- **K2 Wohnkomfort** (Stufen): mehr Bewohner pro Wohngebäude
+- **K3 Agrartechnik** (Stufen): mehr Nahrung, weniger Wasserverbrauch im Treibhaus
+- **K4 Erkundung**: Rohstofffelder entdecken (eigenes Thema, kommt als Nächstes)
+- **K5 Siedlerkapsel** (nach K1): zweite Siedlung auf dem Kontinent
+- **K6 Atemluft** (nach K5 und U2): Sauerstoffanlage
+
+### 🚀 Raumfahrtlabor (später)
+- Treibstoff-Raffinerie, Antriebe, Flotten.
+- Manche Forschungen brauchen ein **Vorläufer-Artefakt** (siehe `docs/konzept.md`, Abschnitt Forschung).
+
+## Vorgemerkt für später
+
+- **Erschöpfung der Rohstofffelder**: Kacheln geben beim Abbau nach und nach weniger her.
+- Vorläufer-Artefakte genauer ausarbeiten.
+- Weitere Aufteilung der Labore.
+
+## Offene Fragen für Jan
+
+- Passen die Labore und der Skilltree so?
+- Passen die Zahlen (Punkte, Kosten, Dauer)? Bisher nur Vorschläge, angelehnt an die Gebäudewerte.
+- Ab wann man Labore bauen darf (Arche 3 bzw. 4).

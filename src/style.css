@@ -115,3 +115,9 @@ button.mini { min-height: 26px; padding: 2px 8px; font-size: 12px; }
 .gehalt-liste li { display: flex; justify-content: space-between; gap: 6px; }
 .gehalt-leiste { margin: -4px 0 12px; display: grid; gap: 4px; }
 .gehalt-leiste .umschalter button { flex: 1; padding: 6px 4px; }
+
+/* Bauliste nach Kategorien */
+.umschalter.kat { margin-top: 8px; }
+.umschalter.kat button { flex: 1; padding: 6px 4px; }
+.umschalter.kat.unter button { font-size: 13px; min-height: 30px; }
+.umschalter.kat small { opacity: 0.7; }

@@ -23,12 +23,25 @@
   // Farbe der Vorkommen-Markierung
   const ROH_FARBE = { Ferrit: '#c0714f', Quarzit: '#b9a3e3', Gestein: '#9aa0ad', Kohle: '#2b2b33', Wasser: '#3b82c4', Gas: '#9bc47a', 'Öl': '#3d3a35', 'Seltene Erden': '#c98fd6' };
   const PRIO = { 1: 'hoch', 2: 'normal', 3: 'niedrig' };
+  // Bauliste nach Kategorien (nur Anzeige). Unbekannte Gebäude landen unter Infrastruktur.
+  const KATEGORIEN = [
+    { name: 'Rohstoffe', unter: [
+      { name: 'Grundrohstoffe', typen: ['ferritmine', 'quarzitbohrer', 'steinbruch', 'kohlemine', 'wasserpumpe', 'gasfoerderung', 'oelbohrturm', 'seltene_erden_mine'] },
+      { name: 'Verarbeitet', typen: ['stahlwerk', 'betonmischwerk', 'glashuette', 'kunststoffwerk', 'siliziumschmelze'] },
+      { name: 'Energie', typen: ['windrad', 'kohlekraftwerk', 'gaskraftwerk', 'solaranlage', 'geothermie'] }
+    ] },
+    { name: 'Infrastruktur', unter: [
+      { name: 'Wohnen und Versorgung', typen: ['wohngebaeude', 'treibhaus'] },
+      { name: 'Lager', typen: ['lager', 'gastank'] }
+    ] }
+  ];
 
   let stand = null;       // letzter Stand vom Server
   let geladenUm = 0;      // Echtzeit (ms), zu der "stand" galt
   let gewaehlt = null;    // {q, r} der gewählten Kachel
   let beschaeftigt = false;
   let umzug = null;       // Gebäude, das gerade umziehen soll
+  let reiter = [0, 0];     // gewählte Kategorie und Unterkategorie in der Bauliste
   let gehaltAnsicht = null; // Rohstoff, dessen Gehalt auf der Karte steht (null = aus)
 
   // ---------- Hilfen ----------
@@ -213,6 +226,24 @@
     return b;
   }
 
+  // ---------- Bauliste nach Kategorien ----------
+  function kategorieVon(typ) {
+    for (let k = 0; k < KATEGORIEN.length; k++)
+      for (let u = 0; u < KATEGORIEN[k].unter.length; u++)
+        if (KATEGORIEN[k].unter[u].typen.includes(typ)) return [k, u];
+    return [KATEGORIEN.length - 1, 0];
+  }
+  function baulisteAuswahl() {
+    return stand.bauliste.filter((b) => { const [k, u] = kategorieVon(b.typ); return k === reiter[0] && u === reiter[1]; });
+  }
+  function baulisteReiter() {
+    const anzahl = (k, u) => stand.bauliste.filter((b) => { const [k2, u2] = kategorieVon(b.typ); return k2 === k && u2 === u; }).length;
+    return '<div class="umschalter kat">' + KATEGORIEN.map((kat, k) =>
+      `<button data-kat="${k}" class="${reiter[0] === k ? 'an' : ''}">${esc(kat.name)}</button>`).join('') + '</div>' +
+      '<div class="umschalter kat unter">' + KATEGORIEN[reiter[0]].unter.map((un, u) =>
+      `<button data-unterkat="${u}" class="${reiter[1] === u ? 'an' : ''}">${esc(un.name)} <small>${anzahl(reiter[0], u)}</small></button>`).join('') + '</div>';
+  }
+
   function vorkommenText(vk) {
     if (!vk || (stand.gehalt_rohstoffe || []).includes(vk)) return '';
     return `<p class="vk-hinweis"><span class="punkt" style="background:${ROH_FARBE[vk]}"></span>${esc(vk)}-Feld: Nur hier kann ${esc(vk)} gefördert werden.</p>`;
@@ -246,7 +277,8 @@
       if (!g) {
         html = '<h2>Freie Kachel</h2>' + vorkommenText(vk) + gehaltText(gewaehlt.q, gewaehlt.r) +
           (listeVoll() ? '<p class="leise">Die Bauliste ist voll.</p>' : '<p class="leise">Was soll hier entstehen?</p>') +
-          '<div class="bauliste">' + stand.bauliste.map((b) => {
+          baulisteReiter() +
+          '<div class="bauliste">' + baulisteAuswahl().map((b) => {
             const roh = foerdert(b.werte, b.braucht_vorkommen), g = gehaltAuf(gewaehlt.q, gewaehlt.r);
             return `<button class="bau-eintrag" data-bauen="${esc(b.typ)}"${knopfAttr(pruefeBau(b, vk))}>` +
               `<strong>${esc(b.name)}${roh && g ? ' ' + gehaltMarke(g[roh]) : ''}</strong>` +
@@ -315,6 +347,8 @@
     if (b.dataset.abbrechen) rufe('spiel_abbrechen', { p_auftrag: +b.dataset.abbrechen });
     if (b.dataset.umzug) { umzug = { id: +b.dataset.umzug }; zeichneKarte(); zeichnePanel(); }
     if (b.dataset.umzugAb) { umzug = null; zeichneKarte(); zeichnePanel(); }
+    if (b.dataset.kat !== undefined) { reiter = [+b.dataset.kat, 0]; zeichnePanel(); }
+    if (b.dataset.unterkat !== undefined) { reiter[1] = +b.dataset.unterkat; zeichnePanel(); }
     if (b.dataset.gehalt !== undefined) { gehaltAnsicht = b.dataset.gehalt || null; zeichneKarte(); zeichnePanel(); }
     if (b.dataset.prio) {
       const g = stand.gebaeude.find((x) => x.q === gewaehlt.q && x.r === gewaehlt.r);

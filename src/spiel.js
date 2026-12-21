@@ -70,65 +70,17 @@
   const laden = () => rufe('spiel_laden');
 
   // ---------- Karte ----------
-  const GROESSE = 34;
-  function hexPunkt(q, r) {
-    return [GROESSE * Math.sqrt(3) * (q + r / 2), GROESSE * 1.5 * r];
-  }
-  function hexEcken(x, y) {
-    const p = [];
-    for (let i = 0; i < 6; i++) {
-      const w = (Math.PI / 180) * (60 * i - 30);
-      p.push((x + (GROESSE - 1) * Math.cos(w)).toFixed(1) + ',' + (y + (GROESSE - 1) * Math.sin(w)).toFixed(1));
-    }
-    return p.join(' ');
-  }
-  const abstand = (q, r) => (Math.abs(q) + Math.abs(r) + Math.abs(q + r)) / 2;
-
-  function zeichneKarte() {
-    const sichtbar = stand.ringe + 1; // ein Ring mehr, ausgegraut, als Ausblick
-    const proKachel = {}, vorkommen = {}, imAuftrag = {};
-    stand.gebaeude.forEach((g) => (proKachel[g.q + ',' + g.r] = g));
-    stand.vorkommen.forEach((v) => (vorkommen[v.q + ',' + v.r] = v.rohstoff));
-    stand.auftraege.forEach((a) => (imAuftrag[a.gebaeude_id] = imAuftrag[a.gebaeude_id] || a));
-    let svg = '';
-    for (let q = -sichtbar; q <= sichtbar; q++) {
-      for (let r = -sichtbar; r <= sichtbar; r++) {
-        const d = abstand(q, r);
-        if (d > sichtbar) continue;
-        const [x, y] = hexPunkt(q, r);
-        const g = proKachel[q + ',' + r];
-        const gesperrt = d > stand.ringe;
-        const klassen = ['kachel'];
-        if (gesperrt) klassen.push('gesperrt');
-        if (gewaehlt && gewaehlt.q === q && gewaehlt.r === r) klassen.push('gewaehlt');
-        const auftrag = g && imAuftrag[g.id];
-        if (auftrag) klassen.push('bau');
-        const vk = vorkommen[q + ',' + r];
-        const vkMarke = vk && !gesperrt ? `<circle class="vk" cx="${x}" cy="${y - GROESSE * 0.62}" r="7" style="fill:${ROH_FARBE[vk]}"/>` +
-          `<text class="vk-text" x="${x}" y="${y - GROESSE * 0.62 + 3.5}">${vk[0]}</text>` : '';
-        let inhalt = '';
-        if (g) {
-          const [kurz, farbe] = AUSSEHEN[g.typ] || [g.name, '#888'];
-          inhalt = `<text x="${x}" y="${y - 2}">${esc(kurz)}</text>` +
-            `<text class="stufe" x="${x}" y="${y + 12}">${g.stufe === 0 ? (auftrag.bau_ende ? 'im Bau' : 'geplant') : 'Stufe ' + g.stufe + (auftrag ? ' ↑' : '')}</text>`;
-          svg += `<g class="${klassen.join(' ')}" data-q="${q}" data-r="${r}"><polygon points="${hexEcken(x, y)}" style="fill:${farbe}33"/>${inhalt}${vkMarke}</g>`;
-        } else {
-          svg += `<g class="${klassen.join(' ')}" data-q="${q}" data-r="${r}"><polygon points="${hexEcken(x, y)}"/>${vkMarke}</g>`;
-        }
-      }
-    }
-    const el = $('karte');
-    const rand = GROESSE * Math.sqrt(3) * (sichtbar + 0.6);
-    el.setAttribute('viewBox', `${-rand} ${-rand} ${rand * 2} ${rand * 2}`);
-    el.innerHTML = svg;
-  }
-
-  $('karte').addEventListener('click', (e) => {
-    const k = e.target.closest('.kachel');
-    if (!k || k.classList.contains('gesperrt')) return;
-    gewaehlt = { q: +k.dataset.q, r: +k.dataset.r };
+  // Die isometrische 3D-Karte steckt in src/karte.js. Hier nur: Daten übergeben, Klicks annehmen.
+  const karte = window.IsoKarte.erstelle($('karte'), (kachel) => {
+    gewaehlt = kachel;
     zeichneKarte(); zeichnePanel();
   });
+  function zeichneKarte() {
+    karte.zeichne({
+      ringe: stand.ringe, gebaeude: stand.gebaeude, auftraege: stand.auftraege, vorkommen: stand.vorkommen,
+      gewaehlt, aussehen: AUSSEHEN, rohFarbe: ROH_FARBE
+    });
+  }
 
   // ---------- Seitenleiste ----------
   function kostenText(kosten) {

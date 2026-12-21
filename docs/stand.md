@@ -12,6 +12,7 @@ Wer arbeitet gerade woran? (Verhindert, dass zwei Claudes dieselben Dateien anfa
 | Wer | Was | Branch | Betroffene Dateien |
 |-----|-----|--------|--------------------|
 | Lutz (Claude) | Testversion für Montag | `claude/project-thread-s4x87l` | `index.html`, `src/`, `supabase/`, `docs/testversion.md` |
+| Jan (Claude) | #44 Isometrische Kartenansicht (Prototyp) | `claude/project-thread-k0jpof` | `src/karte.js` (neu), Karten-Teil in `src/spiel.js`, `src/style.css`, `index.html` |
 
 ## Als Nächstes
 
@@ -29,6 +30,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 | Datum | Entscheidung | Warum |
 |-------|--------------|-------|
 | 16.12.2026 | Repo auf GitHub als gemeinsame Basis | Beide Claudes greifen auf denselben Stand zu |
+| 21.12.2026 | Karte isometrisch mit three.js (Prototyp, Klötzchen), drehbar und zoombar | Jan wünscht Ansicht wie Age of Empires; three.js kann frei drehen, 2D-Bibliotheken nicht ohne Aufwand |
 
 ## Bekannte Probleme
 

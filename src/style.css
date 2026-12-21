@@ -40,14 +40,16 @@ input { font: inherit; font-size: 16px; width: 100%; padding: 10px; border-radiu
 
 .flaeche { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 0; min-height: calc(100vh - 120px); }
 @media (max-width: 800px) { .flaeche { grid-template-columns: minmax(0, 1fr); } }
-.karte { width: 100%; height: 100%; min-height: 360px; max-height: 80vh; display: block; }
-.kachel polygon { stroke: var(--rand); stroke-width: 1.5; fill: #1a2240; cursor: pointer; }
-.kachel:hover polygon { fill: #24305a; }
-.kachel.gesperrt polygon { fill: #0f1428; stroke: #1b2340; cursor: default; }
-.kachel.gewaehlt polygon { stroke: var(--akzent); stroke-width: 3; }
-.kachel text { fill: var(--text); font-size: 11px; text-anchor: middle; pointer-events: none; }
-.kachel text.stufe { fill: var(--leise); font-size: 10px; }
-.kachel.bau polygon { stroke-dasharray: 4 3; }
+.karte { position: relative; width: 100%; height: 100%; min-height: 360px; max-height: 80vh; overflow: hidden; }
+.karte canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.karte canvas:active { cursor: grabbing; }
+.karte-schilder { position: absolute; inset: 0; pointer-events: none; }
+.schild { position: absolute; left: 0; top: 0; text-align: center; white-space: nowrap; line-height: 1.15;
+  padding: 2px 6px; border-radius: 6px; background: #0b1020cc; font-size: 11px; }
+.schild b { display: block; font-weight: 600; }
+.schild small { color: var(--leise); font-size: 10px; }
+.vk-marke { position: absolute; left: 0; top: 0; width: 16px; height: 16px; border-radius: 50%;
+  border: 1.5px solid #0b1020; color: #fff; font-size: 9px; font-weight: 700; line-height: 13px; text-align: center; }
 
 .panel { padding: 16px; border-left: 1px solid var(--rand); background: var(--flaeche); }
 @media (max-width: 800px) { .panel { border-left: 0; border-top: 1px solid var(--rand); } }

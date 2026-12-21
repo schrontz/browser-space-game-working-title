@@ -4,7 +4,7 @@
 > `docs/baukosten.md` (PR #42): Arche, Rohstoffgebäude Stufe 0, Wohngebäude, Lager, Kachelfeld, Zeitbeschleuniger.
 > Erweitert am 21.12.2026 (Lutz): Bauliste, Abriss, Arche-Ausbau, rohstoffreiche Felder, Priorisierung.
 > **Noch nicht drin:** Wasser- und Nahrungsverbrauch der Bewohner (kommt direkt nach dem Test), Umwelt,
-> Forschung, verarbeitete Rohstoffe, Grafik.
+> Forschung, verarbeitete Rohstoffe, echte Grafik (die isometrische Karte zeigt nur Platzhalter-Klötzchen, #44).
 
 ## So startest du sie
 
@@ -14,7 +14,9 @@
 3. Mit E-Mail und Passwort ein Konto anlegen. Supabase schickt eine Bestätigungs-Mail; den Link darin anklicken
    (die Seite, die sich danach öffnet, darf einen Fehler zeigen, das Konto ist trotzdem bestätigt).
    Dann in der Testversion einloggen.
-4. Spielen: auf eine Kachel tippen → Gebäude wählen. Oben rechts die Zeit auf 10× oder 100× stellen.
+4. Spielen: auf eine Kachel tippen → Gebäude wählen. Karte bedienen: mit der Maus ziehen = drehen und neigen,
+   Mausrad = zoomen, rechte Maustaste (oder Shift) ziehen = verschieben. Am Handy: ein Finger dreht, zwei Finger zoomen.
+   Oben rechts die Zeit auf 10× oder 100× stellen.
    Im Menü ⋯ kann man das Spiel neu starten.
 
 Seit 21.12.2026 läuft sie auch über GitHub Pages.
@@ -22,6 +24,7 @@ Seit 21.12.2026 läuft sie auch über GitHub Pages.
 ## Wie es technisch funktioniert
 
 - **Browser** (`index.html`, `src/`): zeigt nur an und schickt Wünsche („baue Windrad auf Kachel 1,0“).
+  Die Karte zeichnet `src/karte.js` mit der 3D-Bibliothek three.js (wird beim Start aus dem Netz geladen).
 - **Supabase-Datenbank** (`supabase/migrations/`): speichert den Spielstand und rechnet alles.
   Wer das Spiel öffnet, bekommt den Stand anhand der Uhrzeit ausgerechnet (Wartezeiten als Zeitstempel).
   Jeder Spieler sieht nur seine eigenen Daten (RLS).

@@ -155,6 +155,11 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
       sonst wüsste man ja nicht, wo das Feld ist.
     - Erkunden geht nur innerhalb der bebaubaren Ringe (Grenze bleibt die Arche-Stufe).
 
+21. **Laborstufe als Voraussetzung** (Lutz, 21.12.2026 abends). Eigene Migration `20261221170000_laborstufe.sql`.
+    - Es zählt das eigene Labor der Forschung. Baum-Stufe 1/2/3/4 braucht Laborstufe 1/3/6/10.
+    - Forschungen mit Stufen (z. B. Effizienter Bergbau, Erkundung): Stufe n braucht Laborstufe n.
+    - Im Forschungsbaum steht dann z. B. „Braucht Wirtschaftslabor Stufe 3.“
+
 ## Später (Lutz, 21.12.2026)
 
 - Erschöpfung: Der Gehalt einer Kachel nimmt beim Abbauen ab (vorgemerkt von Lutz, 21.12.2026).

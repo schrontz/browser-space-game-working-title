@@ -86,9 +86,36 @@
   function kostenText(kosten) {
     return Object.entries(kosten).map(([r, m]) => zahl(m) + ' ' + r).join(', ');
   }
-  function bezahlbar(kosten) {
-    return Object.entries(kosten).every(([r, m]) => vorratJetzt(r) >= m);
+  // Was fehlt zum Bauen? "fehlt" sperrt den Knopf, "warnung" ist nur ein Hinweis (Bauen geht trotzdem).
+  function pruefe(kosten, mehr) {
+    const fehlt = [], warnung = [];
+    if (listeVoll()) fehlt.push('Die Bauliste ist voll (2 laufen, 5 warten).');
+    Object.entries(kosten).forEach(([r, m]) => {
+      const da = vorratJetzt(r);
+      if (da < m) fehlt.push(`Es fehlen ${zahl(Math.ceil(m - da))} ${r}.`);
+    });
+    const b = stand.bilanz;
+    const freieEnergie = b.energie_erzeugt - b.energie_bedarf;
+    if (mehr.energie < 0 && -mehr.energie > freieEnergie + 1e-6) {
+      warnung.push(`Energie reicht dann nicht: ${zahl(Math.ceil(-mehr.energie - Math.max(0, freieEnergie)))} fehlen.`);
+    }
+    const freieArbeiter = b.bewohner - b.arbeiter_bedarf;
+    if (mehr.arbeiter > 0 && mehr.arbeiter > freieArbeiter) {
+      warnung.push(`Bewohner reichen dann nicht: ${zahl(Math.ceil(mehr.arbeiter - Math.max(0, freieArbeiter)))} Arbeitskräfte fehlen.`);
+    }
+    return { fehlt, warnung };
   }
+  // Knopf-Eigenschaften: gesperrt + Hinweistext
+  function knopfAttr(pr) {
+    const text = pr.fehlt.concat(pr.warnung).join('\n');
+    return (pr.fehlt.length ? ' aria-disabled="true" data-gesperrt="1"' : '') +
+      (text ? ` data-hinweis="${esc(text)}" data-hinweis-art="${pr.fehlt.length ? 'fehlt' : 'warnung'}"` : '');
+  }
+  const unterschied = (neu, alt) => ({
+    energie: (neu.energie || 0) - ((alt && alt.energie) || 0),
+    arbeiter: (neu.arbeiter || 0) - ((alt && alt.arbeiter) || 0)
+  });
+
   function werteListe(w) {
     const z = [];
     Object.entries(w.erzeugt || {}).forEach(([r, m]) => z.push(`erzeugt ${zahl(m)} ${r}/Std.`));
@@ -111,18 +138,22 @@
     return `<p class="vk-hinweis"><span class="punkt" style="background:${ROH_FARBE[vk]}"></span>Reiches ${esc(vk)}-Vorkommen: ein Gebäude, das ${esc(vk)} fördert, bringt hier +${plus} %.</p>`;
   }
 
-  function zeichneBauliste() {
+  // Bauaufträge: eigene Box über der Karte, immer sichtbar
+  function zeichneAuftraege() {
     const pl = stand.bauliste_plaetze;
     const lauf = laufende().length, wart = stand.auftraege.length - lauf;
-    let html = `<h3>Bauliste <span class="leise">· ${lauf}/${pl.gleichzeitig} laufen · ${wart}/${pl.warteplaetze} warten</span></h3>`;
-    if (!stand.auftraege.length) return html + '<p class="leise">Keine Bauaufträge.</p>';
-    html += '<ol class="auftraege">' + stand.auftraege.map((a) =>
-      `<li><span><b>${esc(a.name)}</b> → Stufe ${a.ziel_stufe}<br><small class="leise" data-rest="${a.id}">` +
-      (a.bau_ende ? 'noch ' + dauer(restSek(a)) : 'wartet · dauert ' + dauer(a.bauzeit / stand.zeitfaktor)) + '</small></span>' +
-      (a.abbrechbar ? `<button class="zweit klein" data-abbrechen="${a.id}" title="Abbrechen, Kosten kommen zurück">✕</button>` : '') +
+    let html = `<div class="kopfzeile"><b>Bauaufträge</b><span class="leise">${lauf}/${pl.gleichzeitig} laufen · ${wart}/${pl.warteplaetze} warten</span></div>`;
+    if (!stand.auftraege.length) html += '<p class="leise">Keine Bauaufträge.</p>';
+    else html += '<ol>' + stand.auftraege.map((a) =>
+      `<li class="${a.bau_ende ? 'laeuft' : 'wartet'}"><div class="zeile1"><span><b>${esc(a.name)}</b> → ${a.ziel_stufe}</span>` +
+      (a.abbrechbar ? `<button class="zweit mini" data-abbrechen="${a.id}" data-hinweis="Abbrechen: Die Kosten kommen zurück.">✕</button>` : '') + '</div>' +
+      (a.bau_ende
+        ? `<div class="balken"><i data-balken="${a.id}" style="width:${fortschritt(a)}%"></i></div><small class="leise" data-rest="${a.id}">noch ${dauer(restSek(a))}</small>`
+        : `<small class="leise">wartet · dauert ${dauer(a.bauzeit / stand.zeitfaktor)}</small>`) +
       '</li>').join('') + '</ol>';
-    return html;
+    $('auftraege').innerHTML = html;
   }
+  const fortschritt = (a) => Math.min(100, Math.max(0, (spielzeitJetzt() - a.bau_start) / (a.bau_ende - a.bau_start) * 100)).toFixed(1);
 
   function zeichnePanel() {
     const p = $('panel');
@@ -136,7 +167,7 @@
         html = '<h2>Freie Kachel</h2>' + vorkommenText(vk) +
           (listeVoll() ? '<p class="leise">Die Bauliste ist voll.</p>' : '<p class="leise">Was soll hier entstehen?</p>') +
           '<div class="bauliste">' + stand.bauliste.map((b) =>
-            `<button class="bau-eintrag" data-bauen="${esc(b.typ)}" ${listeVoll() || !bezahlbar(b.kosten) ? 'disabled' : ''}>` +
+            `<button class="bau-eintrag" data-bauen="${esc(b.typ)}"${knopfAttr(pruefe(b.kosten, unterschied(b.werte)))}>` +
             `<strong>${esc(b.name)}${vk && b.werte.erzeugt[vk] ? ' <span class="plus">+' + Math.round((stand.vorkommen_bonus - 1) * 100) + ' %</span>' : ''}</strong>` +
             `<small>${esc(kostenText(b.kosten))} · ${dauer(b.bauzeit / stand.zeitfaktor)}</small>` +
             `<small>${esc(kurzWirkung(b.werte))}</small></button>`).join('') + '</div>';
@@ -159,18 +190,18 @@
           const n = g.naechste;
           html += `<h3>Ausbau auf Stufe ${n.stufe}</h3><p class="leise">${esc(kostenText(n.kosten))} · ${dauer(n.bauzeit / stand.zeitfaktor)}</p>` +
             (g.typ === 'arche' ? `<p>Bringt einen neuen Ring: ${n.stufe + 2} Ringe bebaubar.</p>` : werteListe(n.werte)) +
-            `<button data-ausbauen="${g.id}" ${listeVoll() || !bezahlbar(n.kosten) ? 'disabled' : ''}>In die Bauliste</button>`;
+            `<button data-ausbauen="${g.id}"${knopfAttr(pruefe(n.kosten, unterschied(n.werte, g.werte)))}>In die Bauliste</button>`;
           if (listeVoll()) html += '<p class="leise">Die Bauliste ist voll.</p>';
         } else if (g.typ === 'arche') {
           html += '<p class="leise">Die Arche hat ihre höchste Stufe erreicht.</p>';
         }
         if (g.abriss) {
           html += `<h3>Abreißen</h3><p class="leise">Du bekommst ${esc(kostenText(g.abriss))} zurück.</p>` +
-            `<button class="zweit" data-abreissen="${g.id}" ${stand.auftraege.some((a) => a.gebaeude_id === g.id) ? 'disabled' : ''}>Abreißen</button>`;
+            `<button class="zweit" data-abreissen="${g.id}"${knopfAttr({ fehlt: stand.auftraege.some((a) => a.gebaeude_id === g.id) ? ['Erst die Bauaufträge für dieses Gebäude abbrechen.'] : [], warnung: [] })}>Abreißen</button>`;
         }
       }
     }
-    p.innerHTML = html + zeichneBauliste();
+    p.innerHTML = html;
   }
   function kurzWirkung(w) {
     const e = Object.entries(w.erzeugt || {}).map(([r, m]) => `+${zahl(m)} ${r}/Std.`);
@@ -182,9 +213,10 @@
     return e.join(' · ');
   }
 
-  $('panel').addEventListener('click', (e) => {
+  function aktion(e) {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
+    if (b.dataset.gesperrt) { zeigeHinweis(b, e.clientX, e.clientY, true); return; }
     if (b.dataset.bauen) rufe('spiel_bauen', { p_typ: b.dataset.bauen, p_q: gewaehlt.q, p_r: gewaehlt.r });
     if (b.dataset.ausbauen) rufe('spiel_ausbauen', { p_gebaeude: +b.dataset.ausbauen });
     if (b.dataset.abbrechen) rufe('spiel_abbrechen', { p_auftrag: +b.dataset.abbrechen });
@@ -196,29 +228,53 @@
       if (b.dataset.sicher) { rufe('spiel_abreissen', { p_gebaeude: +b.dataset.abreissen }); }
       else { b.dataset.sicher = '1'; b.textContent = 'Wirklich abreißen? Nochmal tippen'; }
     }
+  }
+  $('panel').addEventListener('click', aktion);
+  $('auftraege').addEventListener('click', aktion);
+
+  // ---------- Hinweis am Mauszeiger ----------
+  let hinweisZiel = null;
+  function zeigeHinweis(el, x, y, kurz) {
+    const h = $('hinweis');
+    if (!el || !el.dataset.hinweis) { h.hidden = true; hinweisZiel = null; return; }
+    hinweisZiel = el;
+    h.textContent = el.dataset.hinweis;
+    h.className = 'hinweis ' + (el.dataset.hinweisArt || '');
+    h.hidden = false;
+    const r = h.getBoundingClientRect();
+    const links = Math.min(x + 16, window.innerWidth - r.width - 8);
+    const oben = y + 18 + r.height > window.innerHeight ? y - r.height - 12 : y + 18;
+    h.style.left = Math.max(8, links) + 'px'; h.style.top = Math.max(8, oben) + 'px';
+    clearTimeout(zeigeHinweis.t);
+    if (kurz) zeigeHinweis.t = setTimeout(() => { h.hidden = true; hinweisZiel = null; }, 3500);
+  }
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    const el = e.target.closest && e.target.closest('[data-hinweis]');
+    if (el || hinweisZiel) zeigeHinweis(el, e.clientX, e.clientY, false);
   });
 
   // ---------- Kopfzeile und Status ----------
   function zeichneRohstoffe() {
-    const cap = stand.bilanz.lagerplatz;
+    const cap = stand.bilanz.lagerplatz, b = stand.bilanz;
+    const energieFrei = b.energie_erzeugt - b.energie_bedarf, bewFrei = b.bewohner - b.arbeiter_bedarf;
+    const extra =
+      `<div class="roh trenner ${energieFrei < -0.5 ? 'mangel' : ''}" data-hinweis="Energie: ${zahl(b.energie_erzeugt)} erzeugt, ${zahl(b.energie_bedarf)} gebraucht.${b.energie_anteil < 1 ? ' Verbraucher laufen nur mit ' + Math.round(b.energie_anteil * 100) + ' %.' : ''}">` +
+        `Energie<b>${zahl(b.energie_erzeugt)} / ${zahl(b.energie_bedarf)}</b><span class="rate ${energieFrei < -0.5 ? 'minus' : 'plus'}">${energieFrei < -0.5 ? 'nur ' + Math.round(b.energie_anteil * 100) + ' %' : zahl(energieFrei) + ' frei'}</span></div>` +
+      `<div class="roh ${bewFrei < 0 ? 'mangel' : ''}" data-hinweis="Bewohner: ${zahl(b.bewohner)}, Arbeitsplätze: ${zahl(b.arbeiter_bedarf)}.${b.arbeiter_anteil < 1 ? ' Gebäude sind nur zu ' + Math.round(b.arbeiter_anteil * 100) + ' % besetzt.' : ''}">` +
+        `Bewohner<b>${zahl(b.bewohner)}</b><span class="rate ${bewFrei < 0 ? 'minus' : 'plus'}">${bewFrei < 0 ? zahl(-bewFrei) + ' Arbeiter fehlen' : zahl(bewFrei) + ' frei'}</span></div>` +
+      `<div class="roh" data-hinweis="Lagerplatz gilt für jeden Rohstoff einzeln.">Lager<b>${zahl(cap)}</b><span class="rate">je Rohstoff</span></div>`;
     $('rohstoffe').innerHTML = ROHSTOFFE.map((r) => {
       const v = vorratJetzt(r), rate = stand.bilanz.raten[r] || 0;
       const voll = rate > 0 && v >= cap - 0.5;
       const rt = voll ? 'Lager voll' : (rate >= 0 ? '+' : '−') + zahl(Math.abs(rate)) + '/Std.';
       return `<div class="roh ${voll ? 'voll' : ''}">${r}<b>${zahl(v)}</b><span class="rate ${rate > 0 ? 'plus' : rate < 0 ? 'minus' : ''}">${rt}</span></div>`;
-    }).join('');
+    }).join('') + extra;
   }
   function zeichneStatus() {
-    const b = stand.bilanz;
-    const teile = [
-      `Energie ${zahl(b.energie_erzeugt)} / ${zahl(b.energie_bedarf)}` + (b.energie_anteil < 1 ? ` (nur ${Math.round(b.energie_anteil * 100)} %)` : ''),
-      `Bewohner ${zahl(b.bewohner)} · Arbeitsplätze ${zahl(b.arbeiter_bedarf)}` + (b.arbeiter_anteil < 1 ? ` (nur ${Math.round(b.arbeiter_anteil * 100)} % besetzt)` : ''),
-      `Lagerplatz ${zahl(b.lagerplatz)} je Rohstoff`
-    ];
-    $('status').textContent = teile.join('  ·  ');
     document.querySelectorAll('#zeitfaktor button').forEach((btn) => btn.classList.toggle('an', +btn.dataset.f === stand.zeitfaktor));
   }
-  function zeichneAlles() { zeichneRohstoffe(); zeichneKarte(); zeichnePanel(); zeichneStatus(); }
+  function zeichneAlles() { zeichneRohstoffe(); zeichneKarte(); zeichnePanel(); zeichneAuftraege(); zeichneStatus(); }
 
   $('zeitfaktor').addEventListener('click', (e) => {
     const f = e.target.dataset.f;
@@ -233,6 +289,8 @@
     laufende().forEach((a) => {
       const el = document.querySelector(`[data-rest="${a.id}"]`);
       if (el) el.textContent = 'noch ' + dauer(restSek(a));
+      const bl = document.querySelector(`[data-balken="${a.id}"]`);
+      if (bl) bl.style.width = fortschritt(a) + '%';
     });
   }, 1000);
 

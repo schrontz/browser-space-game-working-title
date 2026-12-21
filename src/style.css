@@ -61,7 +61,7 @@ input { font: inherit; font-size: 16px; width: 100%; padding: 10px; border-radiu
 .bau-eintrag small { color: var(--leise); display: block; }
 .werte { margin: 8px 0; padding: 0; list-style: none; }
 .werte li { padding: 2px 0; }
-.status { padding: 8px 14px; color: var(--leise); font-size: 13px; border-top: 1px solid var(--rand); }
+
 .fehler { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--rot);
   color: #fff; padding: 10px 16px; border-radius: 8px; max-width: 90vw; }
 
@@ -75,3 +75,33 @@ input { font: inherit; font-size: 16px; width: 100%; padding: 10px; border-radiu
 .auftraege li { display: flex; justify-content: space-between; align-items: center; gap: 8px;
   padding: 8px 10px; border: 1px solid var(--rand); border-radius: 8px; background: var(--bg); }
 .umschalter.prio { display: inline-flex; margin-bottom: 6px; }
+
+/* Gesperrte Knöpfe (zeigen beim Antippen, was fehlt) */
+button[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+
+/* Hinweis am Mauszeiger */
+.hinweis { position: fixed; z-index: 20; max-width: 280px; padding: 8px 10px; border-radius: 8px;
+  background: #222b4d; color: var(--text); border: 1px solid var(--rand); font-size: 13px;
+  white-space: pre-line; pointer-events: none; box-shadow: 0 4px 16px #0008; }
+.hinweis.fehlt { border-color: var(--rot); }
+.hinweis.warnung { border-color: var(--warn); }
+
+/* Energie und Bewohner in der Kopfzeile */
+.roh.trenner { padding-left: 16px; border-left: 1px solid var(--rand); }
+.roh.mangel b { color: var(--rot); }
+
+/* Bauaufträge über der Karte */
+.flaeche { position: relative; }
+.auftraege-box { position: absolute; top: 10px; left: 10px; z-index: 15; width: 250px; max-width: calc(100% - 20px);
+  padding: 10px; border-radius: 10px; background: #141b33e6; border: 1px solid var(--rand); font-size: 13px; }
+@media (max-width: 800px) { .auftraege-box { position: static; width: auto; max-width: none; margin: 8px; } }
+.auftraege-box .kopfzeile { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.auftraege-box .leise { color: var(--leise); }
+.auftraege-box p { margin: 4px 0 0; }
+.auftraege-box ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.auftraege-box li { padding: 6px 0 0; border-top: 1px solid var(--rand); }
+.auftraege-box li.wartet b { color: var(--leise); }
+.auftraege-box .zeile1 { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+button.mini { min-height: 26px; padding: 2px 8px; font-size: 12px; }
+.balken { height: 5px; border-radius: 3px; background: var(--bg); margin: 4px 0 2px; overflow: hidden; }
+.balken i { display: block; height: 100%; background: var(--akzent); }

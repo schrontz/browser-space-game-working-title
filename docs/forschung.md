@@ -68,6 +68,25 @@
 - Geprüft: Stahl braucht man erst ab Stufe 2 (dann gibt es das Stahlwerk schon), Silizium und Kunststoff erst ab
   Stufe 3 (die schaltet „Chemie“ vorher frei).
 
+## Laborstufe als Voraussetzung
+
+> Lutz, 21.12.2026 abends: Der Ausbau der Labore soll Bedingung für weitere Forschungen sein.
+> Stufen von Claude vorgeschlagen, von Lutz angenommen.
+
+- Es zählt immer die Stufe des **eigenen** Labors, zu dem die Forschung gehört (auch wenn sie eine Forschung
+  aus einem anderen Labor voraussetzt, z. B. Photovoltaik nach Chemie).
+
+  | Stufe im Baum | Nötige Laborstufe |
+  |---------------|-------------------|
+  | 1 | 1 |
+  | 2 | 3 |
+  | 3 | 6 |
+  | 4 | 10 |
+
+- **Forschungen mit Stufen** (Bergbau, Nachhaltigkeit, K4 Erkundung …): Stufe n braucht Laborstufe n.
+  Beispiel: Effizienter Bergbau 5 erst mit Wirtschaftslabor Stufe 5.
+- Zur Einordnung: Ein Labor Stufe 6 kostet rund 3.000 Ferrit, Stufe 10 rund 15.000 Ferrit.
+
 ## Skilltree (erster Entwurf ❓, von Lutz vorerst übernommen)
 
 ### 🏭 Wirtschaftslabor

@@ -175,6 +175,7 @@
     if (w.bewohner) z.push(`Platz für ${w.bewohner} Bewohner`);
     if (w.lagerplatz) z.push(`${zahl(w.lagerplatz)} Lagerplatz je Rohstoff (außer Gas und Öl)`);
     if (w.gasplatz) z.push(`${zahl(w.gasplatz)} Tankplatz je für Gas und Öl`);
+    if (w.umwelt) z.push(`belastet die Umwelt mit ${zahl(w.umwelt * 10) / 10}`);
     if (w.bewohner && stand.verbrauch_pro_bewohner) {
       z.push('Bewohner brauchen ' + Object.entries(stand.verbrauch_pro_bewohner).map(([r, m]) => `${zahl(m * w.bewohner)} ${r}`).join(' und ') + ' pro Std.');
     }
@@ -310,6 +311,9 @@
           html += `<p class="leise">Stufe ${g.stufe}` + (zeigtLeistung ? ` · läuft mit ${Math.round(leistung * 100)} %` : '') + '</p>';
           html += werteListe(mitGehalt(g.werte, g.braucht_vorkommen, g.q, g.r), g.typ, g.stufe);
           if (LABORE.includes(g.typ)) html += '<button class="zweit" data-forschung-auf="1">Forschung öffnen</button>';
+          if (g.typ === 'wohngebaeude' && stand.gebaeude.some((n) => n.typ === 'kohlekraftwerk' && n.stufe >= 1 && hexAbstand(n, g) === 1)) {
+            html += '<p class="minus">Steht neben einem Kohlekraftwerk: 20 % weniger Bewohner.</p>';
+          }
           if (zeigtLeistung) {
             html += '<p class="leise">Vorrang bei Mangel an Energie oder Arbeitskräften:</p><div class="umschalter prio">' +
               [1, 2, 3].map((n) => `<button data-prio="${n}" class="${g.prioritaet === n ? 'an' : ''}">${PRIO[n]}</button>`).join('') + '</div>';
@@ -353,6 +357,7 @@
     Object.entries(w.verbraucht || {}).forEach(([r, m]) => e.push(`braucht ${zahl(m)} ${r}/Std.`));
     if (w.energie < 0) e.push(`−${zahl(-w.energie)} Energie`);
     if (w.arbeiter) e.push(`${w.arbeiter} Arbeiter`);
+    if (w.umwelt) e.push(`Umwelt +${zahl(w.umwelt * 10) / 10}`);
     return e.join(' · ');
   }
 
@@ -468,6 +473,23 @@
     if (el || hinweisZiel) zeigeHinweis(el, e.clientX, e.clientY, false);
   });
 
+  const hexAbstand = (a, b) => (Math.abs(a.q - b.q) + Math.abs(a.r - b.r) + Math.abs(a.q + a.r - b.q - b.r)) / 2;
+  const UMWELT_TEXT = {
+    sauber: '+10 % Leistung für alle Gebäude', belastet: 'keine Auswirkung',
+    verschmutzt: 'Bewohner arbeiten 10 % schlechter, Treibhaus und Wasserpumpe −20 %',
+    kritisch: 'Bewohner arbeiten 25 % schlechter, Treibhaus und Wasserpumpe −50 %'
+  };
+  function umweltChip() {
+    const u = stand.bilanz.umwelt;
+    if (!u) return '';
+    const name = u.stufe.name;
+    const hinweis = `Umweltbelastung: Ausstoß ${zahl(u.ausstoss)} minus Natur ${zahl(u.natur)} = ${zahl(u.wert)}. ` +
+      `Stufen: sauber unter 10, belastet ab 10, verschmutzt ab 30, kritisch ab 60. Jetzt: ${UMWELT_TEXT[name] || ''}.` +
+      (u.nachbarn ? ` ${u.nachbarn} Wohngebäude stehen neben einem Kohlekraftwerk (−20 % Bewohner).` : '');
+    const klasse = name === 'sauber' ? 'plus' : name === 'belastet' ? '' : 'minus';
+    return `<div class="roh ${klasse === 'minus' ? 'mangel' : ''}" data-hinweis="${esc(hinweis)}">Umwelt<b>${zahl(u.wert)}</b><span class="rate ${klasse}">${esc(name)}${name === 'sauber' ? ' +10 %' : ''}</span></div>`;
+  }
+
   // ---------- Kopfzeile und Status ----------
   function zeichneRohstoffe() {
     const cap = stand.bilanz.lagerplatz, b = stand.bilanz;
@@ -478,6 +500,7 @@
         `Energie<b>${zahl(b.energie_erzeugt)} / ${zahl(b.energie_bedarf)}</b><span class="rate ${energieFrei < -0.5 ? 'minus' : 'plus'}">${energieFrei < -0.5 ? 'nur ' + Math.round(b.energie_anteil * 100) + ' %' : zahl(energieFrei) + ' frei'}</span></div>` +
       `<div class="roh ${bewFrei < 0 || versorgt < 1 ? 'mangel' : ''}" data-hinweis="Bewohner: ${zahl(b.bewohner)}, Arbeitsplätze: ${zahl(b.arbeiter_bedarf)}.${b.arbeiter_anteil < 1 ? ' Gebäude sind nur zu ' + Math.round(b.arbeiter_anteil * 100) + ' % besetzt.' : ''}${versorgt < 1 ? ' Es fehlt Nahrung oder Wasser: nur ' + Math.round(versorgt * 100) + ' % der Bewohner können arbeiten.' : ''}">` +
         `Bewohner<b>${zahl(b.bewohner)}</b><span class="rate ${bewFrei < 0 || versorgt < 1 ? 'minus' : 'plus'}">${versorgt < 1 ? 'hungern/dursten' : bewFrei < 0 ? zahl(-bewFrei) + ' Arbeiter fehlen' : zahl(bewFrei) + ' frei'}</span></div>` +
+      umweltChip() +
       `<div class="roh" data-hinweis="Forschungspunkte aus den Laboren. Vorrat höchstens ${zahl(stand.forschung.vorrat_max)}.">Forschung<b>${zahl(punkteJetzt())}</b><span class="rate">${stand.bilanz.forschung_rate ? '+' + zahl(stand.bilanz.forschung_rate * 10) / 10 + '/Std.' : 'kein Labor'}</span></div>` +
       `<div class="roh" data-hinweis="Lagerplatz gilt für jeden Rohstoff einzeln. Gas und Öl lagern nur im Gastank (je ${zahl(b.gasplatz || 0)} Platz).">Lager<b>${zahl(cap)}</b><span class="rate">je Rohstoff</span></div>`;
     $('rohstoffe').innerHTML = ROHSTOFFE.map((r) => {

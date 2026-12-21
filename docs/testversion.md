@@ -130,6 +130,18 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
       Die übrigen (Umwelt, Legierungen, Plasma, Fusion, Erkundung, Siedlerkapsel, Atemluft) stehen schon im Baum,
       wirken aber erst, wenn es die Gebäude bzw. die Umwelt gibt.
     - Schon gebaute Gebäude bleiben, auch wenn jetzt eine Forschung dafür nötig wäre.
+19. **Umwelt** (Lutz, 21.12.2026). Eigene Migration `20261221150000_umwelt.sql` und eigener Commit.
+    - Ein Wert für die ganze Siedlung: Ausstoß aller Gebäude minus Selbstreinigung der Natur.
+      ❓ Annahme von Claude: ein fester Wert wie die Energie, er sammelt sich nicht an.
+    - Ausstoß auf Stufe 1 (×1,32 je Stufe): Kohlekraftwerk 10 (stark); Kohlemine, Stahlwerk, Kunststoffwerk 5 (mittel);
+      Gaskraftwerk, Ölbohrturm, Ferritmine 2 (leicht); alle anderen 0. ❓ Die Zahlen sind von Claude.
+      Natur reinigt ❓ 10. Ein Kohlekraftwerk allein bleibt also noch sauber.
+    - Stufen ❓: sauber unter 10 (+10 % Leistung für alle Gebäude, Lutz), belastet ab 10 (keine Folgen),
+      verschmutzt ab 30 (Bewohner arbeiten 10 % schlechter, Treibhaus und Wasserpumpe −20 %),
+      kritisch ab 60 (Bewohner −25 %, Treibhaus und Wasserpumpe −50 %).
+    - Nachbarschaft (Lutz): Ein Wohngebäude direkt neben einem Kohlekraftwerk hat ❓ 20 % weniger Bewohner.
+    - Keine Zufriedenheit (Lutz: erst mit Jan besprechen).
+    - U1 Nachhaltigkeit wirkt jetzt: −5 % Ausstoß je Stufe. Kläranlage, Filter und Renaturierung kommen später.
 
 ## Später (Lutz, 21.12.2026)
 

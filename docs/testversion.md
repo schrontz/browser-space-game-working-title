@@ -62,6 +62,28 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
 12. **Rohstoffreiche Felder** (Lutz): ❓ zufällig verteilt für Ferrit, Quarzit, Gestein, Kohle und Wasser, je 2 in
     den ersten 3 Ringen und je 1 in jedem neuen Ring. Das passende Fördergebäude bringt dort +50 %.
     Andere Gebäude dürfen dort auch stehen.
+13. **Grundindustrie** (Lutz, 21.12.2026). Werte pro Stunde auf Stufe 1, steigen wie alle Gebäude:
+
+    | Gebäude | Braucht | Macht | Energie / Arbeiter | Kosten Stufe 1 | Freigeschaltet durch |
+    |---|---|---|---|---|---|
+    | Stahlwerk | 100 Ferrit + 50 Kohle | 50 Stahl | −60 / 8 | 400 Ferrit, 300 Gestein, 100 Quarzit | Ferritmine Stufe 3 |
+    | Betonmischwerk | 100 Gestein + 50 Wasser | 75 Beton | −30 / 5 | 300 Ferrit, 200 Gestein | Steinbruch Stufe 3 |
+    | Glashütte | 100 Quarzit | 50 Glas | −50 / 5 | 300 Ferrit, 200 Gestein, 100 Quarzit | Quarzitbohrer Stufe 3 |
+    | Gasförderung | – | 150 Gas | −30 / 5 | 300 Ferrit, 150 Gestein | Kohlemine Stufe 3 |
+    | Gaskraftwerk | 100 Gas | +200 Energie | – / 4 | 500 Ferrit, 300 Gestein, 200 Quarzit | Gasförderung Stufe 1 |
+    | Gastank | – | 500 Platz für Gas | – | 300 Ferrit, 100 Quarzit | Kohlemine Stufe 3 ❓ |
+
+    - **Gas** braucht eigene Felder (wie die anderen Vorkommen: 2 in den ersten 3 Ringen, 1 je neuem Ring) und lagert
+      nur im **Gastank**. Die Arche hat keinen Gas-Platz. Die Gasförderung geht nur auf einem Gas-Feld und bekommt
+      dort keinen zusätzlichen Bonus.
+    - **Ab Stufe 4** kosten alle Grundgebäude zusätzlich Stahl (10 % ihrer Ferrit-Kosten), das Wohngebäude
+      zusätzlich Beton (10 % der Gestein-Kosten) und das Treibhaus Glas (10 % der Quarzit-Kosten).
+    - ❓ Der Gastank wird zusammen mit der Gasförderung freigeschaltet.
+
+## Später (Lutz, 21.12.2026)
+
+- Jede Kachel hat einen Rohstoffgehalt für alle Rohstoffe (manche Kacheln haben wenig oder kein Ferrit usw.).
+- Gebäude umziehen.
 
 ## Offen
 

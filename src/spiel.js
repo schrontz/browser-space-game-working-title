@@ -7,17 +7,19 @@
   const db = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey);
   const $ = (id) => document.getElementById(id);
 
-  const ROHSTOFFE = ['Ferrit', 'Gestein', 'Quarzit', 'Wasser', 'Kohle', 'Nahrung'];
+  const ROHSTOFFE = ['Ferrit', 'Gestein', 'Quarzit', 'Wasser', 'Kohle', 'Nahrung', 'Stahl', 'Beton', 'Glas', 'Gas'];
   // Kurzname und Farbe pro Gebäude auf der Karte (nur für die Testversion)
   const AUSSEHEN = {
     arche: ['Arche', '#4fc1c6'], ferritmine: ['Ferrit', '#b0603f'], quarzitbohrer: ['Quarzit', '#b9a3e3'],
     steinbruch: ['Stein', '#8a8f9c'], wasserpumpe: ['Wasser', '#3b82c4'], kohlemine: ['Kohle', '#55555f'],
     treibhaus: ['Treibh.', '#4f9a55'], kohlekraftwerk: ['Kraftw.', '#c46a2f'], windrad: ['Wind', '#d9d36a'],
-    wohngebaeude: ['Wohnen', '#d78fb0'], lager: ['Lager', '#7a6a4f']
+    wohngebaeude: ['Wohnen', '#d78fb0'], lager: ['Lager', '#7a6a4f'],
+    stahlwerk: ['Stahl', '#7d8ea3'], betonmischwerk: ['Beton', '#a39e93'], glashuette: ['Glas', '#8fd3e8'],
+    gasfoerderung: ['Gas', '#9bc47a'], gaskraftwerk: ['Gaskraftw.', '#e0a24a'], gastank: ['Tank', '#6f9c5a']
   };
 
   // Farbe der Vorkommen-Markierung
-  const ROH_FARBE = { Ferrit: '#c0714f', Quarzit: '#b9a3e3', Gestein: '#9aa0ad', Kohle: '#2b2b33', Wasser: '#3b82c4' };
+  const ROH_FARBE = { Ferrit: '#c0714f', Quarzit: '#b9a3e3', Gestein: '#9aa0ad', Kohle: '#2b2b33', Wasser: '#3b82c4', Gas: '#9bc47a' };
   const PRIO = { 1: 'hoch', 2: 'normal', 3: 'niedrig' };
 
   let stand = null;       // letzter Stand vom Server
@@ -44,9 +46,11 @@
   // Spielzeit jetzt, aus dem letzten Stand hochgerechnet
   const spielzeitJetzt = () => stand.spielzeit + ((Date.now() - geladenUm) / 1000) * stand.zeitfaktor;
 
+  // Gas lagert nur im Gastank, alles andere im normalen Lager
+  const platzFuer = (r) => (r === 'Gas' ? stand.bilanz.gasplatz : stand.bilanz.lagerplatz) || 0;
   function vorratJetzt(r) {
     const dt = spielzeitJetzt() - stand.spielzeit;
-    const v = stand.vorrat[r] || 0, rate = stand.bilanz.raten[r] || 0, cap = stand.bilanz.lagerplatz;
+    const v = stand.vorrat[r] || 0, rate = stand.bilanz.raten[r] || 0, cap = platzFuer(r);
     let x = v + (rate / 3600) * dt;
     if (rate > 0) x = Math.min(x, Math.max(cap, v));
     return Math.max(0, x);
@@ -111,6 +115,13 @@
     return (pr.fehlt.length ? ' aria-disabled="true" data-gesperrt="1"' : '') +
       (text ? ` data-hinweis="${esc(text)}" data-hinweis-art="${pr.fehlt.length ? 'fehlt' : 'warnung'}"` : '');
   }
+  // Zusätzlich für Neubauten: freigeschaltet? passendes Vorkommen-Feld?
+  function pruefeBau(b, vk) {
+    const pr = pruefe(b.kosten, unterschied(b.werte));
+    if (b.braucht_vorkommen && vk !== b.braucht_vorkommen) pr.fehlt.unshift(`Geht nur auf einem ${b.braucht_vorkommen}-Feld.`);
+    if (!b.frei && b.freischaltung) pr.fehlt.unshift(`Noch gesperrt: Freigeschaltet durch ${b.freischaltung.name} Stufe ${b.freischaltung.stufe}.`);
+    return pr;
+  }
   const unterschied = (neu, alt) => ({
     energie: (neu.energie || 0) - ((alt && alt.energie) || 0),
     arbeiter: (neu.arbeiter || 0) - ((alt && alt.arbeiter) || 0)
@@ -124,7 +135,8 @@
     if (w.energie < 0) z.push(`braucht ${zahl(-w.energie)} Energie`);
     if (w.arbeiter) z.push(`braucht ${w.arbeiter} Arbeitskräfte`);
     if (w.bewohner) z.push(`Platz für ${w.bewohner} Bewohner`);
-    if (w.lagerplatz) z.push(`${zahl(w.lagerplatz)} Lagerplatz je Rohstoff`);
+    if (w.lagerplatz) z.push(`${zahl(w.lagerplatz)} Lagerplatz je Rohstoff (außer Gas)`);
+    if (w.gasplatz) z.push(`${zahl(w.gasplatz)} Platz für Gas`);
     return '<ul class="werte">' + z.map((t) => `<li>${esc(t)}</li>`).join('') + '</ul>';
   }
   const laufende = () => stand.auftraege.filter((a) => a.bau_ende);
@@ -167,7 +179,7 @@
         html = '<h2>Freie Kachel</h2>' + vorkommenText(vk) +
           (listeVoll() ? '<p class="leise">Die Bauliste ist voll.</p>' : '<p class="leise">Was soll hier entstehen?</p>') +
           '<div class="bauliste">' + stand.bauliste.map((b) =>
-            `<button class="bau-eintrag" data-bauen="${esc(b.typ)}"${knopfAttr(pruefe(b.kosten, unterschied(b.werte)))}>` +
+            `<button class="bau-eintrag" data-bauen="${esc(b.typ)}"${knopfAttr(pruefeBau(b, vk))}>` +
             `<strong>${esc(b.name)}${vk && b.werte.erzeugt[vk] ? ' <span class="plus">+' + Math.round((stand.vorkommen_bonus - 1) * 100) + ' %</span>' : ''}</strong>` +
             `<small>${esc(kostenText(b.kosten))} · ${dauer(b.bauzeit / stand.zeitfaktor)}</small>` +
             `<small>${esc(kurzWirkung(b.werte))}</small></button>`).join('') + '</div>';
@@ -208,6 +220,8 @@
     if (w.energie > 0) e.push(`+${zahl(w.energie)} Energie`);
     if (w.bewohner) e.push(`${w.bewohner} Bewohner`);
     if (w.lagerplatz) e.push(`+${zahl(w.lagerplatz)} Lager`);
+    if (w.gasplatz) e.push(`+${zahl(w.gasplatz)} Gas-Platz`);
+    Object.entries(w.verbraucht || {}).forEach(([r, m]) => e.push(`braucht ${zahl(m)} ${r}/Std.`));
     if (w.energie < 0) e.push(`−${zahl(-w.energie)} Energie`);
     if (w.arbeiter) e.push(`${w.arbeiter} Arbeiter`);
     return e.join(' · ');
@@ -263,11 +277,12 @@
         `Energie<b>${zahl(b.energie_erzeugt)} / ${zahl(b.energie_bedarf)}</b><span class="rate ${energieFrei < -0.5 ? 'minus' : 'plus'}">${energieFrei < -0.5 ? 'nur ' + Math.round(b.energie_anteil * 100) + ' %' : zahl(energieFrei) + ' frei'}</span></div>` +
       `<div class="roh ${bewFrei < 0 ? 'mangel' : ''}" data-hinweis="Bewohner: ${zahl(b.bewohner)}, Arbeitsplätze: ${zahl(b.arbeiter_bedarf)}.${b.arbeiter_anteil < 1 ? ' Gebäude sind nur zu ' + Math.round(b.arbeiter_anteil * 100) + ' % besetzt.' : ''}">` +
         `Bewohner<b>${zahl(b.bewohner)}</b><span class="rate ${bewFrei < 0 ? 'minus' : 'plus'}">${bewFrei < 0 ? zahl(-bewFrei) + ' Arbeiter fehlen' : zahl(bewFrei) + ' frei'}</span></div>` +
-      `<div class="roh" data-hinweis="Lagerplatz gilt für jeden Rohstoff einzeln.">Lager<b>${zahl(cap)}</b><span class="rate">je Rohstoff</span></div>`;
+      `<div class="roh" data-hinweis="Lagerplatz gilt für jeden Rohstoff einzeln. Gas lagert nur im Gastank (${zahl(b.gasplatz || 0)} Platz).">Lager<b>${zahl(cap)}</b><span class="rate">je Rohstoff</span></div>`;
     $('rohstoffe').innerHTML = ROHSTOFFE.map((r) => {
       const v = vorratJetzt(r), rate = stand.bilanz.raten[r] || 0;
-      const voll = rate > 0 && v >= cap - 0.5;
-      const rt = voll ? 'Lager voll' : (rate >= 0 ? '+' : '−') + zahl(Math.abs(rate)) + '/Std.';
+      const platz = platzFuer(r);
+      const voll = rate > 0 && v >= platz - 0.5;
+      const rt = voll ? (r === 'Gas' ? (platz ? 'Tank voll' : 'kein Tank') : 'Lager voll') : (rate >= 0 ? '+' : '−') + zahl(Math.abs(rate)) + '/Std.';
       return `<div class="roh ${voll ? 'voll' : ''}">${r}<b>${zahl(v)}</b><span class="rate ${rate > 0 ? 'plus' : rate < 0 ? 'minus' : ''}">${rt}</span></div>`;
     }).join('') + extra;
   }

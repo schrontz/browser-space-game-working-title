@@ -98,13 +98,34 @@
 - **K1 Landvermessung** (Stufen): +1 Kachelring je Stufe, zusätzlich zur Arche (siehe `docs/karte.md`, PR #41)
 - **K2 Wohnkomfort** (Stufen): mehr Bewohner pro Wohngebäude
 - **K3 Agrartechnik** (Stufen): mehr Nahrung, weniger Wasserverbrauch im Treibhaus
-- **K4 Erkundung**: Rohstofffelder entdecken (eigenes Thema, kommt als Nächstes)
+- **K4 Erkundung** (Stufen): Rohstofffelder entdecken (siehe Abschnitt „Rohstofffelder entdecken“)
 - **K5 Siedlerkapsel** (nach K1): zweite Siedlung auf dem Kontinent
 - **K6 Atemluft** (nach K5 und U2): Sauerstoffanlage
 
 ### 🚀 Raumfahrtlabor (später)
 - Treibstoff-Raffinerie, Antriebe, Flotten.
 - Manche Forschungen brauchen ein **Vorläufer-Artefakt** (siehe `docs/konzept.md`, Abschnitt Forschung).
+
+## Rohstofffelder entdecken
+
+> Lutz, 21.12.2026. Zahlen von Claude vorgeschlagen, von Lutz angenommen.
+
+- Seit dem Rohstoffgehalt der Kacheln (kaum / wenig / normal / reich) hat jede Kachel Werte. Diese sind
+  ab jetzt teilweise **versteckt**.
+- **Bekannt** sind von Anfang an die ersten **4 Ringe** um die Arche. Alles dahinter muss man erkunden.
+- **Versteckt** ist beides: der Rohstoffgehalt **und** ob es ein Sonderfeld ist (Gas, Öl, Seltene Erden).
+- Man erkundet **jede Kachel einzeln** (kein Aufdecken ganzer Ringe).
+- Voraussetzung: Forschung **K4 Erkundung** im Kolonielabor.
+- **Kosten:** 50 Ferrit und 10 Forschungspunkte pro Kachel.
+- **Dauer:** 5 Minuten in Ring 5, je weiterem Ring 2 Minuten mehr (Ring 8 = 11 Minuten). Soll schnell gehen,
+  damit es das Spiel nicht ausbremst.
+- **K4 Erkundung hat Stufen:** Stufe 1 = 1 Erkundung gleichzeitig, jede weitere Stufe +1 gleichzeitig und
+  10 % schneller.
+- Erkundungen haben eine **eigene Liste**, getrennt von der Forschungs-Warteliste.
+- **Blind bauen** ist erlaubt: Baut man eine Mine auf eine unerkundete Kachel, sieht man danach nur den Wert des
+  Rohstoffs, den diese Mine abbaut. Die anderen Werte bleiben versteckt.
+- **Erkundet heißt nicht bebaubar:** Bauen darf man weiterhin nur innerhalb der Ringe, die die Arche-Stufe
+  freigibt (siehe `docs/testversion.md`, Arche-Ausbau).
 
 ## Vorgemerkt für später
 

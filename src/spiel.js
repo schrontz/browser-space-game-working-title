@@ -16,6 +16,10 @@
     wohngebaeude: ['Wohnen', '#d78fb0'], lager: ['Lager', '#7a6a4f']
   };
 
+  // Farbe der Vorkommen-Markierung
+  const ROH_FARBE = { Ferrit: '#c0714f', Quarzit: '#b9a3e3', Gestein: '#9aa0ad', Kohle: '#2b2b33', Wasser: '#3b82c4' };
+  const PRIO = { 1: 'hoch', 2: 'normal', 3: 'niedrig' };
+
   let stand = null;       // letzter Stand vom Server
   let geladenUm = 0;      // Echtzeit (ms), zu der "stand" galt
   let gewaehlt = null;    // {q, r} der gewählten Kachel
@@ -72,7 +76,10 @@
     zeichneKarte(); zeichnePanel();
   });
   function zeichneKarte() {
-    karte.zeichne({ ringe: stand.ringe, gebaeude: stand.gebaeude, gewaehlt, aussehen: AUSSEHEN });
+    karte.zeichne({
+      ringe: stand.ringe, gebaeude: stand.gebaeude, auftraege: stand.auftraege, vorkommen: stand.vorkommen,
+      gewaehlt, aussehen: AUSSEHEN, rohFarbe: ROH_FARBE
+    });
   }
 
   // ---------- Seitenleiste ----------
@@ -93,44 +100,77 @@
     if (w.lagerplatz) z.push(`${zahl(w.lagerplatz)} Lagerplatz je Rohstoff`);
     return '<ul class="werte">' + z.map((t) => `<li>${esc(t)}</li>`).join('') + '</ul>';
   }
-  const imBau = () => stand.gebaeude.find((g) => g.ziel_stufe);
+  const laufende = () => stand.auftraege.filter((a) => a.bau_ende);
+  const restSek = (a) => (a.bau_ende - spielzeitJetzt()) / stand.zeitfaktor;
+  const listeVoll = () => stand.auftraege.length >= stand.bauliste_plaetze.gleichzeitig + stand.bauliste_plaetze.warteplaetze;
+  const vorkommenAuf = (q, r) => (stand.vorkommen.find((v) => v.q === q && v.r === r) || {}).rohstoff;
+
+  function vorkommenText(vk) {
+    if (!vk) return '';
+    const plus = Math.round((stand.vorkommen_bonus - 1) * 100);
+    return `<p class="vk-hinweis"><span class="punkt" style="background:${ROH_FARBE[vk]}"></span>Reiches ${esc(vk)}-Vorkommen: ein Gebäude, das ${esc(vk)} fördert, bringt hier +${plus} %.</p>`;
+  }
+
+  function zeichneBauliste() {
+    const pl = stand.bauliste_plaetze;
+    const lauf = laufende().length, wart = stand.auftraege.length - lauf;
+    let html = `<h3>Bauliste <span class="leise">· ${lauf}/${pl.gleichzeitig} laufen · ${wart}/${pl.warteplaetze} warten</span></h3>`;
+    if (!stand.auftraege.length) return html + '<p class="leise">Keine Bauaufträge.</p>';
+    html += '<ol class="auftraege">' + stand.auftraege.map((a) =>
+      `<li><span><b>${esc(a.name)}</b> → Stufe ${a.ziel_stufe}<br><small class="leise" data-rest="${a.id}">` +
+      (a.bau_ende ? 'noch ' + dauer(restSek(a)) : 'wartet · dauert ' + dauer(a.bauzeit / stand.zeitfaktor)) + '</small></span>' +
+      (a.abbrechbar ? `<button class="zweit klein" data-abbrechen="${a.id}" title="Abbrechen, Kosten kommen zurück">✕</button>` : '') +
+      '</li>').join('') + '</ol>';
+    return html;
+  }
 
   function zeichnePanel() {
     const p = $('panel');
+    let html = '';
     if (!gewaehlt) {
-      p.innerHTML = '<h2>Siedlung</h2><p class="leise">Tippe auf eine Kachel, um dort zu bauen oder ein Gebäude anzusehen.</p>';
-      return;
+      html = '<h2>Siedlung</h2><p class="leise">Tippe auf eine Kachel, um dort zu bauen oder ein Gebäude anzusehen. Farbige Punkte sind reiche Vorkommen.</p>';
+    } else {
+      const g = stand.gebaeude.find((x) => x.q === gewaehlt.q && x.r === gewaehlt.r);
+      const vk = vorkommenAuf(gewaehlt.q, gewaehlt.r);
+      if (!g) {
+        html = '<h2>Freie Kachel</h2>' + vorkommenText(vk) +
+          (listeVoll() ? '<p class="leise">Die Bauliste ist voll.</p>' : '<p class="leise">Was soll hier entstehen?</p>') +
+          '<div class="bauliste">' + stand.bauliste.map((b) =>
+            `<button class="bau-eintrag" data-bauen="${esc(b.typ)}" ${listeVoll() || !bezahlbar(b.kosten) ? 'disabled' : ''}>` +
+            `<strong>${esc(b.name)}${vk && b.werte.erzeugt[vk] ? ' <span class="plus">+' + Math.round((stand.vorkommen_bonus - 1) * 100) + ' %</span>' : ''}</strong>` +
+            `<small>${esc(kostenText(b.kosten))} · ${dauer(b.bauzeit / stand.zeitfaktor)}</small>` +
+            `<small>${esc(kurzWirkung(b.werte))}</small></button>`).join('') + '</div>';
+      } else {
+        html = `<h2>${esc(g.name)}</h2>` + vorkommenText(vk);
+        if (g.stufe > 0) {
+          const leistung = stand.bilanz.leistung[g.id];
+          const zeigtLeistung = leistung !== undefined && (g.werte.arbeiter || g.werte.energie < 0);
+          html += `<p class="leise">Stufe ${g.stufe}` + (zeigtLeistung ? ` · läuft mit ${Math.round(leistung * 100)} %` : '') + '</p>';
+          html += werteListe(g.werte);
+          if (vk && g.werte.erzeugt[vk]) html += `<p class="plus">Vorkommen-Bonus: +${Math.round((stand.vorkommen_bonus - 1) * 100)} % ${esc(vk)}</p>`;
+          if (zeigtLeistung) {
+            html += '<p class="leise">Vorrang bei Mangel an Energie oder Arbeitskräften:</p><div class="umschalter prio">' +
+              [1, 2, 3].map((n) => `<button data-prio="${n}" class="${g.prioritaet === n ? 'an' : ''}">${PRIO[n]}</button>`).join('') + '</div>';
+          }
+        } else {
+          html += '<p class="leise">Wird gerade gebaut oder wartet in der Bauliste.</p>';
+        }
+        if (g.naechste) {
+          const n = g.naechste;
+          html += `<h3>Ausbau auf Stufe ${n.stufe}</h3><p class="leise">${esc(kostenText(n.kosten))} · ${dauer(n.bauzeit / stand.zeitfaktor)}</p>` +
+            (g.typ === 'arche' ? `<p>Bringt einen neuen Ring: ${n.stufe + 2} Ringe bebaubar.</p>` : werteListe(n.werte)) +
+            `<button data-ausbauen="${g.id}" ${listeVoll() || !bezahlbar(n.kosten) ? 'disabled' : ''}>In die Bauliste</button>`;
+          if (listeVoll()) html += '<p class="leise">Die Bauliste ist voll.</p>';
+        } else if (g.typ === 'arche') {
+          html += '<p class="leise">Die Arche hat ihre höchste Stufe erreicht.</p>';
+        }
+        if (g.abriss) {
+          html += `<h3>Abreißen</h3><p class="leise">Du bekommst ${esc(kostenText(g.abriss))} zurück.</p>` +
+            `<button class="zweit" data-abreissen="${g.id}" ${stand.auftraege.some((a) => a.gebaeude_id === g.id) ? 'disabled' : ''}>Abreißen</button>`;
+        }
+      }
     }
-    const g = stand.gebaeude.find((x) => x.q === gewaehlt.q && x.r === gewaehlt.r);
-    const laufend = imBau();
-    if (!g) {
-      p.innerHTML = '<h2>Freie Kachel</h2>' +
-        (laufend ? `<p class="leise">Es wird gerade gebaut (${esc(laufend.name)}). In der Testversion geht nur ein Bauauftrag gleichzeitig.</p>` : '<p class="leise">Was soll hier entstehen?</p>') +
-        '<div class="bauliste">' + stand.bauliste.map((b) =>
-          `<button class="bau-eintrag" data-bauen="${esc(b.typ)}" ${laufend || !bezahlbar(b.kosten) ? 'disabled' : ''}>` +
-          `<strong>${esc(b.name)}</strong><small>${esc(kostenText(b.kosten))} · ${dauer(b.bauzeit)}</small>` +
-          `<small>${esc(kurzWirkung(b.werte))}</small></button>`).join('') + '</div>';
-      return;
-    }
-    let html = `<h2>${esc(g.name)}</h2>`;
-    if (g.stufe > 0) {
-      const leistung = stand.bilanz.leistung[g.id];
-      html += `<p class="leise">Stufe ${g.stufe}` + (leistung !== undefined && (g.werte.arbeiter || g.werte.energie) ? ` · läuft mit ${Math.round(leistung * 100)} %` : '') + '</p>';
-      html += werteListe(g.werte);
-    }
-    if (g.ziel_stufe) {
-      const rest = (g.bau_ende - spielzeitJetzt()) / stand.zeitfaktor;
-      html += `<p>Wird gebaut auf Stufe ${g.ziel_stufe}: noch <b id="restzeit">${dauer(rest)}</b></p>`;
-    } else if (g.naechste) {
-      const n = g.naechste;
-      html += `<h3>Ausbau auf Stufe ${n.stufe}</h3><p class="leise">${esc(kostenText(n.kosten))} · ${dauer(n.bauzeit)}</p>` +
-        werteListe(n.werte) +
-        `<button data-ausbauen="${g.id}" ${laufend || !bezahlbar(n.kosten) ? 'disabled' : ''}>Ausbauen</button>`;
-      if (laufend) html += '<p class="leise">Erst wenn der laufende Bau fertig ist.</p>';
-    } else if (g.typ === 'arche') {
-      html += '<p class="leise">Die Arche kann in der Testversion noch nicht ausgebaut werden.</p>';
-    }
-    p.innerHTML = html;
+    p.innerHTML = html + zeichneBauliste();
   }
   function kurzWirkung(w) {
     const e = Object.entries(w.erzeugt || {}).map(([r, m]) => `+${zahl(m)} ${r}/Std.`);
@@ -147,6 +187,15 @@
     if (!b || b.disabled) return;
     if (b.dataset.bauen) rufe('spiel_bauen', { p_typ: b.dataset.bauen, p_q: gewaehlt.q, p_r: gewaehlt.r });
     if (b.dataset.ausbauen) rufe('spiel_ausbauen', { p_gebaeude: +b.dataset.ausbauen });
+    if (b.dataset.abbrechen) rufe('spiel_abbrechen', { p_auftrag: +b.dataset.abbrechen });
+    if (b.dataset.prio) {
+      const g = stand.gebaeude.find((x) => x.q === gewaehlt.q && x.r === gewaehlt.r);
+      if (g) rufe('spiel_prioritaet', { p_gebaeude: g.id, p_prioritaet: +b.dataset.prio });
+    }
+    if (b.dataset.abreissen) {
+      if (b.dataset.sicher) { rufe('spiel_abreissen', { p_gebaeude: +b.dataset.abreissen }); }
+      else { b.dataset.sicher = '1'; b.textContent = 'Wirklich abreißen? Nochmal tippen'; }
+    }
   });
 
   // ---------- Kopfzeile und Status ----------
@@ -161,13 +210,11 @@
   }
   function zeichneStatus() {
     const b = stand.bilanz;
-    const laufend = imBau();
     const teile = [
       `Energie ${zahl(b.energie_erzeugt)} / ${zahl(b.energie_bedarf)}` + (b.energie_anteil < 1 ? ` (nur ${Math.round(b.energie_anteil * 100)} %)` : ''),
       `Bewohner ${zahl(b.bewohner)} · Arbeitsplätze ${zahl(b.arbeiter_bedarf)}` + (b.arbeiter_anteil < 1 ? ` (nur ${Math.round(b.arbeiter_anteil * 100)} % besetzt)` : ''),
       `Lagerplatz ${zahl(b.lagerplatz)} je Rohstoff`
     ];
-    if (laufend) teile.push(`Im Bau: ${laufend.name} → Stufe ${laufend.ziel_stufe}, noch ${dauer((laufend.bau_ende - spielzeitJetzt()) / stand.zeitfaktor)}`);
     $('status').textContent = teile.join('  ·  ');
     document.querySelectorAll('#zeitfaktor button').forEach((btn) => btn.classList.toggle('an', +btn.dataset.f === stand.zeitfaktor));
   }
@@ -181,11 +228,12 @@
   // Jede Sekunde: Zahlen hochzählen. Wenn ein Bau fertig ist oder 20 Sekunden vorbei sind: neu laden.
   setInterval(() => {
     if (!stand || $('spiel').hidden) return;
-    const laufend = imBau();
-    if ((laufend && laufend.bau_ende <= spielzeitJetzt()) || Date.now() - geladenUm > 20000) { laden(); return; }
+    if (laufende().some((a) => a.bau_ende <= spielzeitJetzt()) || Date.now() - geladenUm > 20000) { laden(); return; }
     zeichneRohstoffe(); zeichneStatus();
-    const rz = $('restzeit');
-    if (rz && laufend) rz.textContent = dauer((laufend.bau_ende - spielzeitJetzt()) / stand.zeitfaktor);
+    laufende().forEach((a) => {
+      const el = document.querySelector(`[data-rest="${a.id}"]`);
+      if (el) el.textContent = 'noch ' + dauer(restSek(a));
+    });
   }, 1000);
 
   // ---------- Anmeldung ----------

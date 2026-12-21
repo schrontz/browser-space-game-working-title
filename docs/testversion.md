@@ -2,8 +2,9 @@
 
 > Minimalversion, um das Zusammenspiel einmal auszuprobieren. Umfang laut Lutz' Vorschlag in
 > `docs/baukosten.md` (PR #42): Arche, Rohstoffgebäude Stufe 0, Wohngebäude, Lager, Kachelfeld, Zeitbeschleuniger.
+> Erweitert am 21.12.2026 (Lutz): Bauliste, Abriss, Arche-Ausbau, rohstoffreiche Felder, Priorisierung.
 > **Noch nicht drin:** Wasser- und Nahrungsverbrauch der Bewohner (kommt direkt nach dem Test), Umwelt,
-> Forschung, Arche-Ausbau, verarbeitete Rohstoffe, echte Grafik (die isometrische Karte zeigt nur Platzhalter-Klötzchen, #44).
+> Forschung, verarbeitete Rohstoffe, echte Grafik (die isometrische Karte zeigt nur Platzhalter-Klötzchen, #44).
 
 ## So startest du sie
 
@@ -18,7 +19,7 @@
    Oben rechts die Zeit auf 10× oder 100× stellen.
    Im Menü ⋯ kann man das Spiel neu starten.
 
-Später kann die Seite über GitHub Pages laufen, dann reicht ein Link (siehe „Offen“ unten).
+Seit 21.12.2026 läuft sie auch über GitHub Pages.
 
 ## Wie es technisch funktioniert
 
@@ -35,23 +36,33 @@ Später kann die Seite über GitHub Pages laufen, dann reicht ein Link (siehe �
 Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles hier ist leicht änderbar.
 
 1. **Arche:** steht auf der Mittelkachel, bringt 5 Bewohner und 5.000 Lagerplatz je Rohstoff
-   (Vorschlag aus `gebaeude.md` und `baukosten.md`). Kann noch nicht ausgebaut werden.
+   (Vorschlag aus `gebaeude.md` und `baukosten.md`). Ausbau siehe Punkt 10.
 2. **Startvorrat:** wie in `baukosten.json`, Kohle 0.
-3. **Nur ein Bauauftrag gleichzeitig** (Neubau oder Ausbau). Während eines Ausbaus läuft das Gebäude auf der alten
-   Stufe weiter.
-4. **Arbeitskräfte:** Reichen die Bewohner nicht, laufen **alle** Gebäude mit demselben Anteil
+3. **Bauliste** (Lutz): 2 Aufträge laufen gleichzeitig, 5 warten. ❓ Kosten werden beim Einreihen abgezogen,
+   Abbrechen gibt alles zurück. Ein Gebäude wird nie doppelt gleichzeitig ausgebaut; man kann nur den letzten
+   Auftrag eines Gebäudes abbrechen. Während eines Ausbaus läuft das Gebäude auf der alten Stufe weiter.
+4. **Arbeitskräfte:** Reichen die Bewohner nicht, laufen alle Gebäude mit demselben Anteil
    (z. B. 5 Bewohner für 9 Arbeitsplätze → alle mit 56 %).
+   **Priorisierung** (Lutz, wahlweise): ❓ Jedes Gebäude hat Vorrang hoch, normal oder niedrig (Standard normal).
+   Arbeitskräfte und Energie gehen zuerst an „hoch“, dann „normal“, dann „niedrig“. Achtung: Auch Windrad und
+   Kraftwerk brauchen Arbeitskräfte. Stehen sie auf „niedrig“, fehlt am Ende die Energie.
 5. **Energie:** Reicht sie nicht, laufen alle Verbraucher anteilig. Es zählt der schlechtere Wert aus Energie und
    Arbeitskräften (Regel aus `gebaeude.md`). Wohngebäude und Lager brauchen Energie, wirken aber immer voll.
 6. **Fehlt Kohle oder Wasser**, laufen Kohlekraftwerk und Treibhaus nur so weit, wie gerade nachgefördert wird.
 7. **Lagerplatz gilt für jeden Rohstoff einzeln** und für alle Rohstoffe gleich (auch Wasser, Nahrung, Kohle).
    Ist ein Lager voll, geht weitere Förderung verloren.
-8. **Kacheln:** 3 Ringe (37 Kacheln) bebaubar, der 4. Ring ist als Ausblick ausgegraut. Jedes Gebäude belegt
+8. **Kacheln:** 3 Ringe (37 Kacheln) bebaubar, der nächste Ring ist als Ausblick ausgegraut. Jedes Gebäude belegt
    eine Kachel.
 9. **Zeitbeschleuniger** 1×, 10×, 100× gilt pro Spieler und bleibt gespeichert, auch wenn man das Spiel schließt.
+10. **Arche-Ausbau** (Lutz): ❓ jede Stufe bringt einen neuen Ring, bis Stufe 6 (= 8 Ringe). Kosten Stufe 2:
+    1.000 Ferrit, 1.000 Gestein, 500 Quarzit, danach × 1,5 pro Stufe; Bauzeit nach der normalen Formel.
+    Lagerplatz und Bewohner der Arche bleiben gleich.
+11. **Abriss** (Lutz): ❓ sofort, 50 % der Kosten der aktuellen Stufe zurück. Nicht die Arche, nicht während
+    eines Bauauftrags für das Gebäude.
+12. **Rohstoffreiche Felder** (Lutz): ❓ zufällig verteilt für Ferrit, Quarzit, Gestein, Kohle und Wasser, je 2 in
+    den ersten 3 Ringen und je 1 in jedem neuen Ring. Das passende Fördergebäude bringt dort +50 %.
+    Andere Gebäude dürfen dort auch stehen.
 
 ## Offen
 
-- **Hosting:** Das Repo ist privat. GitHub Pages geht bei privaten Repos nur mit einem bezahlten GitHub-Konto
-  (oder wenn das Repo öffentlich wird). Das entscheidet Jan als Repo-Owner.
 - Wasser- und Nahrungsverbrauch der Bewohner (Lutz, 21.12.2026: nach dem Test nachtragen).

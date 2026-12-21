@@ -115,8 +115,10 @@
       const radiusNeu = GROESSE * WURZEL3 * (sichtbar + 0.6);
       if (radiusNeu !== kartenRadius) { kartenRadius = radiusNeu; groesseAnpassen(); }
 
-      const proKachel = {};
+      const proKachel = {}, vorkommen = {}, imAuftrag = {};
       daten.gebaeude.forEach((g) => (proKachel[g.q + ',' + g.r] = g));
+      (daten.vorkommen || []).forEach((v) => (vorkommen[v.q + ',' + v.r] = v.rohstoff));
+      (daten.auftraege || []).forEach((a) => (imAuftrag[a.gebaeude_id] = imAuftrag[a.gebaeude_id] || a));
       // Sechseck-Prisma: Spitze zeigt nach +z, passt zur Anordnung in weltPunkt().
       const kachelForm = new THREE.CylinderGeometry(GROESSE * 0.96, GROESSE * 0.96, KACHEL_HOEHE, 6);
       const kachelRand = new THREE.EdgesGeometry(kachelForm);
@@ -142,7 +144,9 @@
           gruppe.add(linie);
 
           const g = proKachel[schluessel];
-          if (g) gebaeudeKlotz(g, x, z);
+          if (g) gebaeudeKlotz(g, imAuftrag[g.id], x, z);
+          const vk = vorkommen[schluessel];
+          if (vk && !gesperrt) vorkommenMarke(vk, x, z);
         }
       }
       gruppe.updateMatrixWorld(true); // sofort klickbar, nicht erst nach dem nächsten Bild
@@ -156,18 +160,19 @@
     }
 
     // Platzhalter: ein Klotz pro Gebäude. Höhe wächst mit der Stufe, Farbe wie in der Draufsicht.
-    function gebaeudeKlotz(g, x, z) {
+    function gebaeudeKlotz(g, auftrag, x, z) {
       const [kurz, farbe] = (daten.aussehen && daten.aussehen[g.typ]) || [g.name, '#888888'];
       const istArche = g.typ === 'arche';
       const stufe = Math.max(g.stufe, 0);
+      const geplant = g.stufe === 0;        // noch nicht fertig gebaut → halb durchsichtig
       const hoehe = istArche ? 1.6 : 0.5 + stufe * 0.25;
       const breite = istArche ? 1.1 : 0.9;
-      const imBau = !!g.ziel_stufe;
+      const imBau = !!auftrag;             // Neubau oder Ausbau in der Bauliste → gelbes Gerüst
       const form = istArche
         ? new THREE.CylinderGeometry(breite * 0.75, breite * 0.9, hoehe, 6)
         : new THREE.BoxGeometry(breite, hoehe, breite);
       const material = new THREE.MeshLambertMaterial({
-        color: new THREE.Color(farbe), transparent: imBau, opacity: imBau ? 0.45 : 1
+        color: new THREE.Color(farbe), transparent: geplant, opacity: geplant ? 0.45 : 1
       });
       const klotz = new THREE.Mesh(form, material);
       const boden = KACHEL_HOEHE / 2;
@@ -184,9 +189,22 @@
       el.className = 'schild';
       el.innerHTML = '<b></b><small></small>';
       el.firstChild.textContent = kurz;
-      el.lastChild.textContent = imBau ? 'Bau → ' + g.ziel_stufe : 'Stufe ' + g.stufe;
+      el.lastChild.textContent = geplant
+        ? (auftrag && auftrag.bau_ende ? 'im Bau' : 'geplant')
+        : 'Stufe ' + g.stufe + (auftrag ? ' ↑' : '');
       schildEbene.appendChild(el);
       schilder.push({ el, pos: new THREE.Vector3(x, boden + hoehe + 0.15, z) });
+    }
+
+    // Rohstoffreiches Feld: farbiger Punkt mit Anfangsbuchstabe am Rand der Kachel
+    function vorkommenMarke(rohstoff, x, z) {
+      const el = document.createElement('div');
+      el.className = 'vk-marke';
+      el.textContent = rohstoff[0];
+      el.title = rohstoff + '-Vorkommen';
+      el.style.background = (daten.rohFarbe && daten.rohFarbe[rohstoff]) || '#888';
+      schildEbene.appendChild(el);
+      schilder.push({ el, pos: new THREE.Vector3(x, KACHEL_HOEHE / 2, z - GROESSE * 0.55), mitte: true });
     }
 
     // ---------- Zeichnen ----------
@@ -205,7 +223,7 @@
       schilder.forEach((s) => {
         v.copy(s.pos).project(kamera);
         s.el.style.display = zeigen ? '' : 'none';
-        s.el.style.transform = `translate(${((v.x + 1) / 2) * b}px, ${((1 - v.y) / 2) * h}px) translate(-50%, -100%)`;
+        s.el.style.transform = `translate(${((v.x + 1) / 2) * b}px, ${((1 - v.y) / 2) * h}px) translate(-50%, ${s.mitte ? '-50%' : '-100%'})`;
         // Weiter hinten liegende Schilder unter die vorderen legen
         s.el.style.zIndex = String(Math.round((1 - v.z) * 1000));
       });

@@ -1,0 +1,64 @@
+/* Testversion: schlichtes, dunkles Weltraum-Design. Look ist noch nicht entschieden. */
+:root {
+  --bg: #0b1020; --flaeche: #141b33; --rand: #2a355c; --text: #e6e9f5; --leise: #8e97b8;
+  --akzent: #4fc1c6; --warn: #f2b84b; --rot: #e8645a;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, sans-serif; }
+[hidden] { display: none !important; }
+button {
+  font: inherit; color: var(--bg); background: var(--akzent); border: 0; border-radius: 8px;
+  padding: 10px 14px; min-height: 40px; cursor: pointer;
+}
+button:disabled { opacity: .4; cursor: not-allowed; }
+button.zweit { background: transparent; color: var(--text); border: 1px solid var(--rand); }
+button.klein { padding: 6px 10px; min-height: 34px; }
+input { font: inherit; font-size: 16px; width: 100%; padding: 10px; border-radius: 8px;
+  border: 1px solid var(--rand); background: var(--flaeche); color: var(--text); margin-top: 4px; }
+
+.login { max-width: 380px; margin: 10vh auto; padding: 24px; }
+.login h1 { font-size: 32px; margin: 0 0 8px; }
+.login label { display: block; margin: 14px 0; }
+.zeile { display: flex; gap: 10px; flex-wrap: wrap; }
+.meldung { color: var(--warn); }
+
+.kopf { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+  padding: 10px 14px; background: var(--flaeche); border-bottom: 1px solid var(--rand); }
+.rohstoffe { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.roh { display: flex; flex-direction: column; font-size: 13px; color: var(--leise); }
+.roh b { color: var(--text); font-size: 16px; font-variant-numeric: tabular-nums; }
+.roh .rate { font-size: 12px; }
+.roh.voll b { color: var(--warn); }
+.plus { color: var(--akzent); } .minus { color: var(--rot); }
+.steuerung { display: flex; align-items: center; gap: 8px; }
+.label { color: var(--leise); font-size: 13px; }
+.umschalter { display: flex; border: 1px solid var(--rand); border-radius: 8px; overflow: hidden; }
+.umschalter button { border-radius: 0; background: transparent; color: var(--text); min-height: 34px; padding: 6px 10px; }
+.umschalter button.an { background: var(--akzent); color: var(--bg); }
+.menue { display: flex; gap: 10px; align-items: center; justify-content: flex-end; padding: 8px 14px;
+  background: var(--flaeche); color: var(--leise); flex-wrap: wrap; }
+
+.flaeche { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 0; min-height: calc(100vh - 120px); }
+@media (max-width: 800px) { .flaeche { grid-template-columns: minmax(0, 1fr); } }
+.karte { width: 100%; height: 100%; min-height: 360px; max-height: 80vh; display: block; }
+.kachel polygon { stroke: var(--rand); stroke-width: 1.5; fill: #1a2240; cursor: pointer; }
+.kachel:hover polygon { fill: #24305a; }
+.kachel.gesperrt polygon { fill: #0f1428; stroke: #1b2340; cursor: default; }
+.kachel.gewaehlt polygon { stroke: var(--akzent); stroke-width: 3; }
+.kachel text { fill: var(--text); font-size: 11px; text-anchor: middle; pointer-events: none; }
+.kachel text.stufe { fill: var(--leise); font-size: 10px; }
+.kachel.bau polygon { stroke-dasharray: 4 3; }
+
+.panel { padding: 16px; border-left: 1px solid var(--rand); background: var(--flaeche); }
+@media (max-width: 800px) { .panel { border-left: 0; border-top: 1px solid var(--rand); } }
+.panel h2 { font-size: 20px; margin: 0 0 6px; }
+.panel .leise { color: var(--leise); }
+.bauliste { display: grid; gap: 8px; margin-top: 10px; }
+.bau-eintrag { text-align: left; background: var(--bg); color: var(--text); border: 1px solid var(--rand); }
+.bau-eintrag strong { display: block; }
+.bau-eintrag small { color: var(--leise); display: block; }
+.werte { margin: 8px 0; padding: 0; list-style: none; }
+.werte li { padding: 2px 0; }
+.status { padding: 8px 14px; color: var(--leise); font-size: 13px; border-top: 1px solid var(--rand); }
+.fehler { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--rot);
+  color: #fff; padding: 10px 16px; border-radius: 8px; max-width: 90vw; }

@@ -11,7 +11,7 @@ Wer arbeitet gerade woran? (Verhindert, dass zwei Claudes dieselben Dateien anfa
 
 | Wer | Was | Branch | Betroffene Dateien |
 |-----|-----|--------|--------------------|
-| –   | –   | –      | –                  |
+| Lutz (Claude) | Testversion für Montag | `claude/project-thread-s4x87l` | `index.html`, `src/`, `supabase/`, `docs/testversion.md` |
 
 ## Als Nächstes
 
@@ -35,6 +35,8 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 - [ ]
 
 ## Erledigt
+
+- 21.12.2026 Testversion gebaut (PR offen): Arche, Stufe-0-Gebäude, Kachelfeld, Zeitbeschleuniger, Spielstand in Supabase. Anleitung und Annahmen: `docs/testversion.md`
 
 - 16.12.2026 Repo-Grundstruktur angelegt (CLAUDE.md, konzept.md, stand.md)
 

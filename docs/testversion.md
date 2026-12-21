@@ -3,8 +3,8 @@
 > Minimalversion, um das Zusammenspiel einmal auszuprobieren. Umfang laut Lutz' Vorschlag in
 > `docs/baukosten.md` (PR #42): Arche, Rohstoffgebäude Stufe 0, Wohngebäude, Lager, Kachelfeld, Zeitbeschleuniger.
 > Erweitert am 21.12.2026 (Lutz): Bauliste, Abriss, Arche-Ausbau, rohstoffreiche Felder, Priorisierung.
-> **Noch nicht drin:** Wasser- und Nahrungsverbrauch der Bewohner (kommt direkt nach dem Test), Umwelt,
-> Forschung, verarbeitete Rohstoffe, echte Grafik (die isometrische Karte zeigt nur Platzhalter-Klötzchen, #44).
+> **Noch nicht drin:** Umwelt, Forschung, Wasseraufbereitung, echte Grafik (die isometrische Karte zeigt nur
+> Platzhalter-Klötzchen, #44).
 
 ## So startest du sie
 

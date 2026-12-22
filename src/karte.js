@@ -1,4 +1,5 @@
 // Isometrische Kartenansicht (Prototyp mit Platzhalter-Klötzchen).
+// Zwei Arten: die Siedlung (Kachelfeld mit Gebäuden) und der Kontinent (Felder mit Gelände, siehe zeichneFelder).
 // Zeichnet das Kachelfeld in 3D mit three.js. Bedienung:
 //   linke Maustaste ziehen = drehen (links/rechts) und neigen (hoch/runter)
 //   rechte Maustaste ziehen = verschieben, Mausrad = zoomen, Klick = Kachel wählen
@@ -111,6 +112,7 @@
       daten = neu;
       if (!THREE) return;
       leeren();
+      if (daten.felder) { zeichneFelder(); return; }
       const sichtbar = daten.ringe + 1; // ein Ring mehr, ausgegraut, als Ausblick
       const radiusNeu = GROESSE * WURZEL3 * (sichtbar + 0.6);
       if (radiusNeu !== kartenRadius) { kartenRadius = radiusNeu; groesseAnpassen(); }
@@ -153,6 +155,63 @@
       }
       gruppe.updateMatrixWorld(true); // sofort klickbar, nicht erst nach dem nächsten Bild
       neuZeichnen = true;
+    }
+
+    // ---------- Kontinent ----------
+    // daten.felder: [{ x, y, farbe, hoehe, symbol, nebel, erreichbar }], daten.gewaehlt: { q, r }
+    function zeichneFelder() {
+      // Der Kontinent liegt nicht mittig um die Hauptsiedlung: Ansicht beim ersten Mal auf seine Mitte setzen
+      const punkte = daten.felder.map((f) => weltPunkt(f.x, f.y));
+      const xs = punkte.map((p) => p[0]), zs = punkte.map((p) => p[1]);
+      const mx = (Math.min(...xs) + Math.max(...xs)) / 2, mz = (Math.min(...zs) + Math.max(...zs)) / 2;
+      const radiusNeu = Math.max(...punkte.map((p) => Math.hypot(p[0] - mx, p[1] - mz))) + GROESSE * 1.5;
+      if (!zeichneFelder.mitteGesetzt) { zeichneFelder.mitteGesetzt = true; ansicht.mitteX = mx; ansicht.mitteZ = mz; ansicht.zoom = 1.3; }
+      if (Math.abs(radiusNeu - kartenRadius) > 0.01) { kartenRadius = radiusNeu; groesseAnpassen(); }
+      const formen = {};
+      const form = (h) => (formen[h] = formen[h] || new THREE.CylinderGeometry(GROESSE * 0.96, GROESSE * 0.96, h, 6));
+      daten.felder.forEach((f) => {
+        const [x, z] = weltPunkt(f.x, f.y);
+        const schluessel = f.x + ',' + f.y;
+        const istGewaehlt = daten.gewaehlt && daten.gewaehlt.q === f.x && daten.gewaehlt.r === f.y;
+        const h = f.hoehe || KACHEL_HOEHE;
+        const ud = { q: f.x, r: f.y, gesperrt: false, schluessel, istGewaehlt, farbe: new THREE.Color(f.farbe).getHex() };
+        const kachel = new THREE.Mesh(form(h), new THREE.MeshLambertMaterial({ color: feldFarbe(ud, schluessel) }));
+        kachel.position.set(x, h / 2 - KACHEL_HOEHE / 2, z);
+        kachel.userData = ud;
+        gruppe.add(kachel);
+        kacheln[schluessel] = kachel;
+        const linie = new THREE.LineSegments(new THREE.EdgesGeometry(form(h)), new THREE.LineBasicMaterial({
+          color: istGewaehlt ? FARBE.gewaehlt : f.erreichbar ? 0x7f8cc0 : FARBE.rand }));
+        linie.position.copy(kachel.position);
+        gruppe.add(linie);
+        const oben = h - KACHEL_HOEHE / 2;
+        if (!f.nebel && f.gelaende === 'Wald') {
+          [[-0.35, -0.2], [0.3, -0.25], [0, 0.35]].forEach(([dx, dz]) => deko(new THREE.ConeGeometry(0.18, 0.45, 6), 0x1f4d2b, x + dx, oben + 0.22, z + dz, ud));
+        }
+        if (!f.nebel && f.gelaende === 'Gebirge') {
+          deko(new THREE.ConeGeometry(0.55, 0.8, 5), 0x9a9caa, x, oben + 0.4, z, ud);
+        }
+        if (f.symbol) {
+          const el = document.createElement('div');
+          el.className = f.nebel && f.symbol === '?' ? 'k-frage' : 'k-symbol';
+          el.textContent = f.symbol;
+          schildEbene.appendChild(el);
+          schilder.push({ el, pos: new THREE.Vector3(x, oben + 0.05, z), mitte: true });
+        }
+      });
+      gruppe.updateMatrixWorld(true);
+      neuZeichnen = true;
+    }
+    function deko(geometrie, farbe, x, y, z, ud) {
+      const m = new THREE.Mesh(geometrie, new THREE.MeshLambertMaterial({ color: farbe }));
+      m.position.set(x, y, z);
+      m.userData = ud;
+      gruppe.add(m);
+    }
+    function feldFarbe(ud, schluessel) {
+      const c = new THREE.Color(ud.farbe);
+      if (schluessel === hover) c.offsetHSL(0, 0, 0.08);
+      return c.getHex();
     }
 
     function kachelFarbe(gesperrt, istGewaehlt, schluessel) {
@@ -296,7 +355,7 @@
         if (zeiger.size < 2) pinchAbstand = 0;
         if (zeiger.size === 0) start = null;
         if (warKlick) {
-          const k = kachelUnter(e.clientX, e.clientY);;
+          const k = kachelUnter(e.clientX, e.clientY);
           if (k && !k.gesperrt) beiWahl({ q: k.q, r: k.r });
         }
       };
@@ -327,7 +386,7 @@
       const tiefe = 1 / Math.max(Math.sin(ansicht.neigung), 0.3);
       ansicht.mitteX -= (dx * c + dy * s * tiefe) * proPixel;
       ansicht.mitteZ -= (-dx * s + dy * c * tiefe) * proPixel;
-      const grenze = kartenRadius;
+      const grenze = kartenRadius * 1.6;
       ansicht.mitteX = Math.min(grenze, Math.max(-grenze, ansicht.mitteX));
       ansicht.mitteZ = Math.min(grenze, Math.max(-grenze, ansicht.mitteZ));
       kameraSetzen();
@@ -347,7 +406,8 @@
       hover = neu;
       [alt, neu].forEach((s) => {
         const k = s && kacheln[s];
-        if (k) k.material.color.setHex(kachelFarbe(k.userData.gesperrt, k.userData.istGewaehlt, s));
+        if (k) k.material.color.setHex(k.userData.farbe !== undefined ? feldFarbe(k.userData, s)
+          : kachelFarbe(k.userData.gesperrt, k.userData.istGewaehlt, s));
       });
       neuZeichnen = true;
     }

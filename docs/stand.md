@@ -40,6 +40,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 
 ## Erledigt
 
+- 22.12.2026 Testversion: Kontinent isometrisch mit eigener Form aus dem Seed, Forschungsbaum kompakter (Rückmeldung von Lutz nach dem ersten Test)
 - 22.12.2026 Testversion: Kontinent Schritt 4 bis 7 (Siedlung als eigener Ort, Siedlerkapsel und bis zu 4 Siedlungen, Transporte und feste Routen, Schwerpunkte und reiche Lagen). Wird erst zusammen mit den Supabase-Migrationen live.
 - 22.12.2026 Testversion: Kontinent Schritt 1 und 2 (Kontinent-Ansicht mit Nebel aus dem Seed; Expeditionszentrum, Erkundungstrupps, Reisen mit Risiko und Bericht) und Schritt 3 (Höhlen)
 - 22.12.2026 Testversion: Welt aus Seed (Tabelle `orte`, Vorkommen und Gehalt aus dem Seed)

@@ -92,7 +92,7 @@ Kosten für Stufe 1, danach × 1,5 pro Stufe wie bei allen Gebäuden.
 - **Schwerpunkt:** Eine Siedlung mit höchstens 5 Ringen wählt Bergbau, Industrie oder Landwirtschaft und produziert
   dort 20 % mehr. Wächst sie darüber hinaus, fällt der Bonus weg.
 - **Schwerpunkt wechseln** ist möglich, soll aber teuer sein und Umstellzeit brauchen, damit man nicht dauernd wechselt
-  (Lutz). ❓ Vorschlag: 5.000 Ferrit, 500 Stahl und 12 Stunden ohne Bonus.
+  (Lutz): 5.000 Ferrit, 500 Stahl und 12 Stunden Umstellzeit ohne Bonus.
 - **Lage:** Manche Felder haben besonders viel Öl, Gas oder Seltene Erden.
 - **Umwelt:** Jede Siedlung hat ihren eigenen Umweltwert. Schmutzige Industrie lässt sich auslagern.
 - **Forschung** wirkt in allen Siedlungen (Ausnahme: Landvermessung, siehe unten).
@@ -132,8 +132,7 @@ Kosten, Dauer und nötige Laborstufe nach den Regeln aus `docs/forschung.md`.
 ## Noch offen
 
 1. Bindet auch ein Erkundungstrupp 10 statt 5 Arbeitskräfte?
-2. Passen die Zahlen für den Wechsel des Schwerpunkts (5.000 Ferrit, 500 Stahl, 12 Stunden)?
-3. Was passiert mit den Zusatzringen aus Landvermessung, wenn das Kolonielabor später in einer anderen Siedlung steht?
+2. Was passiert mit den Zusatzringen aus Landvermessung, wenn das Kolonielabor später in einer anderen Siedlung steht?
 
 ## Vorschlag für den Einbau in kleinen Schritten ❓
 

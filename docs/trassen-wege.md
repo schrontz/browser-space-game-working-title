@@ -29,6 +29,18 @@ Eine Mine auf einem reichen Feld weit draußen lohnt sich, muss aber erst angesc
 - Passt zur Umwelt: Ein Kohlekraftwerk kann weg von den Wohngebäuden stehen (kein Nachbarschafts-Malus), kostet dann
   aber eine Trasse.
 
+## Umspannwerk
+
+> Idee von Lutz, Regeln von Claude vorgeschlagen und von Lutz angenommen (22.12.2026). Zahlen sind Platzhalter.
+
+- Die Arche versorgt Trassen nur **bis 5 Felder Entfernung**. Am Anfang (3 Ringe) merkt man davon nichts.
+- Wer weiter draußen baut, braucht ein **Umspannwerk**. Es wird per Trasse angeschlossen und versorgt selbst wieder
+  5 Felder rundherum.
+- Es belegt eine Kachel und kostet 400 Ferrit, 200 Quarzit und 100 Stahl.
+- Jede Stufe reicht ein Feld weiter.
+- ❓ Ein Umspannwerk kann auch an einem anderen Umspannwerk hängen, so kommt man bis an den Rand der Siedlung.
+- ❓ Eine Trasse außerhalb jeder Reichweite führt keinen Strom. Die Strom-Ansicht zeigt das, bevor man baut.
+
 ## Wege
 
 - Ein Weg **belegt eine Kachel**, dort steht kein Gebäude. ❓ Eine Trasse darf auf der Wegkachel mitlaufen.
@@ -75,15 +87,9 @@ Am Anfang baut man also dicht und legt Wege später an. Dafür kann man Gebäude
 
 ## Bestehende Spielstände ❓
 
-Bei der Einführung bekommen alle stehenden Gebäude kostenlos Trassen, damit kein Spielstand stillsteht. Wege gibt es
+Bei der Einführung bekommen alle stehenden Gebäude kostenlos Trassen, damit kein Spielstand stillsteht. Stehen Gebäude weiter
+als 5 Felder von der Arche entfernt, müssen sie dabei auch ohne Umspannwerk weiter Strom bekommen. Wege gibt es
 nicht geschenkt.
-
-## Ideen für später
-
-> Gedanke von Lutz, 22.12.2026. Nur festgehalten, nicht ausgearbeitet. Das Grundkonzept oben bleibt, wie es ist.
-
-- **Umspannwerk:** Der Strom aller Kraftwerke läuft an einem Ort zusammen und wird von dort verteilt.
-  ❓ Am Anfang übernimmt die Arche diese Rolle, ein eigenes Umspannwerk könnte kommen, wenn die Siedlung groß wird.
 
 ## Noch offen (Fragen an Jan)
 

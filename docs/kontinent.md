@@ -133,6 +133,7 @@ Kosten, Dauer und nötige Laborstufe nach den Regeln aus `docs/forschung.md`.
 
 1. Bindet auch ein Erkundungstrupp 10 statt 5 Arbeitskräfte?
 2. Was passiert mit den Zusatzringen aus Landvermessung, wenn das Kolonielabor später in einer anderen Siedlung steht?
+   ❓ Annahme bis dahin: Bebaute Ringe bleiben, unbebaute fallen weg.
 
 ## Vorschlag für den Einbau in kleinen Schritten ❓
 

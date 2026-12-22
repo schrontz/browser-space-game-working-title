@@ -75,6 +75,15 @@ Am Anfang baut man also dicht und legt Wege später an. Dafür kann man Gebäude
 Bei der Einführung bekommen alle stehenden Gebäude kostenlos Trassen, damit kein Spielstand stillsteht. Wege gibt es
 nicht geschenkt.
 
+## Ideen für später
+
+> Gedanken von Lutz, 22.12.2026. Nur festgehalten, nicht ausgearbeitet. Das Grundkonzept oben bleibt, wie es ist.
+
+- **Umspannwerk:** Der Strom aller Kraftwerke läuft an einem Ort zusammen und wird von dort verteilt.
+  ❓ Am Anfang übernimmt die Arche diese Rolle, ein eigenes Umspannwerk könnte kommen, wenn die Siedlung groß wird.
+- **Wege zwischen Produktion und Lager:** Wege könnten auch für Produktionsgebäude und Lager eine Rolle spielen.
+  ❓ Zum Beispiel ein Bonus, wenn ein Produktionsgebäude per Weg mit einem Lager verbunden ist.
+
 ## Noch offen (Fragen an Jan)
 
 1. Passt die Grundidee: Strom nötig, Wege als Bonus?

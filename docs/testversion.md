@@ -208,6 +208,11 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     4 Siedlungen und zusammen 610 Kacheln; eine Siedlung höchstens 10 Ringe. Wechseln über die Kontinent-Karte.
     Landvermessung hat 2 Stufen und wirkt nur in der Siedlung mit dem Kolonielabor; darüber fallen unbebaute Ringe weg.
     Alle Siedlungen laufen mit demselben Zeitfaktor.
+32. **Transporte** (Kontinent Schritt 6): Logistikzentrum (500 Ferrit, 300 Gestein, 100 Stahl; −30 Energie, 4 Arbeiter;
+    mit der Forschung Siedlerkapsel), 1 Transporter je Stufe, Ladung 1.000, +32 % je Stufe. Fahrzeit 30 Minuten pro Feld.
+    Unterwegs bindet ein Transporter 10 Arbeiter und ❓ 20 Energie der Startsiedlung und fährt ❓ danach leer zurück.
+    Einzelne Lieferungen und feste Routen („alle X Stunden“) im eigenen Menüpunkt „Transporte“. ❓ Fehlt bei einer Route
+    etwas, fällt die Fahrt aus und es gibt einen Hinweis. Es geht nichts verloren.
 
 ## Später (Lutz, 21.12.2026)
 

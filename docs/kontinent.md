@@ -69,14 +69,16 @@ Kosten für Stufe 1, danach × 1,5 pro Stufe wie bei allen Gebäuden.
 | **Expeditionszentrum** | 600 Ferrit, 300 Gestein, 200 Quarzit, 50 Stahl | −40 / 4 | 1 Trupp je Stufe, höchstens 5. Bildet Trupps aus und stellt Siedlerkapseln her |
 | **Logistikzentrum** | 500 Ferrit, 300 Gestein, 100 Stahl | −30 / 4 | 1 Transporter je Stufe, Ladung 1.000, +32 % je Stufe |
 
-- Das Expeditionszentrum und die Labore gibt es **nur einmal pro Kontinent**, sinnvollerweise in der Hauptsiedlung.
+- Das Expeditionszentrum und die Labore gibt es **nur einmal pro Kontinent**.
+- **Hauptsiedlung frei wählbar** (Lutz): Es gibt keine feste Hauptsiedlung. Sie ergibt sich daraus, wo man die Labore baut.
 - Die Namen gelten für den Anfang und können sich noch ändern.
 - Eine **Kaserne** für Kampftruppen kommt später als eigenes Gebäude, wenn es NPC-Gegner gibt.
 
 ### Erkundungstrupp
 
 - Ausbildung: 300 Ferrit, 100 Stahl, 20 Minuten.
-- Pro Reise: 100 Nahrung und 100 Wasser je Feld Entfernung. Unterwegs fehlen 5 Arbeitskräfte.
+- Pro Reise: 100 Nahrung und 100 Wasser je Feld Entfernung. Unterwegs fehlen 5 Arbeitskräfte
+  (evtl. 10, siehe „Noch offen“).
 
 ### Siedlerkapsel
 
@@ -89,6 +91,8 @@ Kosten für Stufe 1, danach × 1,5 pro Stufe wie bei allen Gebäuden.
 
 - **Schwerpunkt:** Eine Siedlung mit höchstens 5 Ringen wählt Bergbau, Industrie oder Landwirtschaft und produziert
   dort 20 % mehr. Wächst sie darüber hinaus, fällt der Bonus weg.
+- **Schwerpunkt wechseln** ist möglich, soll aber teuer sein und Umstellzeit brauchen, damit man nicht dauernd wechselt
+  (Lutz). ❓ Vorschlag: 5.000 Ferrit, 500 Stahl und 12 Stunden ohne Bonus.
 - **Lage:** Manche Felder haben besonders viel Öl, Gas oder Seltene Erden.
 - **Umwelt:** Jede Siedlung hat ihren eigenen Umweltwert. Schmutzige Industrie lässt sich auslagern.
 - **Forschung** wirkt in allen Siedlungen (Ausnahme: Landvermessung, siehe unten).
@@ -99,7 +103,7 @@ Kosten für Stufe 1, danach × 1,5 pro Stufe wie bei allen Gebäuden.
 - Fahrzeit: 30 Minuten pro Feld Entfernung.
 - Lieferungen schickt man einzeln los oder als **feste Route**, z. B. „alle 4 Stunden 1.000 Stahl zur Hauptsiedlung“.
   Feste Transporte bekommen einen eigenen Menüpunkt.
-- Unterwegs bindet ein Transporter Arbeitskräfte und Energie (Werte noch offen).
+- Unterwegs bindet ein Transporter **10 Arbeitskräfte** (Lutz) und ❓ 20 Energie.
 - Verloren geht nichts, solange es keine Gegner gibt.
 - Energie und Bewohner lassen sich nicht verschicken.
 
@@ -114,8 +118,9 @@ Kosten, Dauer und nötige Laborstufe nach den Regeln aus `docs/forschung.md`.
 | Geländefahrzeuge (neu) | Erkundungstrupps | 3 | Reisen 30 % kürzer |
 | Sicherheitsausrüstung (neu) | Erkundungstrupps | 3 | halbes Verlustrisiko |
 
-- **K1 Landvermessung: 2 Stufen statt 10**, und nur in der Hauptsiedlung. In der Testversion bringt jede der 10 Stufen
+- **K1 Landvermessung: 2 Stufen statt 10**, und nur in einer Siedlung. ❓ Vorschlag: in der mit dem Kolonielabor. In der Testversion bringt jede der 10 Stufen
   einen Ring, zusammen mit der Arche wären das 18 Ringe statt der geplanten 10.
+- **Bestehende Spielstände über Stufe 2:** Überzählige Ringe fallen weg, wenn sie unbebaut sind. Bebaute bleiben (Lutz).
 
 ## Später
 
@@ -126,10 +131,9 @@ Kosten, Dauer und nötige Laborstufe nach den Regeln aus `docs/forschung.md`.
 
 ## Noch offen
 
-1. Wie viele Arbeitskräfte und wie viel Energie bindet ein Transporter?
-2. Was macht eine Siedlung zur Hauptsiedlung? ❓ Vorschlag: die erste.
-3. Kann man den Schwerpunkt später wechseln, und was kostet das?
-4. Was passiert mit Spielständen, die Landvermessung schon über Stufe 2 erforscht haben?
+1. Bindet auch ein Erkundungstrupp 10 statt 5 Arbeitskräfte?
+2. Passen die Zahlen für den Wechsel des Schwerpunkts (5.000 Ferrit, 500 Stahl, 12 Stunden)?
+3. Was passiert mit den Zusatzringen aus Landvermessung, wenn das Kolonielabor später in einer anderen Siedlung steht?
 
 ## Vorschlag für den Einbau in kleinen Schritten ❓
 

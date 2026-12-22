@@ -195,6 +195,11 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     den Trupp zu verlieren, statt des normalen Risikos; dafür 500 bis 1.500 eines Rohstoffs (❓ Ferrit, Quarzit, Gestein
     oder Kohle). Ohne Antwort zieht der Trupp weiter. ❓ Eine nicht untersuchte Höhle ist danach weg. Offene Fragen
     zeigt ein ❗ am Knopf „Kontinent“ und auf der Karte.
+30. **Umbau für mehrere Siedlungen** (Kontinent Schritt 4, technisch, für Spieler unsichtbar): Gebäude, Lager und
+    Aufträge gehören zu einer Siedlung. Die Hauptsiedlung behält die Kennung des Spielers, darum bleiben alle Spielstände
+    gleich. Forschungen, Kontinent, Trupps und Reisen gehören dem Spieler. Forschungsaufträge und Forschungspunkte liegen
+    in der Siedlung mit den Laboren, Trupps nutzen Vorräte und Arbeitskräfte der Siedlung mit dem Expeditionszentrum.
+    Expeditionszentrum und Labore gibt es nur einmal pro Spieler.
 
 ## Später (Lutz, 21.12.2026)
 

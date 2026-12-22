@@ -14,6 +14,7 @@ Wer arbeitet gerade woran? (Verhindert, dass zwei Claudes dieselben Dateien anfa
 | Lutz (Claude) | Testversion für Montag | `claude/project-thread-s4x87l` | `index.html`, `src/`, `supabase/`, `docs/testversion.md` |
 | Jan (Claude) | #44 Isometrische Kartenansicht (Prototyp) | `claude/project-thread-k0jpof` | `src/karte.js` (neu), Karten-Teil in `src/spiel.js`, `src/style.css`, `index.html` |
 | Jan (Claude) | #49 Welt aus Seed: Fundament fertig (PR offen). Gebäude und Vorkommen an den Ort hängen ist noch nicht begonnen, erst mit Lutz absprechen | `claude/project-thread-m6d3tt` | `supabase/migrations/20261222100000_welt_seed.sql` (Funktionen `_vorkommen_verteilen`, `_gehalt`), `CLAUDE.md` |
+| Lutz (Claude) | #39 Konzept Kontinent und Erkundungstrupps (Vorschlag, wartet auf Jan) | `claude/project-thread-u3mq1a` | `docs/kontinent.md` (neu) |
 
 ## Als Nächstes
 

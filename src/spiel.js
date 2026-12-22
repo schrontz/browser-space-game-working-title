@@ -473,6 +473,7 @@
     if (b.dataset.forschungZu) $('forschung').hidden = true;
     if (b.dataset.zurSiedlung) schliesseKontinent();
     if (b.dataset.truppAusbilden) rufe('spiel_trupp_ausbilden');
+    if (b.dataset.hoehle) rufe('spiel_hoehle', { p_reise: +b.dataset.hoehle, p_untersuchen: b.dataset.untersuchen === '1' });
     if (b.dataset.expedition) { const [x, y] = b.dataset.expedition.split(',').map(Number); rufe('spiel_expedition', { p_x: x, p_y: y }); }
     if (b.dataset.auftraegeAuf) { auftraegeOffen = !auftraegeOffen; localStorage.setItem('auftraegeOffen', auftraegeOffen ? '1' : '0'); zeichneAuftraege(); }
     if (b.dataset.kat !== undefined) { reiter = [+b.dataset.kat, 0]; zeichnePanel(); }
@@ -662,10 +663,12 @@
     kontinent.felder.forEach((f) => {
       const c = px(f), gewaehlt = kFeld && kFeld.x === f.x && kFeld.y === f.y;
       const unterwegs = reisen.some((e) => e.x === f.x && e.y === f.y);
+      const frage = reisen.some((e) => e.x === f.x && e.y === f.y && e.hoehle && !e.entscheidung);
       const farbe = f.bekannt ? GELAENDE_FARBE[f.gelaende] || '#555' : '#1a2140';
       svg += `<g class="k-feld ${f.bekannt ? 'bekannt' : 'nebel'} ${f.reise ? 'erreichbar' : ''} ${gewaehlt ? 'gewaehlt' : ''}" data-kx="${f.x}" data-ky="${f.y}">` +
         `<polygon points="${ecken(c)}" fill="${farbe}"/>` +
         (f.siedlung ? `<text x="${c.x}" y="${c.y + 6}" class="k-siedlung">🏠</text>`
+          : frage ? `<text x="${c.x}" y="${c.y + 7}" class="k-siedlung">❗</text>`
           : unterwegs ? `<text x="${c.x}" y="${c.y + 7}" class="k-siedlung">🧭</text>`
           : f.bekannt ? '' : `<text x="${c.x}" y="${c.y + 6}" class="k-nebel">?</text>`) + '</g>';
     });
@@ -685,7 +688,7 @@
       html += `<h3>${f.siedlung ? esc(f.siedlung) : f.bekannt ? esc(f.gelaende) : 'Unerkundetes Feld'}</h3>`;
       if (f.siedlung) html += `<p class="leise">Gelände: ${esc(f.gelaende)}</p><button data-zur-siedlung="1">Zur Siedlung</button>`;
       else if (f.bekannt) html += '<p class="leise">Erkundetes Feld.</p>';
-      else if (reise) html += `<p class="leise" data-krest="${reise.id}">Ein Trupp ist unterwegs · zurück in ${dauer((reise.ende - jetzt) / stand.zeitfaktor)}</p>`;
+      else if (reise) html += `<p class="leise" data-krest="${reise.id}">Ein Trupp ist unterwegs · zurück in ${dauer((reise.ende - jetzt) / stand.zeitfaktor)}</p>` + hoehleHtml(reise, ex);
       else if (f.reise) {
         const r = f.reise;
         html += `<p class="leise">Entfernung ${r.entfernung} ${r.entfernung === 1 ? 'Feld' : 'Felder'} · Dauer ${dauer(r.dauer / stand.zeitfaktor)} (hin und zurück)</p>` +
@@ -704,7 +707,8 @@
     else {
       html += `<p class="leise">Expeditionszentrum Stufe ${ex.zentrum}: ${ex.trupps.length} von ${ex.trupps_max} Trupps.</p><ul class="k-liste">`;
       ex.trupps.forEach((t, i) => {
-        html += `<li>Trupp ${i + 1}: ${t.unterwegs ? 'unterwegs' : t.fertig > jetzt
+        const rt = ex.reisen.find((e) => e.trupp_id === t.id);
+        html += `<li>Trupp ${i + 1}: ${t.unterwegs ? 'unterwegs' + (rt && !(kFeld && kFeld.x === rt.x && kFeld.y === rt.y) ? hoehleHtml(rt, ex) : '') : t.fertig > jetzt
           ? `<span data-ktrupp="${t.id}">in Ausbildung · noch ${dauer((t.fertig - jetzt) / stand.zeitfaktor)}</span>` : 'bereit'}</li>`;
       });
       html += '</ul>';
@@ -718,8 +722,21 @@
     }
     return html;
   }
+  // Höhle entdeckt: Der Trupp fragt, ob er sie untersuchen soll. Ohne Antwort zieht er weiter.
+  function hoehleHtml(reise, ex) {
+    if (!reise.hoehle) return '';
+    if (reise.entscheidung) return `<p class="leise">Höhle: ${reise.entscheidung === 'untersuchen' ? 'wird untersucht' : 'nicht untersucht'}</p>`;
+    const [mi, ma] = ex.hoehle_menge || [500, 1500];
+    return `<div class="k-hoehle"><b>Höhle entdeckt!</b> Untersuchen bringt ${zahl(mi)} bis ${zahl(ma)} eines Rohstoffs. ` +
+      `Das Risiko, den Trupp zu verlieren, ist dann ${zahl1((ex.hoehle_verlust || 0) * 100)} % statt des normalen Risikos der Reise. ` +
+      'Ohne Antwort zieht der Trupp weiter.<br>' +
+      `<button data-hoehle="${reise.id}" data-untersuchen="1">Untersuchen</button> <button class="zweit" data-hoehle="${reise.id}" data-untersuchen="0">Weiterziehen</button></div>`;
+  }
   // Nach jedem Laden: Ist ein Trupp zurück, Karte neu holen (neues Feld aufgedeckt)
   function kontinentAktualisieren() {
+    // Offene Höhlen-Entscheidung: Hinweis am Knopf, auch in der Siedlung
+    const frage = ((stand.expedition || {}).reisen || []).some((e) => e.hoehle && !e.entscheidung);
+    $('btn-kontinent').textContent = (ansicht === 'kontinent' ? 'Siedlung' : 'Kontinent') + (frage ? ' ❗' : '');
     if (ansicht !== 'kontinent' || !kontinent) return;
     const b = ((stand.expedition || {}).berichte || []).map((x) => x.id).join(',');
     if (kontinent.berichte !== undefined && kontinent.berichte !== b) { oeffneKontinent(true); return; }
@@ -812,7 +829,8 @@
     const eLaufend = ((stand.erkundung || {}).auftraege || []).filter((a) => a.ende != null && !pausiert('erkundung', a.id));
     if (laufende().some((a) => a.bau_ende <= spielzeitJetzt()) || fLaufende().some((a) => a.ende <= spielzeitJetzt()) ||
         eLaufend.some((a) => a.ende <= spielzeitJetzt()) ||
-        ((stand.expedition || {}).reisen || []).some((a) => a.ende <= spielzeitJetzt()) ||
+        ((stand.expedition || {}).reisen || []).some((a) => a.ende <= spielzeitJetzt() ||
+          (!a.hoehle && a.ankunft > stand.spielzeit && a.ankunft <= spielzeitJetzt())) ||
         ((stand.expedition || {}).trupps || []).some((t) => !t.unterwegs && t.fertig > stand.spielzeit && t.fertig <= spielzeitJetzt()) ||
         Date.now() - geladenUm > 20000) { laden(); return; }
     fLaufende().forEach((a) => {

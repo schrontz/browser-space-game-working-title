@@ -190,6 +190,11 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     5 Arbeitskräfte (❓ Losschicken nur, wenn 5 frei sind; die Zahl ist eine Regel und leicht änderbar).
     Risiko: 15 % später zurück (❓ 50 % länger), 2 % (Nachbarfeld) bis 4 % (Ring 4) Trupp verloren, dann bleibt das Feld im
     Nebel. Danach ein kurzer Bericht. Noch nicht dabei: Funde, Höhlen (Schritt 3), Geländefahrzeuge und Sicherheitsausrüstung.
+29. **Höhlen** (Lutz, 22.12.2026, Konzept docs/kontinent.md): ❓ etwa jedes vierte Feld hat eine Höhle (aus dem Seed, nie auf
+    See). Kommt ein Trupp an (nach der halben Reisezeit), fragt er: untersuchen oder weiterziehen? Untersuchen: 8 % Risiko,
+    den Trupp zu verlieren, statt des normalen Risikos; dafür 500 bis 1.500 eines Rohstoffs (❓ Ferrit, Quarzit, Gestein
+    oder Kohle). Ohne Antwort zieht der Trupp weiter. ❓ Eine nicht untersuchte Höhle ist danach weg. Offene Fragen
+    zeigt ein ❗ am Knopf „Kontinent“ und auf der Karte.
 
 ## Später (Lutz, 21.12.2026)
 

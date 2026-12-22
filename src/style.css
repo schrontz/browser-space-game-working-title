@@ -183,3 +183,5 @@ button.mini { min-height: 26px; padding: 2px 8px; font-size: 12px; }
 .k-liste { margin: 4px 0 10px; padding-left: 18px; }
 .k-liste li { margin: 2px 0; }
 .k-liste li.warnung { color: var(--warn, #e2725b); }
+.k-hoehle { margin: 6px 0 10px; padding: 8px 10px; border: 1px solid var(--akzent); border-radius: 8px; font-size: 14px; line-height: 1.4; }
+.k-hoehle button { margin-top: 6px; }

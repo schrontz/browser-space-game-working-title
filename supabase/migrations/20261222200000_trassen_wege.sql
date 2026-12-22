@@ -7,8 +7,12 @@
 --   Produktionsgebäude und Labore direkt daneben besser (Weg 10 %, Straße 15 %, Magnetbahn 20 %; der beste zählt,
 --   Arche und Lager zusammen zählen nicht doppelt). ❓ Das Lager muss fertig sein und Strom haben; der Gastank zählt nicht.
 -- - Gebaut wird sofort, ohne Bauliste. Abriss gibt die Hälfte zurück.
+-- - Umspannwerk (Vorschlag aus dem Projektchat, Go von Lutz 22.12.2026): Trassen funktionieren nur bis 5 Felder um die
+--   Arche oder um ein angeschlossenes Umspannwerk. Das Umspannwerk belegt eine Kachel, wird per Trasse angeschlossen,
+--   versorgt seine Nachbarn wie die Arche und reicht je Stufe ein Feld weiter. ❓ Kosten 400 Ferrit, 200 Quarzit, 100 Stahl.
 -- - ❓ Ab Spielbeginn nötig (Regel strom_ab_arche_stufe = 1). Höher gesetzt, läuft alles darunter ohne Trassen.
--- - Bestehende Spielstände: Jedes Gebäude bekommt kostenlos Trassen bis zur Arche, damit nichts stillsteht.
+-- - Bestehende Spielstände: Jedes Gebäude bekommt kostenlos Trassen bis zur Arche, wo nötig auch ein Umspannwerk,
+--   damit nichts stillsteht.
 -- Nichts davon gehört zur Welt (alles baut der Spieler), darum kein Seed.
 
 create table public.netz (
@@ -28,7 +32,9 @@ create or replace function public._netz_regel(p_name text) returns jsonb
 language sql immutable set search_path = '' as $$
   select case p_name
     when 'strom_ab_arche_stufe' then '1'::jsonb   -- ❓ 1 = ab Spielbeginn; z. B. 3 = erst ab Arche-Stufe 3
-    when 'arche_reichweite' then '1'::jsonb       -- die Arche versorgt ihre direkten Nachbarn
+    when 'arche_reichweite' then '1'::jsonb       -- die Arche (und jedes Umspannwerk) versorgt ihre direkten Nachbarn
+    when 'quelle_reichweite' then '5'::jsonb      -- Trassen funktionieren bis so weit um Arche oder Umspannwerk
+    when 'umspannwerk_plus_stufe' then '1'::jsonb -- ab Stufe 2 je Stufe ein Feld weiter
     -- Kosten je Stufe kommen zu den Kosten der Stufen davor dazu
     when 'trasse' then '[
       {"stufe":1,"name":"Stromtrasse","kosten":{"Ferrit":20,"Quarzit":10},"reichweite":1,"forschung":null},
@@ -40,6 +46,11 @@ language sql immutable set search_path = '' as $$
     when 'felder_max' then '100'::jsonb           -- höchstens so viele Kacheln auf einmal bauen
   end
 $$;
+
+-- Umspannwerk: belegt eine Kachel, braucht selbst keine Energie und keine Arbeiter. ❓ Kosten, höchstens Stufe 5
+insert into public.gebaeude_typen (id, name, reihenfolge, kosten, hoechststufe)
+values ('umspannwerk', 'Umspannwerk', 29, '{"Ferrit":400,"Quarzit":200,"Stahl":100}', 5)
+on conflict (id) do nothing;
 
 -- Forschungen für den Ausbau (Laborstufen-Regel: Baumstufe 2 = Labor 3, Baumstufe 3 = Labor 6)
 insert into public.forschung_typen (id, name, labor, reihenfolge, baumstufe, hoechststufe, voraussetzungen, beschreibung, wirkung_aktiv) values
@@ -63,16 +74,33 @@ declare
   stufen_t jsonb := public._netz_regel('trasse'); stufen_w jsonb := public._netz_regel('weg');
   strom text[]; vt text[] := '{}'; vw text[] := '{}'; neu boolean; n record; k text; b float8;
   bonus jsonb := '{}'; lager text[];
+  -- Quellen: Arche und angeschlossene Umspannwerke, je mit Reichweite für Trassen
+  qq int[]; qr int[]; qw int[]; uw text[] := '{}';
+  rw int := (public._netz_regel('quelle_reichweite'))::text::int;
+  plus int := (public._netz_regel('umspannwerk_plus_stufe'))::text::int;
+  nah int := (public._netz_regel('arche_reichweite'))::text::int;
 begin
   select g.q, g.r, g.stufe into aq, ar, ast from public.gebaeude g where g.user_id = p_user and g.typ = 'arche' limit 1;
   aq := coalesce(aq, 0); ar := coalesce(ar, 0);
-  -- Strom: Umkreis der Arche, dann jede Trasse, die auf versorgtem Gebiet liegt, mit ihrer Reichweite
-  strom := public._umkreis(aq, ar, (public._netz_regel('arche_reichweite'))::text::int);
+  -- Strom: Umkreis der Arche, dann jede Trasse auf versorgtem Gebiet mit ihrer Reichweite, sofern sie nicht weiter als
+  -- quelle_reichweite von der Arche oder einem angeschlossenen Umspannwerk entfernt ist
+  strom := public._umkreis(aq, ar, nah);
+  qq := array[aq]; qr := array[ar]; qw := array[rw];
   loop
     neu := false;
+    for n in select g.q, g.r, g.stufe from public.gebaeude g where g.user_id = p_user and g.typ = 'umspannwerk' and g.stufe >= 1
+             order by g.q, g.r loop
+      k := n.q || ',' || n.r;
+      if k = any(strom) and not k = any(uw) then
+        uw := uw || k; neu := true;
+        strom := strom || public._umkreis(n.q, n.r, nah);
+        qq := qq || n.q; qr := qr || n.r; qw := qw || (rw + plus * (n.stufe - 1));
+      end if;
+    end loop;
     for n in select x.q, x.r, x.trasse from public.netz x where x.user_id = p_user and x.trasse > 0 order by x.q, x.r loop
       k := n.q || ',' || n.r;
-      if k = any(strom) and not k = any(vt) then
+      if k = any(strom) and not k = any(vt)
+         and exists (select 1 from generate_subscripts(qq, 1) i where public._feld_abstand(n.q - qq[i], n.r - qr[i]) <= qw[i]) then
         vt := vt || k;
         strom := strom || public._umkreis(n.q, n.r, (stufen_t->(n.trasse - 1)->>'reichweite')::int);
         neu := true;
@@ -105,7 +133,7 @@ begin
   return jsonb_build_object(
     'aktiv', coalesce(ast, 0) >= (public._netz_regel('strom_ab_arche_stufe'))::text::int,
     'strom', to_jsonb(array(select distinct s from unnest(strom) s order by s)),
-    'trassen_verbunden', to_jsonb(vt), 'wege_verbunden', to_jsonb(vw), 'bonus', bonus,
+    'trassen_verbunden', to_jsonb(vt), 'wege_verbunden', to_jsonb(vw), 'bonus', bonus, 'umspannwerke', to_jsonb(uw),
     'felder', coalesce((select jsonb_agg(jsonb_build_object('q', x.q, 'r', x.r, 'trasse', x.trasse, 'weg', x.weg) order by x.q, x.r)
                         from public.netz x where x.user_id = p_user), '[]'));
 end $$;
@@ -121,6 +149,7 @@ language sql stable set search_path = '' as $$
                  'forschung_name', (select f.name from public.forschung_typen f where f.id = s->>'forschung')) order by i)
                from jsonb_array_elements(public._netz_regel('weg')) with ordinality e(s, i)),
     'ab_arche_stufe', public._netz_regel('strom_ab_arche_stufe'),
+    'quelle_reichweite', public._netz_regel('quelle_reichweite'), 'umspannwerk_plus_stufe', public._netz_regel('umspannwerk_plus_stufe'),
     'felder_max', public._netz_regel('felder_max'),
     'erstattung', public._regel('abriss_erstattung'))
 $$;
@@ -605,15 +634,15 @@ end $$;
 
 -- Bestehende Spielstände: jedes Gebäude ohne Strom bekommt kostenlos eine Kette von Trassen bis zur Arche
 do $$
-declare o record; g record; aq int; ar int; vq int; vr int; nq int; nr int; d int;
+declare o record; g record; aq int; ar int; ri int; vq int; vr int; nq int; nr int; d int; kette text[]; ziel text; versuch int;
 begin
-  for o in select s.user_id from public.spielstaende s loop
+  for o in select s.user_id, s.ringe from public.spielstaende s loop
     select x.q, x.r into aq, ar from public.gebaeude x where x.user_id = o.user_id and x.typ = 'arche' limit 1;
     continue when aq is null;
     for g in select x.q, x.r from public.gebaeude x where x.user_id = o.user_id and x.typ <> 'arche'
              order by public._feld_abstand(x.q - aq, x.r - ar), x.q, x.r loop
       continue when (public._netz(o.user_id)->'strom') ? (g.q || ',' || g.r);
-      vq := g.q; vr := g.r;
+      vq := g.q; vr := g.r; kette := array[g.q || ',' || g.r];
       loop
         d := public._feld_abstand(vq - aq, vr - ar);
         exit when d <= 1;
@@ -624,8 +653,24 @@ begin
           limit 1;
         insert into public.netz (user_id, q, r, trasse) values (o.user_id, nq, nr, 1)
           on conflict (user_id, q, r) do update set trasse = greatest(public.netz.trasse, 1);
-        vq := nq; vr := nr;
+        vq := nq; vr := nr; kette := kette || (nq || ',' || nr);
       end loop;
+      -- Weiter als 5 Felder von der Arche: kostenloses Umspannwerk an der Kette, so weit draußen wie möglich
+      versuch := 0;
+      while not ((public._netz(o.user_id)->'strom') ? (g.q || ',' || g.r)) and versuch < 4 loop
+        versuch := versuch + 1;
+        select c into ziel from (select distinct u as c from unnest(kette) k, unnest(public._umkreis(split_part(k, ',', 1)::int, split_part(k, ',', 2)::int, 1)) u) z
+          where (public._netz(o.user_id)->'strom') ? c
+            and public._feld_abstand(split_part(c, ',', 1)::int, split_part(c, ',', 2)::int) <= o.ringe
+            and not exists (select 1 from public.gebaeude x where x.user_id = o.user_id and x.q = split_part(c, ',', 1)::int and x.r = split_part(c, ',', 2)::int)
+            and not exists (select 1 from public.netz x where x.user_id = o.user_id and x.q = split_part(c, ',', 1)::int and x.r = split_part(c, ',', 2)::int and x.weg > 0)
+          order by public._feld_abstand(split_part(c, ',', 1)::int - aq, split_part(c, ',', 2)::int - ar) desc, c limit 1;
+        exit when ziel is null;
+        insert into public.gebaeude (user_id, typ, q, r, stufe) values (o.user_id, 'umspannwerk', split_part(ziel, ',', 1)::int, split_part(ziel, ',', 2)::int, 1);
+      end loop;
+      if not ((public._netz(o.user_id)->'strom') ? (g.q || ',' || g.r)) then
+        raise notice 'Ohne Strom geblieben: % bei %,%', o.user_id, g.q, g.r;
+      end if;
     end loop;
   end loop;
 end $$;

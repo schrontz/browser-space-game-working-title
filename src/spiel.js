@@ -15,7 +15,7 @@
     treibhaus: ['Treibh.', '#4f9a55'], kohlekraftwerk: ['Kraftw.', '#c46a2f'], windrad: ['Wind', '#d9d36a'],
     wohngebaeude: ['Wohnen', '#d78fb0'], lager: ['Lager', '#7a6a4f'],
     wirtschaftslabor: ['W-Labor', '#e2c15a'], kolonielabor: ['K-Labor', '#8fd18a'], energielabor: ['E-Labor', '#f08a4b'], umweltlabor: ['U-Labor', '#5ec98f'],
-    expeditionszentrum: ['Exped.', '#c9a86a'],
+    expeditionszentrum: ['Exped.', '#c9a86a'], umspannwerk: ['Umspann.', '#f5c542'],
     stahlwerk: ['Stahl', '#7d8ea3'], betonmischwerk: ['Beton', '#a39e93'], glashuette: ['Glas', '#8fd3e8'],
     gasfoerderung: ['Gas', '#9bc47a'], gaskraftwerk: ['Gaskraftw.', '#e0a24a'], gastank: ['Tank', '#6f9c5a'],
     oelbohrturm: ['Öl', '#3d3a35'], seltene_erden_mine: ['S. Erden', '#c98fd6'], kunststoffwerk: ['Plastik', '#e8e3d0'],
@@ -37,6 +37,7 @@
     { name: 'Infrastruktur', unter: [
       { name: 'Wohnen und Versorgung', typen: ['wohngebaeude', 'treibhaus'] },
       { name: 'Lager', typen: ['lager', 'gastank'] },
+      { name: 'Strom', typen: ['umspannwerk'] },
       { name: 'Erkundung', typen: ['expeditionszentrum'] }
     ] },
     { name: 'Forschung', unter: [
@@ -145,13 +146,24 @@
     }
     return a;
   }
-  // Wo kommt Strom an, welche Trassen hängen an der Arche?
+  // Wo kommt Strom an, welche Trassen hängen an der Arche? Trassen wirken nur bis quelle_reichweite um die Arche
+  // oder um ein angeschlossenes Umspannwerk.
+  const uwReichweite = (stufe) => nz().quelle_reichweite + nz().umspannwerk_plus_stufe * (stufe - 1);
   function stromBerechnen(felder) {
-    const a = archePos(), strom = new Set(umkreis(a.q, a.r, 1)), vt = new Set();
+    const a = archePos(), strom = new Set(umkreis(a.q, a.r, 1)), vt = new Set(), uw = new Set();
+    const quellen = [{ q: a.q, r: a.r, w: nz().quelle_reichweite }];
     for (let neu = true; neu;) {
       neu = false;
+      stand.gebaeude.filter((g) => g.typ === 'umspannwerk' && g.stufe >= 1).forEach((g) => {
+        const k = g.q + ',' + g.r;
+        if (strom.has(k) && !uw.has(k)) {
+          uw.add(k); neu = true;
+          umkreis(g.q, g.r, 1).forEach((x) => strom.add(x));
+          quellen.push({ q: g.q, r: g.r, w: uwReichweite(g.stufe) });
+        }
+      });
       Object.entries(felder).forEach(([k, f]) => {
-        if (f.trasse > 0 && strom.has(k) && !vt.has(k)) {
+        if (f.trasse > 0 && strom.has(k) && !vt.has(k) && quellen.some((x) => hexAbstand(f, x) <= x.w)) {
           vt.add(k); neu = true;
           umkreis(f.q, f.r, nz().trasse[f.trasse - 1].reichweite).forEach((x) => strom.add(x));
         }
@@ -225,6 +237,7 @@
     let html = '<h2>Stromtrassen und Wege</h2>' +
       '<p class="leise">Gebäude arbeiten nur, wo Strom ankommt (gelbe Kacheln). Die Arche versorgt ihre Nachbarfelder, ' +
       'eine Trasse ihr eigenes Feld und die Nachbarn. Trassen dürfen über Gebäude und Wege laufen.</p>' +
+      `<p class="leise">Trassen wirken höchstens ${nz().quelle_reichweite} Felder um die Arche. Wer weiter draußen baut, braucht ein Umspannwerk (in der Bauliste unter Infrastruktur, Strom).</p>` +
       '<p class="leise">Wege brauchen eine freie Kachel. Hängen sie über andere Wege an der Arche oder an einem Lager, arbeiten Produktionsgebäude und Labore direkt daneben besser.</p>';
     if (!n.aktiv) html += `<p class="leise">Trassen braucht man erst ab Arche-Stufe ${n.ab_arche_stufe}. Bis dahin kommt der Strom überall an.</p>`;
     html += '<div class="umschalter netz-art">' + [['trasse', 1], ['trasse', 2], ['weg', 1], ['weg', 2], ['weg', 3]].map(([art, st]) => {
@@ -255,7 +268,7 @@
       Object.entries(k).forEach(([r, z]) => { const da = vorratJetzt(r); if (da < z) pr.fehlt.push(`Es fehlen ${zahl(Math.ceil(z - da))} ${r}.`); });
       if (m.art === 'trasse') {
         const vt = stromBerechnen(felder).vt;
-        if (m.pfad.some((p) => !vt.has(p.q + ',' + p.r))) pr.warnung.push('Die Strecke hängt nicht an der Arche: Dort kommt noch kein Strom an.');
+        if (m.pfad.some((p) => !vt.has(p.q + ',' + p.r))) pr.warnung.push(`Ein Teil der Strecke hängt nicht an der Arche oder liegt weiter als ${nz().quelle_reichweite} Felder von Arche und Umspannwerken: Dort kommt kein Strom an.`);
       } else {
         const vw = wegeBerechnen(felder);
         if (m.pfad.some((p) => !vw.has(p.q + ',' + p.r))) pr.warnung.push('Der Weg hängt nicht an der Arche oder einem Lager: Er bringt noch keinen Bonus.');
@@ -289,7 +302,7 @@
       const x = n.trasse[f.trasse - 1], an = n.trassen_verbunden.includes(schl), verlust = stromVerlust(q, r);
       html += `<h3>${esc(x.name)}</h3><p class="leise">` + (an
         ? `Versorgt ${x.reichweite > 1 ? 'alle Kacheln bis 2 Felder weit' : 'diese Kachel und ihre Nachbarn'} mit Strom.`
-        : 'Hängt nicht an der Arche: Über diese Trasse kommt kein Strom.') + '</p>' + ausbau('trasse', f.trasse) +
+        : `Hängt nicht an der Arche oder liegt zu weit von Arche und Umspannwerken (höchstens ${nz().quelle_reichweite} Felder): Über diese Trasse kommt kein Strom.`) + '</p>' + ausbau('trasse', f.trasse) +
         `<button class="zweit" data-netz-abriss="trasse">Abreißen (${esc(zurueck('trasse', f.trasse))} zurück)</button>` +
         (verlust.length ? `<p class="minus">Dann haben keinen Strom mehr: ${esc(mengenText(verlust))}.</p>` : '');
     }
@@ -591,6 +604,8 @@
           if (wb && (LABORE.includes(g.typ) || Object.keys(g.werte.erzeugt || {}).length)) html += `<p class="plus">Weg daneben: +${Math.round(wb * 100)} % ${LABORE.includes(g.typ) ? 'Forschung' : 'Produktion'}.</p>`;
           html += werteListe(mitGehalt(g.werte, g.braucht_vorkommen, g.q, g.r), g.typ, g.stufe);
           if (LABORE.includes(g.typ)) html += '<button class="zweit" data-forschung-auf="1">Forschung öffnen</button>';
+          if (g.typ === 'umspannwerk') html += `<p class="leise">Trassen wirken bis ${uwReichweite(g.stufe)} Felder um das Umspannwerk. Es braucht selbst Strom über eine Trasse` +
+            (ohneStrom ? '.</p>' : ' und ist angeschlossen.</p>') + (g.naechste ? `<p class="leise">Stufe ${g.naechste.stufe}: ${uwReichweite(g.naechste.stufe)} Felder.</p>` : '');
           if (g.typ === 'wohngebaeude' && stand.gebaeude.some((n) => n.typ === 'kohlekraftwerk' && n.stufe >= 1 && hexAbstand(n, g) === 1)) {
             html += '<p class="minus">Steht neben einem Kohlekraftwerk: 20 % weniger Bewohner.</p>';
           }
@@ -638,6 +653,7 @@
   function kurzWirkung(w, typ) {
     const e = Object.entries(w.erzeugt || {}).map(([r, m]) => `+${zahl1(m)} ${r}/Std.`);
     if (LABORE.includes(typ)) e.push('+10 Forschungspunkte/Std.');
+    if (typ === 'umspannwerk' && stand.netz) e.push(`Trassen bis ${stand.netz.quelle_reichweite} Felder weit`);
     if (w.energie > 0) e.push(`+${zahl(w.energie)} Energie`);
     if (w.bewohner) e.push(`${zahl1(w.bewohner)} Bewohner`);
     if (w.lagerplatz) e.push(`+${zahl(w.lagerplatz)} Lager`);

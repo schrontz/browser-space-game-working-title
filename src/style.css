@@ -166,3 +166,5 @@ button.mini { min-height: 26px; padding: 2px 8px; font-size: 12px; }
 .f-linien { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; z-index: 0; }
 .f-linien path { fill: none; stroke: #5a6694; stroke-width: 2; stroke-dasharray: 5 4; }
 .f-linien path.fertig { stroke: #3fa37f; stroke-dasharray: none; }
+.balken.pause i { background: var(--warn); }
+.umschalter.leistung button { flex: 1; padding: 6px 2px; font-size: 13px; }

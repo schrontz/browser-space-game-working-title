@@ -200,6 +200,14 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     gleich. Forschungen, Kontinent, Trupps und Reisen gehören dem Spieler. Forschungsaufträge und Forschungspunkte liegen
     in der Siedlung mit den Laboren, Trupps nutzen Vorräte und Arbeitskräfte der Siedlung mit dem Expeditionszentrum.
     Expeditionszentrum und Labore gibt es nur einmal pro Spieler.
+31. **Siedlerkapsel und weitere Siedlungen** (Kontinent Schritt 5): Forschung Siedlerkapsel (K5, braucht jetzt K1 und
+    Erkundungstrupps). Kapsel im Expeditionszentrum: 5.000 Ferrit, 3.000 Gestein, 500 Stahl, 4 Stunden, jede weitere das
+    Doppelte (❓ eine nach der anderen). Reise 1 Stunde pro Feld. Ziel: ein erkundeter Siedlungsplatz (❓ etwa jedes zweite
+    Feld mit Ebene, Wald oder Hügel, mindestens ein Feld Abstand zu anderen Siedlungen; Trupps melden ihn im Bericht).
+    Die neue Siedlung startet mit kleiner Arche, 3 Ringen und Startvorrat, ihre Nachbarfelder sind bekannt. Höchstens
+    4 Siedlungen und zusammen 610 Kacheln; eine Siedlung höchstens 10 Ringe. Wechseln über die Kontinent-Karte.
+    Landvermessung hat 2 Stufen und wirkt nur in der Siedlung mit dem Kolonielabor; darüber fallen unbebaute Ringe weg.
+    Alle Siedlungen laufen mit demselben Zeitfaktor.
 
 ## Später (Lutz, 21.12.2026)
 

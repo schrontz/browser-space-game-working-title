@@ -195,6 +195,31 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     den Trupp zu verlieren, statt des normalen Risikos; dafür 500 bis 1.500 eines Rohstoffs (❓ Ferrit, Quarzit, Gestein
     oder Kohle). Ohne Antwort zieht der Trupp weiter. ❓ Eine nicht untersuchte Höhle ist danach weg. Offene Fragen
     zeigt ein ❗ am Knopf „Kontinent“ und auf der Karte.
+30. **Umbau für mehrere Siedlungen** (Kontinent Schritt 4, technisch, für Spieler unsichtbar): Gebäude, Lager und
+    Aufträge gehören zu einer Siedlung. Die Hauptsiedlung behält die Kennung des Spielers, darum bleiben alle Spielstände
+    gleich. Forschungen, Kontinent, Trupps und Reisen gehören dem Spieler. Forschungsaufträge und Forschungspunkte liegen
+    in der Siedlung mit den Laboren, Trupps nutzen Vorräte und Arbeitskräfte der Siedlung mit dem Expeditionszentrum.
+    Expeditionszentrum und Labore gibt es nur einmal pro Spieler.
+31. **Siedlerkapsel und weitere Siedlungen** (Kontinent Schritt 5): Forschung Siedlerkapsel (K5, braucht jetzt K1 und
+    Erkundungstrupps). Kapsel im Expeditionszentrum: 5.000 Ferrit, 3.000 Gestein, 500 Stahl, 4 Stunden, jede weitere das
+    Doppelte (❓ eine nach der anderen). Reise 1 Stunde pro Feld. Ziel: ein erkundeter Siedlungsplatz (❓ etwa jedes zweite
+    Feld mit Ebene, Wald oder Hügel, mindestens ein Feld Abstand zu anderen Siedlungen; Trupps melden ihn im Bericht).
+    Die neue Siedlung startet mit kleiner Arche, 3 Ringen und Startvorrat, ihre Nachbarfelder sind bekannt. Höchstens
+    4 Siedlungen und zusammen 610 Kacheln; eine Siedlung höchstens 10 Ringe. Wechseln über die Kontinent-Karte.
+    Landvermessung hat 2 Stufen und wirkt nur in der Siedlung mit dem Kolonielabor; darüber fallen unbebaute Ringe weg.
+    Alle Siedlungen laufen mit demselben Zeitfaktor.
+32. **Transporte** (Kontinent Schritt 6): Logistikzentrum (500 Ferrit, 300 Gestein, 100 Stahl; −30 Energie, 4 Arbeiter;
+    mit der Forschung Siedlerkapsel), 1 Transporter je Stufe, Ladung 1.000, +32 % je Stufe. Fahrzeit 30 Minuten pro Feld.
+    Unterwegs bindet ein Transporter 10 Arbeiter und ❓ 20 Energie der Startsiedlung und fährt ❓ danach leer zurück.
+    Einzelne Lieferungen und feste Routen („alle X Stunden“) im eigenen Menüpunkt „Transporte“. ❓ Fehlt bei einer Route
+    etwas, fällt die Fahrt aus und es gibt einen Hinweis. Es geht nichts verloren.
+33. **Schwerpunkte und reiche Lagen** (Kontinent Schritt 7): Eine Siedlung mit höchstens 5 Ringen wählt Bergbau,
+    Industrie oder Landwirtschaft und produziert dort 20 % mehr. Wächst sie über 5 Ringe, ruht der Bonus. ❓ Die erste Wahl
+    ist kostenlos und gilt sofort. Wechseln kostet 5.000 Ferrit und 500 Stahl und braucht 12 Stunden Umstellung ohne Bonus.
+    ❓ Zuordnung: Bergbau = Minen, Bohrer, Steinbruch, Gas- und Ölförderung; Industrie = Stahl, Beton, Glas, Kunststoff,
+    Silizium; Landwirtschaft = Treibhaus und Wasserpumpe. ❓ Etwa jedes fünfte Feld auf dem Kontinent ist reich an Öl, Gas
+    oder Seltenen Erden (💎 auf der Karte, aus dem Seed). Eine Siedlung dort fördert davon ❓ 50 % mehr. Die Hauptsiedlung
+    in der Mitte hat keine reiche Lage, bestehende Spielstände ändern sich also nicht.
 
 ## Später (Lutz, 21.12.2026)
 

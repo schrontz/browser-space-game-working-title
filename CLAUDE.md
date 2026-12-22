@@ -58,6 +58,22 @@ Abstimmung läuft per Videocall oder Chat – Entscheidungen von dort landen in 
 - **Starten zum Testen:** [z. B. `index.html` im Browser öffnen – noch festlegen]
 - **Cache:** Bei jeder Änderung an Dateien in `src/` die Versionsnummer `?v=…` in `index.html` hochzählen (alle Stellen gleich). Sonst sehen Spieler bis zu 10 Minuten lang eine Mischung aus alten und neuen Dateien.
 
+### Weltgestaltung per Seed
+
+Alles, was zur Welt gehört (Vorkommen, Gehalt, später Gelände, Kontinente, Planeten, Sonnensysteme), wird aus einem **Seed** berechnet: gleicher Seed = immer dieselbe Welt (Wunsch von Jan, 22.12.2026, Hintergrund in Issue #49). Die Bausteine liegen in `supabase/migrations/20261222100000_welt_seed.sql`:
+
+- **Ort:** Tabelle `orte`, ein Eintrag pro Spielstand mit `seed` und `generator_version`.
+- **Statt `random()`:** `_zufall(seed, zweck, q, r)` gibt eine Zahl von 0 bis knapp unter 1. Als `zweck` für jedes Thema einen eigenen Namen nehmen, z. B. `'gelaende'`, damit die Themen nicht voneinander abhängen.
+- **Ebenen:** `_seed_ableiten(seed, ebene, x, y)` macht aus dem Seed einer Ebene den Seed der nächsten, z. B. System → Planet 3.
+
+Dabei beachten:
+
+- **Speichern nur, was Spieler verändern.** Was sich aus dem Seed ausrechnen lässt, möglichst nicht zusätzlich speichern (die Tabelle `vorkommen` ist die bestehende Ausnahme).
+- **Bestehende Welten nicht verschieben.** Ändert sich eine Berechnung, bekommt sie eine neue `generator_version`, und alte Orte rechnen mit ihrer alten weiter.
+- **Der Seed bleibt auf dem Server.** Nicht an den Browser schicken, sonst lassen sich unerkundete Kacheln ausrechnen.
+- **Datenbank-Funktionen immer aus der jüngsten Migration kopieren**, in der sie vorkommen. Git meldet es nicht, wenn eine neue Migration eine ältere Fassung zurückbringt. `_vorkommen_verteilen` und `_gehalt` stehen aktuell in der Seed-Migration.
+- **Noch offen, bitte erst mit Jan und Lutz klären:** wie Planeten und Kontinente aussehen, ein gemeinsames Universum oder mehrere Runden, mehrere Siedlungen pro Spieler.
+
 ### Ordnerstruktur
 
 ```

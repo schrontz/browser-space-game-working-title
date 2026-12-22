@@ -1,7 +1,8 @@
 # Kontinent, Siedlungen und Erkundungstrupps (Entwurf)
 
 > Stand 22.12.2026. Grundlage: Gespräch von Lutz mit Claude im Thread „Kontinent und Erkundungstrupps planen“.
-> **Nichts hiervon ist schon entschieden oder gebaut.** Das ist Lutz' Vorschlag, mit Jan abzustimmen.
+> Lutz' Vorschlag. Lutz hat mit Jan gesprochen und am 22.12.2026 das Go für den schrittweisen Einbau in die
+> Testversion gegeben. Jans Durchsicht dieser Datei steht noch aus.
 > Ohne Markierung = von Lutz so gewünscht oder abgenickt. Mit ❓ = Annahme von Claude, noch nicht besprochen.
 > Alle Zahlen sind Startwerte für die Testphase.
 > Gehört zum Themen-Issue #39 (Welt und Weltraum). Ergänzt `docs/karte.md` (PR #41) und `docs/forschung.md` (PR #47).
@@ -16,6 +17,7 @@
 
 ## Aufteilung des Kontinents
 
+- **Jeder Spieler hat seinen eigenen Kontinent** (Lutz, 22.12.2026, nach Gespräch mit Jan).
 - Höchstens **4 Siedlungen** und zusammen **610 Kacheln** pro Kontinent.
   (Bisher in `karte.md`: 3 Siedlungen und etwa 600 Kacheln. Dieser Vorschlag ersetzt das.)
 - Es zählen alle **freigeschalteten Ringe**, auch unbebaute. Ist der Vorrat leer, wächst keine Siedlung mehr.
@@ -117,22 +119,21 @@ Kosten, Dauer und nötige Laborstufe nach den Regeln aus `docs/forschung.md`.
 
 ## Später
 
+- Andere Kontinente bereisen und andere Spieler dort besuchen (Lutz, 22.12.2026).
 - Satelliten (Raumfahrt) decken den ganzen Planeten auf, weitere Kontinente.
 - Höhlen als Grundlage für Artefakte und verlorene Zivilisationen.
 - Kaserne, Kampftruppen und NPC-Gegner.
 
 ## Noch offen
 
-1. **Für Jan und Lutz:** Bekommt jeder Spieler einen eigenen Kontinent, oder teilen sich mehrere einen? (#49)
-   Teilen sich mehrere einen, müssen Kachelvorrat und Siedlungsplätze neu gerechnet werden.
-2. Wie viele Arbeitskräfte und wie viel Energie bindet ein Transporter?
-3. Was macht eine Siedlung zur Hauptsiedlung? ❓ Vorschlag: die erste.
-4. Kann man den Schwerpunkt später wechseln, und was kostet das?
-5. Was passiert mit Spielständen, die Landvermessung schon über Stufe 2 erforscht haben?
+1. Wie viele Arbeitskräfte und wie viel Energie bindet ein Transporter?
+2. Was macht eine Siedlung zur Hauptsiedlung? ❓ Vorschlag: die erste.
+3. Kann man den Schwerpunkt später wechseln, und was kostet das?
+4. Was passiert mit Spielständen, die Landvermessung schon über Stufe 2 erforscht haben?
 
 ## Vorschlag für den Einbau in kleinen Schritten ❓
 
-Jeder Schritt ist einzeln testbar. **Gebaut wird erst nach ausdrücklichem Go von Lutz und Jan.**
+Jeder Schritt ist einzeln testbar. Go von Lutz am 22.12.2026, nach Gespräch mit Jan.
 
 | Schritt | Inhalt | Das kann man danach testen |
 |---|---|---|

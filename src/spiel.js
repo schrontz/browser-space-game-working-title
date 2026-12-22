@@ -53,6 +53,8 @@
 
   // ---------- Hilfen ----------
   const zahl = (x) => Math.floor(x).toLocaleString('de-DE');
+  // Für Raten und Werte: höchstens eine Nachkommastelle, gerundet (z. B. 12,3)
+  const zahl1 = (x) => (Math.round(x * 10) / 10).toLocaleString('de-DE', { maximumFractionDigits: 1 });
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function dauer(sek) {
     sek = Math.max(0, Math.ceil(sek));
@@ -166,20 +168,20 @@
     const z = [];
     if (LABORE.includes(typ)) {
       const l = laborWerte(n || 1);
-      z.push(`erzeugt ${zahl(l.punkte * 10) / 10} Forschungspunkte/Std.`, `+${zahl(l.vorrat)} Punktevorrat`);
+      z.push(`erzeugt ${zahl1(l.punkte)} Forschungspunkte/Std.`, `+${zahl(l.vorrat)} Punktevorrat`);
       if (l.schneller) z.push(`forscht ${l.schneller} % schneller`);
     }
-    Object.entries(w.erzeugt || {}).forEach(([r, m]) => z.push(`erzeugt ${zahl(m)} ${r}/Std.`));
-    Object.entries(w.verbraucht || {}).forEach(([r, m]) => z.push(`verbraucht ${zahl(m)} ${r}/Std.`));
+    Object.entries(w.erzeugt || {}).forEach(([r, m]) => z.push(`erzeugt ${zahl1(m)} ${r}/Std.`));
+    Object.entries(w.verbraucht || {}).forEach(([r, m]) => z.push(`verbraucht ${zahl1(m)} ${r}/Std.`));
     if (w.energie > 0) z.push(`liefert ${zahl(w.energie)} Energie`);
     if (w.energie < 0) z.push(`braucht ${zahl(-w.energie)} Energie`);
-    if (w.arbeiter) z.push(`braucht ${w.arbeiter} Arbeitskräfte`);
-    if (w.bewohner) z.push(`Platz für ${w.bewohner} Bewohner`);
+    if (w.arbeiter) z.push(`braucht ${zahl1(w.arbeiter)} Arbeitskräfte`);
+    if (w.bewohner) z.push(`Platz für ${zahl1(w.bewohner)} Bewohner`);
     if (w.lagerplatz) z.push(`${zahl(w.lagerplatz)} Lagerplatz je Rohstoff (außer Gas und Öl)`);
     if (w.gasplatz) z.push(`${zahl(w.gasplatz)} Tankplatz je für Gas und Öl`);
-    if (w.umwelt) z.push(`belastet die Umwelt mit ${zahl(w.umwelt * 10) / 10}`);
+    if (w.umwelt) z.push(`belastet die Umwelt mit ${zahl1(w.umwelt)}`);
     if (w.bewohner && stand.verbrauch_pro_bewohner) {
-      z.push('Bewohner brauchen ' + Object.entries(stand.verbrauch_pro_bewohner).map(([r, m]) => `${zahl(m * w.bewohner)} ${r}`).join(' und ') + ' pro Std.');
+      z.push('Bewohner brauchen ' + Object.entries(stand.verbrauch_pro_bewohner).map(([r, m]) => `${zahl1(m * w.bewohner)} ${r}`).join(' und ') + ' pro Std.');
     }
     return '<ul class="werte">' + z.map((t) => `<li>${esc(t)}</li>`).join('') + '</ul>';
   }
@@ -259,21 +261,28 @@
     if (!e) return '';
     const auftrag = e.auftraege.find((a) => a.q === q && a.r === r);
     if (auftrag) {
-      return '<h3>Erkundung</h3>' + (auftrag.ende != null
+      return '<h3>Erkundung</h3>' + (auftrag.ende != null && pausiert('erkundung', auftrag.id)
+        ? '<p class="minus">pausiert: zu wenig Arbeiter oder Energie frei</p>'
+        : auftrag.ende != null
         ? `<p class="leise" data-erest="${auftrag.id}">wird erkundet · noch ${dauer((auftrag.ende - spielzeitJetzt()) / stand.zeitfaktor)}</p>`
         : '<p class="leise">wartet in der Erkundungsliste</p>') +
         `<button class="zweit" data-eabbrechen="${auftrag.id}" data-hinweis="Abbrechen: Kosten kommen zurück.">Erkundung abbrechen</button>`;
     }
     const fehlt = [];
+    // Kosten: Ring 5 wie vom Server, je weiterem Ring um den Kostenfaktor teurer (gerundet wie auf dem Server)
+    const ring = (Math.abs(q) + Math.abs(r) + Math.abs(q + r)) / 2;
+    const x = Math.pow(e.kosten_faktor || 1, Math.max(0, ring - e.bekannt_bis - 1));
+    const punkte = Math.round(e.punkte * x), kosten = {};
+    Object.entries(e.kosten).forEach(([rr, m]) => (kosten[rr] = Math.round(m * x)));
     if (!e.stufe) fehlt.push('Erst die Forschung Erkundung (Kolonielabor) erforschen.');
-    if (punkteJetzt() < e.punkte) fehlt.push(`Es fehlen ${zahl(Math.ceil(e.punkte - punkteJetzt()))} Forschungspunkte.`);
-    Object.entries(e.kosten).forEach(([rr, m]) => { const v = vorratJetzt(rr); if (v < m) fehlt.push(`Es fehlen ${zahl(Math.ceil(m - v))} ${rr}.`); });
+    if (punkteJetzt() < punkte) fehlt.push(`Es fehlen ${zahl(Math.ceil(punkte - punkteJetzt()))} Forschungspunkte.`);
+    Object.entries(kosten).forEach(([rr, m]) => { const v = vorratJetzt(rr); if (v < m) fehlt.push(`Es fehlen ${zahl(Math.ceil(m - v))} ${rr}.`); });
     const wartend = e.auftraege.filter((a) => a.ende == null).length, laufend = e.auftraege.length - wartend;
     if (e.stufe && laufend >= e.gleichzeitig && wartend >= e.warteplaetze) fehlt.push('Die Erkundungsliste ist voll.');
-    const ring = (Math.abs(q) + Math.abs(r) + Math.abs(q + r)) / 2;
     const d = (300 + 120 * Math.max(0, ring - e.bekannt_bis - 1)) * Math.pow(0.9, Math.max(e.stufe, 1) - 1);
-    return `<h3>Erkunden</h3><p class="leise">${zahl(e.punkte)} Forschungspunkte, ${esc(kostenText(e.kosten))} · ${dauer(d / stand.zeitfaktor)}</p>` +
-      `<button data-erkunden="1"${knopfAttr({ fehlt, warnung: [] })}>Kachel erkunden</button>`;
+    return `<h3>Erkunden</h3><p class="leise">${zahl(punkte)} Forschungspunkte, ${esc(kostenText(kosten))} · ${dauer(d / stand.zeitfaktor)}</p>` +
+      (e.bedarf ? `<p class="leise">${esc(bedarfText(e.bedarf))}</p>` : '') +
+      `<button data-erkunden="1"${knopfAttr({ fehlt, warnung: bedarfWarnung(e.bedarf) })}>Kachel erkunden</button>`;
   }
 
   // ---------- Bauliste nach Kategorien ----------
@@ -300,28 +309,61 @@
   }
 
   // Bauaufträge: eigene Box über der Karte, immer sichtbar
+  // Alle Aufträge in einem aufklappbaren Reiter: Bau, Forschung, Erkundung
+  let auftraegeOffen = localStorage.getItem('auftraegeOffen') === '1';
   function zeichneAuftraege() {
     const pl = stand.bauliste_plaetze;
     const lauf = laufende().length, wart = stand.auftraege.length - lauf;
-    let html = `<div class="kopfzeile"><b>Bauaufträge</b><span class="leise">${lauf}/${pl.gleichzeitig} laufen · ${wart}/${pl.warteplaetze} warten</span></div>`;
-    if (!stand.auftraege.length) html += '<p class="leise">Keine Bauaufträge.</p>';
-    else html += '<ol>' + stand.auftraege.map((a) =>
-      `<li class="${a.bau_ende ? 'laeuft' : 'wartet'}"><div class="zeile1"><span><b>${esc(a.name)}</b> → ${a.ziel_stufe}</span>` +
-      (a.abbrechbar ? `<button class="zweit mini" data-abbrechen="${a.id}" data-hinweis="Abbrechen: Die Kosten kommen zurück.">✕</button>` : '') + '</div>' +
-      (a.bau_ende
-        ? `<div class="balken"><i data-balken="${a.id}" style="width:${fortschritt(a)}%"></i></div><small class="leise" data-rest="${a.id}">noch ${dauer(restSek(a))}</small>`
-        : `<small class="leise">wartet · dauert ${dauer(a.bauzeit / stand.zeitfaktor)}</small>`) +
-      '</li>').join('') + '</ol>';
-    const ek = (stand.erkundung || {}).auftraege || [];
-    if (ek.length) {
-      html += `<div class="kopfzeile"><b>Erkundungen</b><span class="leise">${ek.filter((a) => a.ende != null).length}/${stand.erkundung.gleichzeitig} laufen</span></div><ol>` +
-        ek.map((a) => `<li class="${a.ende != null ? 'laeuft' : 'wartet'}"><div class="zeile1"><span>Kachel ${a.q}/${a.r}</span>` +
+    const fa = fo() ? fo().auftraege : [], ek = (stand.erkundung || {}).auftraege || [];
+    const zaehler = (n, wort) => n ? `<span class="zaehler">${wort} ${n}</span>` : '';
+    let html = `<button class="auftraege-kopf" data-auftraege-auf="1" aria-expanded="${auftraegeOffen}">` +
+      `<b>${auftraegeOffen ? '▾' : '▸'} Aufträge</b><span class="leise">` +
+      ((zaehler(stand.auftraege.length, 'Bau') + zaehler(fa.length, 'Forschung') + zaehler(ek.length, 'Erkundung')) || 'keine') +
+      '</span></button>';
+    if (auftraegeOffen) {
+      html += `<div class="kopfzeile teil"><b>Bau</b><span class="leise">${lauf}/${pl.gleichzeitig} laufen · ${wart}/${pl.warteplaetze} warten</span></div>`;
+      if (!stand.auftraege.length) html += '<p class="leise">Keine Bauaufträge.</p>';
+      else html += '<ol>' + stand.auftraege.map((a) =>
+        `<li class="${a.bau_ende ? 'laeuft' : 'wartet'}"><div class="zeile1"><span><b>${esc(a.name)}</b> → ${a.ziel_stufe}</span>` +
+        (a.abbrechbar ? `<button class="zweit mini" data-abbrechen="${a.id}" data-hinweis="Abbrechen: Die Kosten kommen zurück.">✕</button>` : '') + '</div>' +
+        (a.bau_ende
+          ? `<div class="balken"><i data-balken="${a.id}" style="width:${fortschritt(a)}%"></i></div><small class="leise" data-rest="${a.id}">noch ${dauer(restSek(a))}</small>`
+          : `<small class="leise">wartet · dauert ${dauer(a.bauzeit / stand.zeitfaktor)}</small>`) +
+        '</li>').join('') + '</ol>';
+      if (fo()) {
+        const fl = fa.filter((a) => a.ende != null).length;
+        html += `<div class="kopfzeile teil"><b>Forschung</b><span class="leise">${fl} laufen · ${fa.length - fl}/${fo().warteplaetze} warten</span></div>`;
+        if (!fa.length) html += '<p class="leise">Keine Forschung.</p>';
+        else html += '<ol>' + fa.map((a) =>
+          `<li class="${a.ende != null ? 'laeuft' : 'wartet'}"><div class="zeile1"><span><b>${esc(a.name)}</b>${a.ziel_stufe > 1 ? ' → ' + a.ziel_stufe : ''}</span>` +
+          (a.abbrechbar ? `<button class="zweit mini" data-fabbrechen="${a.id}" data-hinweis="Abbrechen: Punkte und Rohstoffe kommen zurück.">✕</button>` : '') + '</div>' +
+          fZeile(a) + '</li>').join('') + '</ol>';
+      }
+      if (stand.erkundung) {
+        const el = ek.filter((a) => a.ende != null).length;
+        html += `<div class="kopfzeile teil"><b>Erkundung</b><span class="leise">${el}/${stand.erkundung.gleichzeitig} laufen · ${ek.length - el}/${stand.erkundung.warteplaetze} warten</span></div>`;
+        if (!ek.length) html += '<p class="leise">Keine Erkundung.</p>';
+        else html += '<ol>' + ek.map((a) => `<li class="${a.ende != null ? 'laeuft' : 'wartet'}"><div class="zeile1"><span>Kachel ${a.q}/${a.r}</span>` +
           `<button class="zweit mini" data-eabbrechen="${a.id}" data-hinweis="Abbrechen: Kosten kommen zurück.">✕</button></div>` +
-          (a.ende != null ? `<small class="leise" data-erest="${a.id}">noch ${dauer((a.ende - spielzeitJetzt()) / stand.zeitfaktor)}</small>` : '<small class="leise">wartet</small>') +
+          eZeile(a) +
           '</li>').join('') + '</ol>';
+      }
     }
     $('auftraege').innerHTML = html;
   }
+  // Zeile für laufende, pausierte oder wartende Forschung/Erkundung
+  function fZeile(a) {
+    if (a.ende != null && pausiert('forschung', a.id)) return `<div class="balken pause"><i style="width:${fFortschritt(a)}%"></i></div><small class="minus">pausiert: zu wenig Arbeiter oder Energie frei</small>`;
+    if (a.ende != null) return `<div class="balken"><i data-fbalken="${a.id}" style="width:${fFortschritt(a)}%"></i></div><small class="leise" data-frest="${a.id}">noch ${dauer((a.ende - spielzeitJetzt()) / stand.zeitfaktor)}</small>`;
+    const zuWenig = bedarfWarnung(a.bedarf).length ? ' · zu wenig Arbeiter oder Energie frei' : '';
+    return `<small class="leise">wartet · dauert ${dauer(a.dauer / stand.zeitfaktor)}${zuWenig}</small>`;
+  }
+  function eZeile(a) {
+    if (a.ende != null && pausiert('erkundung', a.id)) return `<div class="balken pause"><i style="width:${eFortschritt(a)}%"></i></div><small class="minus">pausiert: zu wenig Arbeiter oder Energie frei</small>`;
+    if (a.ende != null) return `<div class="balken"><i data-ebalken="${a.id}" style="width:${eFortschritt(a)}%"></i></div><small class="leise" data-erest="${a.id}">noch ${dauer((a.ende - spielzeitJetzt()) / stand.zeitfaktor)}</small>`;
+    return `<small class="leise">wartet${bedarfWarnung(stand.erkundung.bedarf).length ? ' · zu wenig Arbeiter oder Energie frei' : ''}</small>`;
+  }
+  const eFortschritt = (a) => Math.min(100, Math.max(0, (spielzeitJetzt() - a.start) / (a.ende - a.start) * 100)).toFixed(1);
   const fortschritt = (a) => Math.min(100, Math.max(0, (spielzeitJetzt() - a.bau_start) / (a.bau_ende - a.bau_start) * 100)).toFixed(1);
 
   function zeichnePanel() {
@@ -349,11 +391,17 @@
         if (g.stufe > 0) {
           const leistung = stand.bilanz.leistung[g.id];
           const zeigtLeistung = leistung !== undefined && (g.werte.arbeiter || g.werte.energie < 0);
-          html += `<p class="leise">Stufe ${g.stufe}` + (zeigtLeistung ? ` · läuft mit ${Math.round(leistung * 100)} %` : '') + '</p>';
+          html += `<p class="leise">Stufe ${g.stufe}` + (zeigtLeistung || (g.leistung ?? 100) < 100 ? ` · läuft mit ${Math.round((leistung ?? 1) * (g.leistung ?? 100))} %` : '') + '</p>';
           html += werteListe(mitGehalt(g.werte, g.braucht_vorkommen, g.q, g.r), g.typ, g.stufe);
           if (LABORE.includes(g.typ)) html += '<button class="zweit" data-forschung-auf="1">Forschung öffnen</button>';
           if (g.typ === 'wohngebaeude' && stand.gebaeude.some((n) => n.typ === 'kohlekraftwerk' && n.stufe >= 1 && hexAbstand(n, g) === 1)) {
             html += '<p class="minus">Steht neben einem Kohlekraftwerk: 20 % weniger Bewohner.</p>';
+          }
+          const regelbar = stand.leistung_stufen && g.typ !== 'arche' &&
+            (g.werte.arbeiter || g.werte.energie || Object.keys(g.werte.erzeugt || {}).length);
+          if (regelbar) {
+            html += '<p class="leise">Leistung (Produktion, Verbrauch, Arbeiter und Energie sinken gleich stark):</p><div class="umschalter leistung">' +
+              stand.leistung_stufen.map((n) => `<button data-leistung="${n}" class="${(g.leistung ?? 100) === n ? 'an' : ''}">${n} %</button>`).join('') + '</div>';
           }
           if (zeigtLeistung) {
             html += '<p class="leise">Vorrang bei Mangel an Energie oder Arbeitskräften:</p><div class="umschalter prio">' +
@@ -390,16 +438,16 @@
     p.innerHTML = gehaltLeiste() + html;
   }
   function kurzWirkung(w, typ) {
-    const e = Object.entries(w.erzeugt || {}).map(([r, m]) => `+${zahl(m)} ${r}/Std.`);
+    const e = Object.entries(w.erzeugt || {}).map(([r, m]) => `+${zahl1(m)} ${r}/Std.`);
     if (LABORE.includes(typ)) e.push('+10 Forschungspunkte/Std.');
     if (w.energie > 0) e.push(`+${zahl(w.energie)} Energie`);
-    if (w.bewohner) e.push(`${w.bewohner} Bewohner`);
+    if (w.bewohner) e.push(`${zahl1(w.bewohner)} Bewohner`);
     if (w.lagerplatz) e.push(`+${zahl(w.lagerplatz)} Lager`);
     if (w.gasplatz) e.push(`+${zahl(w.gasplatz)} Gas-Platz`);
-    Object.entries(w.verbraucht || {}).forEach(([r, m]) => e.push(`braucht ${zahl(m)} ${r}/Std.`));
+    Object.entries(w.verbraucht || {}).forEach(([r, m]) => e.push(`braucht ${zahl1(m)} ${r}/Std.`));
     if (w.energie < 0) e.push(`−${zahl(-w.energie)} Energie`);
-    if (w.arbeiter) e.push(`${w.arbeiter} Arbeiter`);
-    if (w.umwelt) e.push(`Umwelt +${zahl(w.umwelt * 10) / 10}`);
+    if (w.arbeiter) e.push(`${zahl1(w.arbeiter)} Arbeiter`);
+    if (w.umwelt) e.push(`Umwelt +${zahl1(w.umwelt)}`);
     return e.join(' · ');
   }
 
@@ -416,11 +464,16 @@
     if (b.dataset.eabbrechen) rufe('spiel_erkundung_abbrechen', { p_auftrag: +b.dataset.eabbrechen });
     if (b.dataset.forschen) rufe('spiel_forschen', { p_forschung: b.dataset.forschen });
     if (b.dataset.fabbrechen) rufe('spiel_forschung_abbrechen', { p_auftrag: +b.dataset.fabbrechen });
-    if (b.dataset.forschungAuf) { $('forschung').hidden = false; zeichneForschung(); }
+    if (b.dataset.forschungAuf) { $('forschung').hidden = false; ladeBaumstufen(); zeichneForschung(); }
     if (b.dataset.forschungZu) $('forschung').hidden = true;
+    if (b.dataset.auftraegeAuf) { auftraegeOffen = !auftraegeOffen; localStorage.setItem('auftraegeOffen', auftraegeOffen ? '1' : '0'); zeichneAuftraege(); }
     if (b.dataset.kat !== undefined) { reiter = [+b.dataset.kat, 0]; zeichnePanel(); }
     if (b.dataset.unterkat !== undefined) { reiter[1] = +b.dataset.unterkat; zeichnePanel(); }
     if (b.dataset.gehalt !== undefined) { gehaltAnsicht = b.dataset.gehalt || null; zeichneKarte(); zeichnePanel(); }
+    if (b.dataset.leistung !== undefined) {
+      const g = stand.gebaeude.find((x) => x.q === gewaehlt.q && x.r === gewaehlt.r);
+      if (g) rufe('spiel_leistung', { p_gebaeude: g.id, p_leistung: +b.dataset.leistung });
+    }
     if (b.dataset.prio) {
       const g = stand.gebaeude.find((x) => x.q === gewaehlt.q && x.r === gewaehlt.r);
       if (g) rufe('spiel_prioritaet', { p_gebaeude: g.id, p_prioritaet: +b.dataset.prio });
@@ -432,18 +485,38 @@
   }
   $('panel').addEventListener('click', aktion);
   $('forschung').addEventListener('click', (e) => { if (e.target.id === 'forschung') $('forschung').hidden = true; else aktion(e); });
-  $('btn-forschung').addEventListener('click', () => { $('forschung').hidden = !$('forschung').hidden; if (stand) zeichneForschung(); });
+  $('btn-forschung').addEventListener('click', () => { $('forschung').hidden = !$('forschung').hidden; if (stand) { ladeBaumstufen(); zeichneForschung(); } });
   $('auftraege').addEventListener('click', aktion);
 
   // ---------- Forschung ----------
   const fo = () => stand.forschung;
+  // Stufe im Baum je Forschung (Spalte im Skilltree), einmal aus der Tabelle forschung_typen gelesen
+  let baumstufen = {}, baumstufenGeladen = false;
+  async function ladeBaumstufen() {
+    if (baumstufenGeladen) return;
+    baumstufenGeladen = true;
+    const { data, error } = await db.from('forschung_typen').select('id, baumstufe');
+    if (error) { baumstufenGeladen = false; return; }
+    data.forEach((t) => (baumstufen[t.id] = t.baumstufe));
+    zeichneForschung();
+  }
   function punkteJetzt() {
     const f = fo(), rate = stand.bilanz.forschung_rate || 0;
     if (f.punkte >= f.vorrat_max) return f.punkte;
     return Math.min(f.vorrat_max, f.punkte + rate / 3600 * (spielzeitJetzt() - stand.spielzeit));
   }
-  const fLaufende = () => fo().auftraege.filter((a) => a.ende != null);
+  const fLaufende = () => fo().auftraege.filter((a) => a.ende != null && !pausiert('forschung', a.id));
   const fFortschritt = (a) => Math.min(100, Math.max(0, (spielzeitJetzt() - a.start) / (a.ende - a.start) * 100)).toFixed(1);
+  // Forschung und Erkundung brauchen Arbeiter und Energie, solange sie laufen. Fehlt etwas: warten bzw. pausieren.
+  const bedarfText = (b) => (b ? `braucht beim Laufen ${zahl1(b.arbeiter)} Arbeiter und ${zahl1(b.energie)} Energie` : '');
+  function bedarfWarnung(b) {
+    const frei = stand.bilanz.frei, w = [];
+    if (!b || !frei) return w;
+    if (frei.arbeiter + 1e-6 < b.arbeiter) w.push(`Es sind nur ${zahl1(frei.arbeiter)} Arbeiter frei (${zahl1(b.arbeiter)} nötig). Der Auftrag wartet, bis genug frei sind. Du kannst andere Gebäude drosseln.`);
+    if (frei.energie + 1e-6 < b.energie) w.push(`Es ist nur ${zahl1(frei.energie)} Energie frei (${zahl1(b.energie)} nötig). Der Auftrag wartet, bis genug frei ist. Du kannst andere Gebäude drosseln.`);
+    return w;
+  }
+  const pausiert = (art, id) => (stand.bilanz[art + '_pausiert'] || []).includes(id);
   function pruefeForschung(x) {
     const fehlt = [];
     if (x.sperre) fehlt.push(x.sperre);
@@ -454,7 +527,7 @@
     const wartend = fo().auftraege.filter((a) => a.ende == null).length;
     const laborFrei = !fo().auftraege.some((a) => a.labor === x.labor && a.ende != null);
     if (!x.sperre && !laborFrei && wartend >= fo().warteplaetze) fehlt.push(`Die Warteliste ist voll (${fo().warteplaetze} Plätze).`);
-    return { fehlt, warnung: [] };
+    return { fehlt, warnung: bedarfWarnung(x.naechste.bedarf) };
   }
   function zeichneForschung() {
     const el = $('forschung');
@@ -462,38 +535,84 @@
     const f = fo(), rate = stand.bilanz.forschung_rate || 0;
     const wartend = f.auftraege.filter((a) => a.ende == null).length;
     let html = '<div class="fenster"><div class="kopfzeile"><h2>Forschung</h2><button class="zweit klein" data-forschung-zu="1">Schließen</button></div>' +
-      `<p class="leise">Forschungspunkte: <b data-fpunkte>${zahl(punkteJetzt())}</b> / ${zahl(f.vorrat_max)} · +${zahl(rate * 10) / 10} pro Std. · Warteliste ${wartend}/${f.warteplaetze}</p>`;
+      `<p class="leise">Forschungspunkte: <b data-fpunkte>${zahl(punkteJetzt())}</b> / ${zahl(f.vorrat_max)} · +${zahl1(rate)} pro Std. · Warteliste ${wartend}/${f.warteplaetze}</p>`;
     if (f.auftraege.length) {
       html += '<ol class="f-auftraege">' + f.auftraege.map((a) =>
         `<li><div class="zeile1"><span><b>${esc(a.name)}</b>${a.ziel_stufe > 1 ? ' Stufe ' + a.ziel_stufe : ''}</span>` +
         (a.abbrechbar ? `<button class="zweit mini" data-fabbrechen="${a.id}" data-hinweis="Abbrechen: Punkte und Rohstoffe kommen zurück.">✕</button>` : '') + '</div>' +
-        (a.ende != null
-          ? `<div class="balken"><i data-fbalken="${a.id}" style="width:${fFortschritt(a)}%"></i></div><small class="leise" data-frest="${a.id}">noch ${dauer((a.ende - spielzeitJetzt()) / stand.zeitfaktor)}</small>`
-          : `<small class="leise">wartet · dauert ${dauer(a.dauer / stand.zeitfaktor)}</small>`) + '</li>').join('') + '</ol>';
+        fZeile(a) + '</li>').join('') + '</ol>';
     }
-    html += '<div class="f-labore">' + f.labore.map((l) => {
-      const liste = f.liste.filter((x) => x.labor === l.typ);
-      const arche = (stand.gebaeude.find((g) => g.typ === 'arche') || { stufe: 0 }).stufe;
-      const ab = l.freischaltung && arche < l.freischaltung.stufe ? ` (ab Arche Stufe ${l.freischaltung.stufe})` : '';
-      const kopf = l.stufe ? `Stufe ${l.stufe}` : 'noch nicht gebaut' + ab;
-      return `<section class="f-labor"><h3>${esc(l.name)} <small class="leise">${esc(kopf)}</small></h3>` + liste.map((x) => {
-        const stufen = x.hoechststufe > 1;
-        const stand_ = stufen ? `Stufe ${x.stufe}/${x.hoechststufe}` : (x.stufe ? '✓ erforscht' : '');
-        let k = `<div class="f-karte ${x.stufe >= x.hoechststufe ? 'fertig' : ''}"><div class="zeile1"><b>${esc(x.name)}</b><small class="leise">${esc(stand_)}</small></div>` +
-          `<small>${esc(x.beschreibung)}${x.wirkung_aktiv ? '' : ' <i class="leise">(Wirkung kommt später)</i>'}</small>`;
-        const imAuftrag = f.auftraege.filter((a) => a.forschung === x.id);
-        if (imAuftrag.length) k += `<small class="plus">${imAuftrag.some((a) => a.ende != null) ? 'wird gerade erforscht' : 'wartet in der Warteliste'}</small>`;
-        if (x.voraussetzungen.length) k += '<small class="leise">Braucht: ' + x.voraussetzungen.map((v) => `<span class="${v.fertig ? 'plus' : 'minus'}">${esc(v.name)}</span>`).join(', ') + '</small>';
-        if (x.naechste) {
-          const n = x.naechste;
-          k += `<small class="leise">${stufen ? 'Stufe ' + n.stufe + ': ' : ''}${zahl(n.punkte)} Punkte, ${esc(kostenText(n.kosten))} · ${dauer(n.dauer / stand.zeitfaktor)}</small>` +
-            `<button class="mini-knopf" data-forschen="${esc(x.id)}"${knopfAttr(pruefeForschung(x))}>${f.auftraege.some((a) => a.forschung === x.id) ? 'Nächste Stufe einreihen' : 'Erforschen'}</button>`;
-        }
-        return k + '</div>';
-      }).join('') + '</section>';
-    }).join('') + '</div></div>';
+    // Skilltree: Spalten = Stufe im Baum, Bänder = Labore, Linien = Voraussetzungen (auch über Labore hinweg)
+    const arche = (stand.gebaeude.find((g) => g.typ === 'arche') || { stufe: 0 }).stufe;
+    const spalteVon = (x) => (x.hoechststufe > 1 ? 0 : (x.baumstufe || baumstufen[x.id] || 1));
+    const kopf = ['Mit Stufen', 'Stufe 1', 'Stufe 2', 'Stufe 3', 'Stufe 4'];
+    const laborStufen = ['Stufe n: Labor n', 'Labor ab 1', 'Labor ab 3', 'Labor ab 6', 'Labor ab 10'];
+    html += '<div class="f-baum-rahmen"><div class="f-baum">' +
+      '<div class="f-spalten">' + kopf.map((k, i) => `<div><b>${k}</b><small class="leise">${laborStufen[i]}</small></div>`).join('') + '</div>' +
+      f.labore.map((l) => {
+        const liste = f.liste.filter((x) => x.labor === l.typ);
+        const ab = l.freischaltung && arche < l.freischaltung.stufe ? ` (ab Arche Stufe ${l.freischaltung.stufe})` : '';
+        // Zeilen: eine Forschung möglichst auf Höhe ihrer Voraussetzung im selben Labor
+        const belegt = [new Set(), new Set(), new Set(), new Set(), new Set()], zeileVon = {};
+        [...liste].sort((a, b) => spalteVon(a) - spalteVon(b)).forEach((x) => {
+          const sp = spalteVon(x);
+          const vor = x.voraussetzungen.map((v) => zeileVon[v.id]).filter((z) => z);
+          let z = vor.length ? Math.min(...vor) : 1;
+          while (belegt[sp].has(z)) z++;
+          belegt[sp].add(z); zeileVon[x.id] = z;
+        });
+        const karten = liste.map((x) => {
+          const sp = spalteVon(x), zeile = zeileVon[x.id];
+          const stufen = x.hoechststufe > 1;
+          const zustand = x.stufe >= x.hoechststufe ? 'fertig' : x.stufe > 0 ? 'teil' : !x.sperre ? 'offen' : 'zu';
+          const stand_ = stufen ? `${x.stufe}/${x.hoechststufe}` : (x.stufe ? '✓' : '');
+          const imAuftrag = f.auftraege.filter((a) => a.forschung === x.id);
+          let k = `<div class="f-knoten ${zustand}" data-knoten="${esc(x.id)}" style="grid-column:${sp + 1};grid-row:${zeile}">` +
+            `<div class="zeile1"><b>${esc(x.name)}</b><small class="leise">${esc(stand_)}</small></div>` +
+            `<small class="leise">${esc(x.beschreibung)}${x.wirkung_aktiv ? '' : ' (Wirkung kommt später)'}</small>`;
+          if (imAuftrag.length) k += `<small class="plus">${imAuftrag.some((a) => a.ende != null) ? 'wird gerade erforscht' : 'wartet in der Warteliste'}</small>`;
+          const fremd = x.voraussetzungen.filter((v) => !liste.some((y) => y.id === v.id));
+          if (fremd.length) k += '<small class="leise">Braucht auch: ' + fremd.map((v) => `<span class="${v.fertig ? 'plus' : 'minus'}">${esc(v.name)}</span>`).join(', ') + '</small>';
+          if (x.naechste) {
+            const n = x.naechste;
+            k += `<small class="leise">${stufen ? 'Stufe ' + n.stufe + ': ' : ''}${zahl(n.punkte)} Punkte, ${esc(kostenText(n.kosten))} · ${dauer(n.dauer / stand.zeitfaktor)}</small>` +
+              (n.bedarf ? `<small class="leise">${esc(bedarfText(n.bedarf))}</small>` : '') +
+              `<button class="mini-knopf" data-forschen="${esc(x.id)}"${knopfAttr(pruefeForschung(x))}>${imAuftrag.length ? 'Nächste Stufe einreihen' : 'Erforschen'}</button>`;
+          }
+          return k + '</div>';
+        }).join('');
+        return `<section class="f-band"><h3>${esc(l.name)} <small class="leise">${esc(l.stufe ? 'Stufe ' + l.stufe : 'noch nicht gebaut' + ab)}</small></h3>` +
+          `<div class="f-raster">${karten}</div></section>`;
+      }).join('') + '<svg class="f-linien" aria-hidden="true"></svg></div></div></div>';
     el.innerHTML = html;
+    requestAnimationFrame(zeichneLinien);
   }
+
+  // Linien von jeder Voraussetzung zur Forschung, die sie braucht
+  function zeichneLinien() {
+    const baum = document.querySelector('#forschung .f-baum'), svg = baum && baum.querySelector('.f-linien');
+    if (!svg || !fo()) return;
+    const box = baum.getBoundingClientRect();
+    svg.setAttribute('width', baum.scrollWidth); svg.setAttribute('height', baum.scrollHeight);
+    const pos = (id) => { const k = baum.querySelector(`[data-knoten="${id}"]`); return k && k.getBoundingClientRect(); };
+    let pfade = '';
+    fo().liste.forEach((x) => x.voraussetzungen.forEach((v) => {
+      const a = pos(v.id), b = pos(x.id);
+      if (!a || !b) return;
+      let d;
+      if (Math.abs(a.left - b.left) < 5) {   // gleiche Spalte: von unten nach oben
+        const x = a.left + a.width / 2 - box.left, y1 = a.bottom - box.top, y2 = b.top - box.top;
+        d = `M${x},${y1} L${x},${y2}`;
+      } else {
+        const x1 = a.right - box.left, y1 = a.top + a.height / 2 - box.top;
+        const x2 = b.left - box.left, y2 = b.top + b.height / 2 - box.top, mx = (x1 + x2) / 2;
+        d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;
+      }
+      pfade += `<path class="${v.fertig ? 'fertig' : ''}" d="${d}"/>`;
+    }));
+    svg.innerHTML = pfade;
+  }
+  window.addEventListener('resize', () => { if (!$('forschung').hidden) zeichneLinien(); });
 
   // ---------- Hinweis am Mauszeiger ----------
   let hinweisZiel = null;
@@ -531,7 +650,7 @@
       `Stufen: sauber unter 10, belastet ab 10, verschmutzt ab 30, kritisch ab 60. Jetzt: ${UMWELT_TEXT[name] || ''}.` +
       (u.nachbarn ? ` ${u.nachbarn} Wohngebäude stehen neben einem Kohlekraftwerk (−20 % Bewohner).` : '');
     const klasse = name === 'sauber' ? 'plus' : name === 'belastet' ? '' : 'minus';
-    return `<div class="roh ${klasse === 'minus' ? 'mangel' : ''}" data-hinweis="${esc(hinweis)}">Umwelt<b>${zahl(u.wert)}</b><span class="rate ${klasse}">${esc(name)}${name === 'sauber' ? ' +10 %' : ''}</span></div>`;
+    return `<div class="roh ${klasse === 'minus' ? 'mangel' : ''}" data-hinweis="${esc(hinweis)}">Umwelt<b>${zahl1(u.wert)}</b><span class="rate ${klasse}">${esc(name)}${name === 'sauber' ? ' +10 %' : ''}</span></div>`;
   }
 
   // ---------- Kopfzeile und Status ----------
@@ -545,13 +664,13 @@
       `<div class="roh ${bewFrei < 0 || versorgt < 1 ? 'mangel' : ''}" data-hinweis="Bewohner: ${zahl(b.bewohner)}, Arbeitsplätze: ${zahl(b.arbeiter_bedarf)}.${b.arbeiter_anteil < 1 ? ' Gebäude sind nur zu ' + Math.round(b.arbeiter_anteil * 100) + ' % besetzt.' : ''}${versorgt < 1 ? ' Es fehlt Nahrung oder Wasser: nur ' + Math.round(versorgt * 100) + ' % der Bewohner können arbeiten.' : ''}">` +
         `Bewohner<b>${zahl(b.bewohner)}</b><span class="rate ${bewFrei < 0 || versorgt < 1 ? 'minus' : 'plus'}">${versorgt < 1 ? 'hungern/dursten' : bewFrei < 0 ? zahl(-bewFrei) + ' Arbeiter fehlen' : zahl(bewFrei) + ' frei'}</span></div>` +
       umweltChip() +
-      `<div class="roh" data-hinweis="Forschungspunkte aus den Laboren. Vorrat höchstens ${zahl(stand.forschung.vorrat_max)}.">Forschung<b>${zahl(punkteJetzt())}</b><span class="rate">${stand.bilanz.forschung_rate ? '+' + zahl(stand.bilanz.forschung_rate * 10) / 10 + '/Std.' : 'kein Labor'}</span></div>` +
+      `<div class="roh" data-hinweis="Forschungspunkte aus den Laboren. Vorrat höchstens ${zahl(stand.forschung.vorrat_max)}.">Forschung<b>${zahl(punkteJetzt())}</b><span class="rate">${stand.bilanz.forschung_rate ? '+' + zahl1(stand.bilanz.forschung_rate) + '/Std.' : 'kein Labor'}</span></div>` +
       `<div class="roh" data-hinweis="Lagerplatz gilt für jeden Rohstoff einzeln. Gas und Öl lagern nur im Gastank (je ${zahl(b.gasplatz || 0)} Platz).">Lager<b>${zahl(cap)}</b><span class="rate">je Rohstoff</span></div>`;
     $('rohstoffe').innerHTML = ROHSTOFFE.map((r) => {
       const v = vorratJetzt(r), rate = stand.bilanz.raten[r] || 0;
       const platz = platzFuer(r);
       const voll = rate > 0 && v >= platz - 0.5;
-      const rt = voll ? (imTank(r) ? (platz ? 'Tank voll' : 'kein Tank') : 'Lager voll') : (rate >= 0 ? '+' : '−') + zahl(Math.abs(rate)) + '/Std.';
+      const rt = voll ? (imTank(r) ? (platz ? 'Tank voll' : 'kein Tank') : 'Lager voll') : (rate >= 0 ? '+' : '−') + zahl1(Math.abs(rate)) + '/Std.';
       return `<div class="roh ${voll ? 'voll' : ''}">${r}<b>${zahl(v)}</b><span class="rate ${rate > 0 ? 'plus' : rate < 0 ? 'minus' : ''}">${rt}</span></div>`;
     }).join('') + extra;
   }
@@ -568,19 +687,20 @@
   // Jede Sekunde: Zahlen hochzählen. Wenn ein Bau fertig ist oder 20 Sekunden vorbei sind: neu laden.
   setInterval(() => {
     if (!stand || $('spiel').hidden) return;
-    const eLaufend = ((stand.erkundung || {}).auftraege || []).filter((a) => a.ende != null);
+    const eLaufend = ((stand.erkundung || {}).auftraege || []).filter((a) => a.ende != null && !pausiert('erkundung', a.id));
     if (laufende().some((a) => a.bau_ende <= spielzeitJetzt()) || fLaufende().some((a) => a.ende <= spielzeitJetzt()) ||
         eLaufend.some((a) => a.ende <= spielzeitJetzt()) ||
         Date.now() - geladenUm > 20000) { laden(); return; }
     fLaufende().forEach((a) => {
-      const el = document.querySelector(`[data-frest="${a.id}"]`);
-      if (el) el.textContent = 'noch ' + dauer((a.ende - spielzeitJetzt()) / stand.zeitfaktor);
-      const bl = document.querySelector(`[data-fbalken="${a.id}"]`);
-      if (bl) bl.style.width = fFortschritt(a) + '%';
+      document.querySelectorAll(`[data-frest="${a.id}"]`).forEach((el) => (el.textContent = 'noch ' + dauer((a.ende - spielzeitJetzt()) / stand.zeitfaktor)));
+      document.querySelectorAll(`[data-fbalken="${a.id}"]`).forEach((bl) => (bl.style.width = fFortschritt(a) + '%'));
     });
-    eLaufend.forEach((a) => document.querySelectorAll(`[data-erest="${a.id}"]`).forEach((el) => {
-      el.textContent = el.textContent.replace(/noch .*/, 'noch ' + dauer((a.ende - spielzeitJetzt()) / stand.zeitfaktor));
-    }));
+    eLaufend.forEach((a) => {
+      document.querySelectorAll(`[data-erest="${a.id}"]`).forEach((el) => {
+        el.textContent = el.textContent.replace(/noch .*/, 'noch ' + dauer((a.ende - spielzeitJetzt()) / stand.zeitfaktor));
+      });
+      document.querySelectorAll(`[data-ebalken="${a.id}"]`).forEach((bl) => (bl.style.width = eFortschritt(a) + '%'));
+    });
     const fp = document.querySelector('[data-fpunkte]');
     if (fp) fp.textContent = zahl(punkteJetzt());
     zeichneRohstoffe(); zeichneStatus();

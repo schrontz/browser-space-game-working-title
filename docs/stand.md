@@ -43,6 +43,8 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 - 22.12.2026 Testversion: Welt aus Seed (Tabelle `orte`, Vorkommen und Gehalt aus dem Seed). Migration muss noch in Supabase eingespielt werden
 - 21.12.2026 Testversion: Umwelt (Belastung der Siedlung, Bonus bei sauber, Einbußen bei Verschmutzung, Nachbarschaft)
 - 21.12.2026 Testversion: Kacheln erkunden (ab Ring 5 unbekannt, Forschung K4, eigene Erkundungsliste)
+- 22.12.2026 Testversion: Forschungsbaum als Netz, Zahlen gerundet, Aufträge aufklappbar
+- 22.12.2026 Testversion: Forschung/Erkundung brauchen Arbeiter und Energie, Gebäude drosseln, Erkundungskosten je Ring
 - 21.12.2026 Testversion: Laborstufe als Voraussetzung für Forschungen
 - 21.12.2026 Testversion: Forschung (4 Labore, Forschungsbaum, Punkte, Warteliste) nach `docs/forschung.md`
 - 21.12.2026 Testversion: Bauliste nach Kategorien (Rohstoffe: Grund, Verarbeitet, Energie; Infrastruktur: Wohnen und Versorgung, Lager)

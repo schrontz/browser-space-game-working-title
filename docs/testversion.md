@@ -167,6 +167,18 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     - ❓ Beim Neustart gibt es einen neuen Seed, also eine ganz neue Welt. Bisher wurden nur die Vorkommen
       neu verteilt, der Gehalt blieb gleich.
 
+23. **Forschung und Erkundung brauchen Arbeiter und Energie** (Lutz, 22.12.2026). Migration `20261222120000_auftragsbedarf_leistung.sql`.
+    - Laufende Forschung: Baum-Stufe 1/2/3/4 braucht 5/10/20/40 Arbeiter und 20/40/80/160 Energie.
+      Forschungen mit Stufen zählen nach der nötigen Laborstufe (1–2 → wie Stufe 1, 3–5 → 2, 6–9 → 3, ab 10 → 4).
+    - Jede laufende Erkundung braucht 3 Arbeiter und 10 Energie.
+    - Sie bekommen, was die Gebäude übrig lassen. Neue starten von selbst, sobald genug frei ist (bis dahin Hinweis in der Liste,
+      abbrechen geht). Fehlt während des Laufens etwas, pausieren sie und laufen später an derselben Stelle weiter.
+24. **Gebäude drosseln** (Lutz, 22.12.2026): 0/25/50/75/100 %. Produktion, Verbrauch, Arbeiter, Energie und
+    ❓ Umweltbelastung sinken gleich stark. Die Priorität bleibt zusätzlich.
+25. **Erkundungskosten je Ring** (Lutz, 22.12.2026): Ring 5 = 50 Ferrit + 10 Punkte, je weiterem Ring 20 % mehr (gerundet).
+26. **Anzeige** (Lutz, 22.12.2026): Forschungsbaum als Netz (Skilltree), Zahlen mit höchstens einer Nachkommastelle,
+    „Aufträge“ als aufklappbarer Reiter mit Bau, Forschung und Erkundung.
+
 ## Später (Lutz, 21.12.2026)
 
 - Erschöpfung: Der Gehalt einer Kachel nimmt beim Abbauen ab (vorgemerkt von Lutz, 21.12.2026).

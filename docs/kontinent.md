@@ -118,7 +118,7 @@ Kosten, Dauer und nötige Laborstufe nach den Regeln aus `docs/forschung.md`.
 | Geländefahrzeuge (neu) | Erkundungstrupps | 3 | Reisen 30 % kürzer |
 | Sicherheitsausrüstung (neu) | Erkundungstrupps | 3 | halbes Verlustrisiko |
 
-- **K1 Landvermessung: 2 Stufen statt 10**, und nur in einer Siedlung. ❓ Vorschlag: in der mit dem Kolonielabor. In der Testversion bringt jede der 10 Stufen
+- **K1 Landvermessung: 2 Stufen statt 10**, und nur in der Siedlung mit dem Kolonielabor (Lutz). In der Testversion bringt jede der 10 Stufen
   einen Ring, zusammen mit der Arche wären das 18 Ringe statt der geplanten 10.
 - **Bestehende Spielstände über Stufe 2:** Überzählige Ringe fallen weg, wenn sie unbebaut sind. Bebaute bleiben (Lutz).
 

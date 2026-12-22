@@ -15,6 +15,7 @@
     treibhaus: ['Treibh.', '#4f9a55'], kohlekraftwerk: ['Kraftw.', '#c46a2f'], windrad: ['Wind', '#d9d36a'],
     wohngebaeude: ['Wohnen', '#d78fb0'], lager: ['Lager', '#7a6a4f'],
     wirtschaftslabor: ['W-Labor', '#e2c15a'], kolonielabor: ['K-Labor', '#8fd18a'], energielabor: ['E-Labor', '#f08a4b'], umweltlabor: ['U-Labor', '#5ec98f'],
+    expeditionszentrum: ['Exped.', '#c9a86a'],
     stahlwerk: ['Stahl', '#7d8ea3'], betonmischwerk: ['Beton', '#a39e93'], glashuette: ['Glas', '#8fd3e8'],
     gasfoerderung: ['Gas', '#9bc47a'], gaskraftwerk: ['Gaskraftw.', '#e0a24a'], gastank: ['Tank', '#6f9c5a'],
     oelbohrturm: ['Öl', '#3d3a35'], seltene_erden_mine: ['S. Erden', '#c98fd6'], kunststoffwerk: ['Plastik', '#e8e3d0'],
@@ -24,6 +25,8 @@
   // Farbe der Vorkommen-Markierung
   const ROH_FARBE = { Ferrit: '#c0714f', Quarzit: '#b9a3e3', Gestein: '#9aa0ad', Kohle: '#2b2b33', Wasser: '#3b82c4', Gas: '#9bc47a', 'Öl': '#3d3a35', 'Seltene Erden': '#c98fd6' };
   const PRIO = { 1: 'hoch', 2: 'normal', 3: 'niedrig' };
+  // Ansicht: Siedlung (Kachelkarte) oder Kontinent (große Felder mit Nebel)
+  let ansicht = 'siedlung', kontinent = null, kFeld = null;
   // Bauliste nach Kategorien (nur Anzeige). Unbekannte Gebäude landen unter Infrastruktur.
   const KATEGORIEN = [
     { name: 'Rohstoffe', unter: [
@@ -33,7 +36,8 @@
     ] },
     { name: 'Infrastruktur', unter: [
       { name: 'Wohnen und Versorgung', typen: ['wohngebaeude', 'treibhaus'] },
-      { name: 'Lager', typen: ['lager', 'gastank'] }
+      { name: 'Lager', typen: ['lager', 'gastank'] },
+      { name: 'Erkundung', typen: ['expeditionszentrum'] }
     ] },
     { name: 'Forschung', unter: [
       { name: 'Labore', typen: ['wirtschaftslabor', 'kolonielabor', 'energielabor', 'umweltlabor'] }
@@ -368,6 +372,7 @@
 
   function zeichnePanel() {
     const p = $('panel');
+    if (ansicht === 'kontinent') { p.innerHTML = kontinentPanel(); return; }
     let html = '';
     if (!gewaehlt) {
       html = '<h2>Siedlung</h2><p class="leise">Tippe auf eine Kachel, um dort zu bauen oder ein Gebäude anzusehen. Farbige Punkte sind reiche Vorkommen. Jede Kachel hat einen eigenen Rohstoffgehalt: Minen fördern dort mehr oder weniger.</p>';
@@ -466,6 +471,9 @@
     if (b.dataset.fabbrechen) rufe('spiel_forschung_abbrechen', { p_auftrag: +b.dataset.fabbrechen });
     if (b.dataset.forschungAuf) { $('forschung').hidden = false; ladeBaumstufen(); zeichneForschung(); }
     if (b.dataset.forschungZu) $('forschung').hidden = true;
+    if (b.dataset.zurSiedlung) schliesseKontinent();
+    if (b.dataset.truppAusbilden) rufe('spiel_trupp_ausbilden');
+    if (b.dataset.expedition) { const [x, y] = b.dataset.expedition.split(',').map(Number); rufe('spiel_expedition', { p_x: x, p_y: y }); }
     if (b.dataset.auftraegeAuf) { auftraegeOffen = !auftraegeOffen; localStorage.setItem('auftraegeOffen', auftraegeOffen ? '1' : '0'); zeichneAuftraege(); }
     if (b.dataset.kat !== undefined) { reiter = [+b.dataset.kat, 0]; zeichnePanel(); }
     if (b.dataset.unterkat !== undefined) { reiter[1] = +b.dataset.unterkat; zeichnePanel(); }
@@ -614,6 +622,120 @@
   }
   window.addEventListener('resize', () => { if (!$('forschung').hidden) zeichneLinien(); });
 
+  // ---------- Kontinent (Schritt 1: Ansicht mit Nebel) ----------
+  // Der Server schickt alle Felder, das Gelände aber nur für bekannte. Der Seed bleibt auf dem Server.
+  // (ansicht, kontinent, kFeld stehen oben bei den Zuständen)
+  const GELAENDE_FARBE = { Ebene: '#5f8a4a', Wald: '#2f6b3d', 'Hügel': '#8a7a4a', Gebirge: '#7d7f8c', See: '#2f5f9a' };
+  async function oeffneKontinent(nachladen) {
+    if (nachladen) {
+      const { data, error } = await db.rpc('spiel_kontinent');
+      if (!error) { data.berichte = ((stand.expedition || {}).berichte || []).map((x) => x.id).join(','); kontinent = data; zeichneKontinent(); zeichnePanel(); }
+      return;
+    }
+    ansicht = 'kontinent'; kFeld = null;
+    $('kontinent').hidden = false; $('karte').hidden = true; $('auftraege').hidden = true;
+    $('btn-kontinent').textContent = 'Siedlung';
+    $('kontinent').innerHTML = '<p class="leise" style="padding:16px">Kontinent wird geladen …</p>';
+    zeichnePanel();
+    const { data, error } = await db.rpc('spiel_kontinent');
+    if (error) { fehler(error.message); return; }
+    data.berichte = ((stand.expedition || {}).berichte || []).map((x) => x.id).join(',');
+    kontinent = data; zeichneKontinent(); zeichnePanel();
+  }
+  function schliesseKontinent() {
+    ansicht = 'siedlung';
+    $('kontinent').hidden = true; $('karte').hidden = false; $('auftraege').hidden = false;
+    $('btn-kontinent').textContent = 'Kontinent';
+    zeichneAlles();
+  }
+  function zeichneKontinent() {
+    if (!kontinent) return;
+    const R = 40, w = Math.sqrt(3) * R;   // spitze Sechsecke oben
+    const px = (f) => ({ x: w * (f.x + f.y / 2), y: 1.5 * R * f.y });
+    const ecken = (c) => [0, 1, 2, 3, 4, 5].map((i) => {
+      const wi = Math.PI / 180 * (60 * i - 30);
+      return `${(c.x + (R - 1.5) * Math.cos(wi)).toFixed(1)},${(c.y + (R - 1.5) * Math.sin(wi)).toFixed(1)}`;
+    }).join(' ');
+    const rad = kontinent.radius, gr = w * (rad + 1), ho = 1.5 * R * rad + R;
+    let svg = `<svg viewBox="${-gr} ${-ho} ${2 * gr} ${2 * ho}" role="img" aria-label="Kontinent">`;
+    const reisen = (stand.expedition || {}).reisen || [];
+    kontinent.felder.forEach((f) => {
+      const c = px(f), gewaehlt = kFeld && kFeld.x === f.x && kFeld.y === f.y;
+      const unterwegs = reisen.some((e) => e.x === f.x && e.y === f.y);
+      const farbe = f.bekannt ? GELAENDE_FARBE[f.gelaende] || '#555' : '#1a2140';
+      svg += `<g class="k-feld ${f.bekannt ? 'bekannt' : 'nebel'} ${f.reise ? 'erreichbar' : ''} ${gewaehlt ? 'gewaehlt' : ''}" data-kx="${f.x}" data-ky="${f.y}">` +
+        `<polygon points="${ecken(c)}" fill="${farbe}"/>` +
+        (f.siedlung ? `<text x="${c.x}" y="${c.y + 6}" class="k-siedlung">🏠</text>`
+          : unterwegs ? `<text x="${c.x}" y="${c.y + 7}" class="k-siedlung">🧭</text>`
+          : f.bekannt ? '' : `<text x="${c.x}" y="${c.y + 6}" class="k-nebel">?</text>`) + '</g>';
+    });
+    $('kontinent').innerHTML = svg + '</svg>';
+  }
+  function kontinentPanel() {
+    if (!kontinent) return '<h2>Kontinent</h2><p class="leise">Wird geladen …</p>';
+    const ex = stand.expedition || { zentrum: 0, trupps: [], reisen: [], berichte: [] };
+    const jetzt = spielzeitJetzt();
+    const bereit = ex.trupps.filter((t) => !t.unterwegs && t.fertig <= jetzt);
+    const bekannt = kontinent.felder.filter((f) => f.bekannt).length;
+    let html = `<h2>Kontinent</h2><p class="leise">${bekannt} von ${kontinent.felder.length} Feldern bekannt. ` +
+      'Felder mit hellem Rand kann ein Erkundungstrupp erreichen.</p>';
+    const f = kFeld && kontinent.felder.find((x) => x.x === kFeld.x && x.y === kFeld.y);
+    if (f) {
+      const reise = ex.reisen.find((e) => e.x === f.x && e.y === f.y);
+      html += `<h3>${f.siedlung ? esc(f.siedlung) : f.bekannt ? esc(f.gelaende) : 'Unerkundetes Feld'}</h3>`;
+      if (f.siedlung) html += `<p class="leise">Gelände: ${esc(f.gelaende)}</p><button data-zur-siedlung="1">Zur Siedlung</button>`;
+      else if (f.bekannt) html += '<p class="leise">Erkundetes Feld.</p>';
+      else if (reise) html += `<p class="leise" data-krest="${reise.id}">Ein Trupp ist unterwegs · zurück in ${dauer((reise.ende - jetzt) / stand.zeitfaktor)}</p>`;
+      else if (f.reise) {
+        const r = f.reise;
+        html += `<p class="leise">Entfernung ${r.entfernung} ${r.entfernung === 1 ? 'Feld' : 'Felder'} · Dauer ${dauer(r.dauer / stand.zeitfaktor)} (hin und zurück)</p>` +
+          `<p class="leise">Kosten: ${kostenText(r.kosten)} · unterwegs fehlen ${r.arbeiter} Arbeitskräfte</p>` +
+          `<p class="leise">Risiko: ${zahl1(r.spaet * 100)} % kommt später zurück, ${zahl1(r.verlust * 100)} % Trupp verloren</p>`;
+        const frei = ((stand.bilanz || {}).frei || {}).arbeiter || 0;
+        const grund = !ex.zentrum ? 'Erst ein Expeditionszentrum bauen.' : !bereit.length ? 'Kein Trupp bereit.'
+          : frei + 1e-9 < r.arbeiter ? `Zu wenig freie Arbeitskräfte (${r.arbeiter} nötig, ${Math.floor(frei)} frei).` : '';
+        html += `<button data-expedition="${f.x},${f.y}" ${grund ? 'disabled' : ''}>Trupp losschicken</button>` +
+          (grund ? `<p class="leise">${grund}</p>` : '');
+      } else html += '<p class="leise">Liegt im Nebel. Trupps erreichen nur Felder, die an erkundetes Gebiet grenzen.</p>';
+    } else html += '<p class="leise">Tippe auf ein Feld. Tippe zweimal auf das Haus, um zur Siedlung zurückzukehren.</p>';
+    // Expeditionszentrum und Trupps
+    html += '<h3>Erkundungstrupps</h3>';
+    if (!ex.zentrum) html += '<p class="leise">Noch kein Expeditionszentrum. Es braucht die Forschung „Erkundungstrupps“ im Kolonielabor und wird in der Siedlung gebaut.</p>';
+    else {
+      html += `<p class="leise">Expeditionszentrum Stufe ${ex.zentrum}: ${ex.trupps.length} von ${ex.trupps_max} Trupps.</p><ul class="k-liste">`;
+      ex.trupps.forEach((t, i) => {
+        html += `<li>Trupp ${i + 1}: ${t.unterwegs ? 'unterwegs' : t.fertig > jetzt
+          ? `<span data-ktrupp="${t.id}">in Ausbildung · noch ${dauer((t.fertig - jetzt) / stand.zeitfaktor)}</span>` : 'bereit'}</li>`;
+      });
+      html += '</ul>';
+      if (ex.trupps.length < ex.trupps_max) {
+        html += `<button data-trupp-ausbilden="1">Trupp ausbilden (${kostenText(ex.trupp_kosten)}, ${dauer(ex.trupp_ausbildung / stand.zeitfaktor)})</button>`;
+      }
+    }
+    if (ex.berichte.length) {
+      html += '<h3>Berichte</h3><ul class="k-liste">' + ex.berichte.map((b) =>
+        `<li class="${b.ergebnis === 'verloren' ? 'warnung' : ''}">${esc(b.bericht)}</li>`).join('') + '</ul>';
+    }
+    return html;
+  }
+  // Nach jedem Laden: Ist ein Trupp zurück, Karte neu holen (neues Feld aufgedeckt)
+  function kontinentAktualisieren() {
+    if (ansicht !== 'kontinent' || !kontinent) return;
+    const b = ((stand.expedition || {}).berichte || []).map((x) => x.id).join(',');
+    if (kontinent.berichte !== undefined && kontinent.berichte !== b) { oeffneKontinent(true); return; }
+    kontinent.berichte = b;
+    zeichneKontinent();
+  }
+
+  $('btn-kontinent').addEventListener('click', () => (ansicht === 'kontinent' ? schliesseKontinent() : oeffneKontinent()));
+  $('kontinent').addEventListener('click', (e) => {
+    const g = e.target.closest('[data-kx]');
+    if (!g) return;
+    const f = kontinent.felder.find((x) => x.x === +g.dataset.kx && x.y === +g.dataset.ky);
+    if (kFeld && kFeld.x === f.x && kFeld.y === f.y && f.siedlung) { schliesseKontinent(); return; }
+    kFeld = { x: f.x, y: f.y }; zeichneKontinent(); zeichnePanel();
+  });
+
   // ---------- Hinweis am Mauszeiger ----------
   let hinweisZiel = null;
   function zeigeHinweis(el, x, y, kurz) {
@@ -677,7 +799,7 @@
   function zeichneStatus() {
     document.querySelectorAll('#zeitfaktor button').forEach((btn) => btn.classList.toggle('an', +btn.dataset.f === stand.zeitfaktor));
   }
-  function zeichneAlles() { zeichneRohstoffe(); zeichneKarte(); zeichnePanel(); zeichneAuftraege(); zeichneStatus(); zeichneForschung(); }
+  function zeichneAlles() { zeichneRohstoffe(); zeichneKarte(); zeichnePanel(); zeichneAuftraege(); zeichneStatus(); zeichneForschung(); kontinentAktualisieren(); }
 
   $('zeitfaktor').addEventListener('click', (e) => {
     const f = e.target.dataset.f;
@@ -690,6 +812,8 @@
     const eLaufend = ((stand.erkundung || {}).auftraege || []).filter((a) => a.ende != null && !pausiert('erkundung', a.id));
     if (laufende().some((a) => a.bau_ende <= spielzeitJetzt()) || fLaufende().some((a) => a.ende <= spielzeitJetzt()) ||
         eLaufend.some((a) => a.ende <= spielzeitJetzt()) ||
+        ((stand.expedition || {}).reisen || []).some((a) => a.ende <= spielzeitJetzt()) ||
+        ((stand.expedition || {}).trupps || []).some((t) => !t.unterwegs && t.fertig > stand.spielzeit && t.fertig <= spielzeitJetzt()) ||
         Date.now() - geladenUm > 20000) { laden(); return; }
     fLaufende().forEach((a) => {
       document.querySelectorAll(`[data-frest="${a.id}"]`).forEach((el) => (el.textContent = 'noch ' + dauer((a.ende - spielzeitJetzt()) / stand.zeitfaktor)));
@@ -701,6 +825,10 @@
       });
       document.querySelectorAll(`[data-ebalken="${a.id}"]`).forEach((bl) => (bl.style.width = eFortschritt(a) + '%'));
     });
+    ((stand.expedition || {}).reisen || []).forEach((a) => document.querySelectorAll(`[data-krest="${a.id}"]`)
+      .forEach((el) => (el.textContent = el.textContent.replace(/zurück in .*/, 'zurück in ' + dauer((a.ende - spielzeitJetzt()) / stand.zeitfaktor)))));
+    ((stand.expedition || {}).trupps || []).forEach((t) => document.querySelectorAll(`[data-ktrupp="${t.id}"]`)
+      .forEach((el) => (el.textContent = 'in Ausbildung · noch ' + dauer((t.fertig - spielzeitJetzt()) / stand.zeitfaktor))));
     const fp = document.querySelector('[data-fpunkte]');
     if (fp) fp.textContent = zahl(punkteJetzt());
     zeichneRohstoffe(); zeichneStatus();

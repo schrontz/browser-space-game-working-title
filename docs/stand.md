@@ -40,7 +40,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 
 ## Erledigt
 
-- 22.12.2026 Testversion: Kontinent Schritt 1 und 2 (Kontinent-Ansicht mit Nebel aus dem Seed; Expeditionszentrum, Erkundungstrupps, Reisen mit Risiko und Bericht)
+- 22.12.2026 Testversion: Kontinent Schritt 1 und 2 (Kontinent-Ansicht mit Nebel aus dem Seed; Expeditionszentrum, Erkundungstrupps, Reisen mit Risiko und Bericht) und Schritt 3 (Höhlen)
 - 22.12.2026 Testversion: Welt aus Seed (Tabelle `orte`, Vorkommen und Gehalt aus dem Seed)
 - 21.12.2026 Testversion: Umwelt (Belastung der Siedlung, Bonus bei sauber, Einbußen bei Verschmutzung, Nachbarschaft)
 - 21.12.2026 Testversion: Kacheln erkunden (ab Ring 5 unbekannt, Forschung K4, eigene Erkundungsliste)

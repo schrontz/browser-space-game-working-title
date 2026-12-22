@@ -375,7 +375,8 @@
     if (ansicht === 'kontinent') { p.innerHTML = kontinentPanel(); return; }
     let html = '';
     if (!gewaehlt) {
-      html = `<h2>${esc(siedlungsName())}</h2>` + '<p class="leise">Tippe auf eine Kachel, um dort zu bauen oder ein Gebäude anzusehen. Farbige Punkte sind reiche Vorkommen. Jede Kachel hat einen eigenen Rohstoffgehalt: Minen fördern dort mehr oder weniger.</p>';
+      html = `<h2>${esc(siedlungsName())}</h2>` + '<p class="leise">Tippe auf eine Kachel, um dort zu bauen oder ein Gebäude anzusehen. Farbige Punkte sind reiche Vorkommen. Jede Kachel hat einen eigenen Rohstoffgehalt: Minen fördern dort mehr oder weniger.</p>' +
+        schwerpunktHtml();
     } else {
       const g = stand.gebaeude.find((x) => x.q === gewaehlt.q && x.r === gewaehlt.r);
       const vk = vorkommenAuf(gewaehlt.q, gewaehlt.r);
@@ -473,6 +474,7 @@
     if (b.dataset.forschungZu) $('forschung').hidden = true;
     if (b.dataset.zurSiedlung) zurSiedlung(b.dataset.zurSiedlung);
     if (b.dataset.kapselBauen) rufe('spiel_kapsel_bauen');
+    if (b.dataset.schwerpunkt) rufe('spiel_schwerpunkt', { p_art: b.dataset.schwerpunkt });
     if (b.dataset.kapsel) { const [x, y] = b.dataset.kapsel.split(',').map(Number); rufe('spiel_kapsel_senden', { p_x: x, p_y: y }); }
     if (b.dataset.truppAusbilden) rufe('spiel_trupp_ausbilden');
     if (b.dataset.hoehle) rufe('spiel_hoehle', { p_reise: +b.dataset.hoehle, p_untersuchen: b.dataset.untersuchen === '1' });
@@ -710,6 +712,29 @@
     $('btn-kontinent').textContent = 'Kontinent';
     zeichneAlles();
   }
+  // Schwerpunkt der Siedlung und reiche Lage
+  function schwerpunktHtml() {
+    const sp = stand.schwerpunkt;
+    if (!sp) return '';
+    const jetzt = spielzeitJetzt(), proz = (x) => zahl(Math.round(x * 100));
+    let html = '<h3>Schwerpunkt</h3>';
+    if (sp.reich) html += `<p class="leise">Reiche Lage: ${esc(sp.reich)} · Förderung hier +${proz(sp.reich_bonus)} %.</p>`;
+    const zuGross = (stand.ringe || 0) > sp.ringe_max;
+    if (sp.wahl) {
+      const um = sp.ab > jetzt;
+      html += `<p>${esc(sp.wahl)}: ${um ? `<span data-sprest="1">Umstellung · noch ${dauer((sp.ab - jetzt) / stand.zeitfaktor)}</span>`
+        : zuGross ? `Bonus ruht, die Siedlung hat mehr als ${sp.ringe_max} Ringe.` : `+${proz(sp.bonus)} % Produktion`}</p>`;
+    } else html += `<p class="leise">Siedlungen mit höchstens ${sp.ringe_max} Ringen können sich spezialisieren: +${proz(sp.bonus)} % Produktion in einem Bereich. Die erste Wahl ist kostenlos.</p>`;
+    if (zuGross) return html + `<p class="leise">Schwerpunkte gibt es nur bis ${sp.ringe_max} Ringe.</p>`;
+    const namen = { Bergbau: 'Minen, Bohrer und Förderanlagen', Industrie: 'Stahl, Beton, Glas, Kunststoff, Silizium', Landwirtschaft: 'Treibhaus und Wasserpumpe' };
+    html += `<p class="leise">${Object.keys(sp.arten).map((a) => `${esc(a)}: ${esc(namen[a] || '')}`).join(' · ')}</p>`;
+    Object.keys(sp.arten).filter((a) => a !== sp.wahl).forEach((a) => {
+      html += `<button data-schwerpunkt="${esc(a)}">${esc(a)}${sp.wahl ? '' : ' wählen'}</button> `;
+    });
+    if (sp.wahl) html += `<p class="leise">Wechseln kostet ${kostenText(sp.wechsel_kosten)} und ${dauer(sp.wechsel_zeit / stand.zeitfaktor)} Umstellung ohne Bonus.</p>`;
+    return html;
+  }
+
   function zeichneKontinent() {
     if (!kontinent) return;
     const R = 40, w = Math.sqrt(3) * R;   // spitze Sechsecke oben
@@ -733,6 +758,7 @@
           : frage ? `<text x="${c.x}" y="${c.y + 7}" class="k-siedlung">❗</text>`
           : kapselZiel ? `<text x="${c.x}" y="${c.y + 7}" class="k-siedlung">🚀</text>`
           : f.platz ? `<text x="${c.x}" y="${c.y + 7}" class="k-platz">⛺</text>`
+          : f.reich ? `<text x="${c.x}" y="${c.y + 7}" class="k-platz">💎</text>`
           : unterwegs ? `<text x="${c.x}" y="${c.y + 7}" class="k-siedlung">🧭</text>`
           : f.bekannt ? '' : `<text x="${c.x}" y="${c.y + 6}" class="k-nebel">?</text>`) + '</g>';
     });
@@ -766,6 +792,7 @@
           `<button data-kapsel="${f.x},${f.y}" ${grund ? 'disabled' : ''}>Siedlung gründen (Kapsel schicken)</button>` +
           (grund ? `<p class="leise">${grund}</p>` : '');
       } else if (f.bekannt) html += '<p class="leise">Erkundetes Feld.</p>';
+      if (f.bekannt && f.reich) html += `<p class="leise">Reiche Lage: ${esc(f.reich)}. Eine Siedlung hier fördert davon mehr.</p>`;
       else if (reise) html += `<p class="leise" data-krest="${reise.id}">Ein Trupp ist unterwegs · zurück in ${dauer((reise.ende - jetzt) / stand.zeitfaktor)}</p>` + hoehleHtml(reise, ex);
       else if (f.reise) {
         const r = f.reise;
@@ -926,6 +953,7 @@
         ((stand.logistik || {}).routen || []).some((ro) => ro.naechste > stand.spielzeit && ro.naechste <= spielzeitJetzt()) ||
         ((stand.expedition || {}).kapseln || []).some((k) => (k.ende != null ? k.ende : k.fertig) > stand.spielzeit
           && (k.ende != null ? k.ende : k.fertig) <= spielzeitJetzt()) ||
+        ((stand.schwerpunkt || {}).ab > stand.spielzeit && stand.schwerpunkt.ab <= spielzeitJetzt()) ||
         Date.now() - geladenUm > 20000) { laden(); return; }
     fLaufende().forEach((a) => {
       document.querySelectorAll(`[data-frest="${a.id}"]`).forEach((el) => (el.textContent = 'noch ' + dauer((a.ende - spielzeitJetzt()) / stand.zeitfaktor)));
@@ -945,6 +973,7 @@
       document.querySelectorAll(`[data-kkrest="${k.id}"]`).forEach((el) => (el.textContent = el.textContent.replace(/Ankunft in .*/, 'Ankunft in ' + dauer((k.ende - spielzeitJetzt()) / stand.zeitfaktor))));
       document.querySelectorAll(`[data-kkbau="${k.id}"]`).forEach((el) => (el.textContent = 'im Bau · noch ' + dauer((k.fertig - spielzeitJetzt()) / stand.zeitfaktor)));
     });
+    if (stand.schwerpunkt) document.querySelectorAll('[data-sprest]').forEach((el) => (el.textContent = 'Umstellung · noch ' + dauer((stand.schwerpunkt.ab - spielzeitJetzt()) / stand.zeitfaktor)));
     const fp = document.querySelector('[data-fpunkte]');
     if (fp) fp.textContent = zahl(punkteJetzt());
     zeichneRohstoffe(); zeichneStatus();

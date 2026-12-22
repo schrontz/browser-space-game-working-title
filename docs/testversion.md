@@ -213,6 +213,13 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     Unterwegs bindet ein Transporter 10 Arbeiter und ❓ 20 Energie der Startsiedlung und fährt ❓ danach leer zurück.
     Einzelne Lieferungen und feste Routen („alle X Stunden“) im eigenen Menüpunkt „Transporte“. ❓ Fehlt bei einer Route
     etwas, fällt die Fahrt aus und es gibt einen Hinweis. Es geht nichts verloren.
+33. **Schwerpunkte und reiche Lagen** (Kontinent Schritt 7): Eine Siedlung mit höchstens 5 Ringen wählt Bergbau,
+    Industrie oder Landwirtschaft und produziert dort 20 % mehr. Wächst sie über 5 Ringe, ruht der Bonus. ❓ Die erste Wahl
+    ist kostenlos und gilt sofort. Wechseln kostet 5.000 Ferrit und 500 Stahl und braucht 12 Stunden Umstellung ohne Bonus.
+    ❓ Zuordnung: Bergbau = Minen, Bohrer, Steinbruch, Gas- und Ölförderung; Industrie = Stahl, Beton, Glas, Kunststoff,
+    Silizium; Landwirtschaft = Treibhaus und Wasserpumpe. ❓ Etwa jedes fünfte Feld auf dem Kontinent ist reich an Öl, Gas
+    oder Seltenen Erden (💎 auf der Karte, aus dem Seed). Eine Siedlung dort fördert davon ❓ 50 % mehr. Die Hauptsiedlung
+    in der Mitte hat keine reiche Lage, bestehende Spielstände ändern sich also nicht.
 
 ## Später (Lutz, 21.12.2026)
 

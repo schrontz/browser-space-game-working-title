@@ -139,3 +139,30 @@ button.mini { min-height: 26px; padding: 2px 8px; font-size: 12px; }
 .f-karte .zeile1, .f-auftraege .zeile1 { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
 .mini-knopf { min-height: 32px; padding: 4px 10px; margin-top: 4px; justify-self: start; }
 .mini-knopf[data-gesperrt] { opacity: .45; }
+
+/* Aufträge: ein aufklappbarer Reiter mit Bau, Forschung, Erkundung */
+.auftraege-kopf { all: unset; box-sizing: border-box; cursor: pointer; display: flex; justify-content: space-between;
+  align-items: baseline; gap: 8px; flex-wrap: wrap; width: 100%; }
+.auftraege-kopf:focus-visible { outline: 2px solid var(--akzent, #6cf); outline-offset: 2px; }
+.auftraege-kopf .zaehler + .zaehler::before { content: ' · '; }
+.auftraege-box .kopfzeile.teil { margin-top: 10px; padding-top: 6px; border-top: 1px solid var(--rand); }
+
+/* Forschung als Skilltree: Spalten = Stufe im Baum, Bänder = Labore, Linien = Voraussetzungen */
+.f-baum-rahmen { overflow-x: auto; margin-top: 8px; }
+.f-baum { position: relative; min-width: 940px; }
+.f-spalten, .f-raster { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: 34px; }
+.f-spalten { position: sticky; top: 0; z-index: 2; padding: 6px 0; background: var(--flaeche); border-bottom: 1px solid var(--rand); }
+.f-spalten div { display: grid; }
+.f-band { padding: 8px 0 12px; border-bottom: 1px dashed var(--rand); }
+.f-band h3 { margin: 4px 0 8px; font-size: 15px; }
+.f-raster { row-gap: 10px; align-items: start; }
+.f-knoten { position: relative; z-index: 1; display: grid; gap: 3px; background: var(--bg); border: 1px solid var(--rand);
+  border-radius: 8px; padding: 8px; font-size: 13px; }
+.f-knoten.offen { border-color: var(--akzent); }
+.f-knoten.teil { border-color: #2f6f5a; border-style: dashed; }
+.f-knoten.fertig { border-color: #2f6f5a; background: #10261f; }
+.f-knoten.zu { opacity: .7; }
+.f-knoten .zeile1 { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
+.f-linien { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; z-index: 0; }
+.f-linien path { fill: none; stroke: #5a6694; stroke-width: 2; stroke-dasharray: 5 4; }
+.f-linien path.fertig { stroke: #3fa37f; stroke-dasharray: none; }

@@ -183,6 +183,13 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     liegt im Nebel. Das Gelände wird aus dem Seed berechnet. ❓ Geländearten See, Ebene, Wald, Hügel, Gebirge
     (Vorschlag von Claude); das Feld der Hauptsiedlung ist immer Ebene. Knopf „Kontinent“ oben, zurück über „Siedlung“
     oder das Haus.
+28. **Erkundungstrupps** (Lutz, 22.12.2026, Konzept docs/kontinent.md): neue Forschung „Erkundungstrupps“ (Kolonielabor,
+    Stufe 2 im Baum, braucht K4) schaltet das Expeditionszentrum frei (nur einmal, 1 Trupp je Stufe, höchstens 5).
+    Trupp ausbilden: 300 Ferrit + 100 Stahl, 20 Minuten. ❓ Ausbildung einer nach dem anderen. Reise nur zu Feldern im Nebel,
+    die an erkundetes Gebiet grenzen: 1 Stunde und 100 Nahrung + 100 Wasser je Feld Entfernung, unterwegs fehlen
+    5 Arbeitskräfte (❓ Losschicken nur, wenn 5 frei sind; die Zahl ist eine Regel und leicht änderbar).
+    Risiko: 15 % später zurück (❓ 50 % länger), 2 % (Nachbarfeld) bis 4 % (Ring 4) Trupp verloren, dann bleibt das Feld im
+    Nebel. Danach ein kurzer Bericht. Noch nicht dabei: Funde, Höhlen (Schritt 3), Geländefahrzeuge und Sicherheitsausrüstung.
 
 ## Später (Lutz, 21.12.2026)
 

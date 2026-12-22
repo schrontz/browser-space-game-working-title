@@ -179,3 +179,7 @@ button.mini { min-height: 26px; padding: 2px 8px; font-size: 12px; }
 .k-feld.gewaehlt polygon { stroke: var(--akzent); stroke-width: 4; }
 .k-nebel { fill: #5a6694; font-size: 20px; text-anchor: middle; pointer-events: none; }
 .k-siedlung { font-size: 24px; text-anchor: middle; pointer-events: none; }
+.k-feld.erreichbar polygon { stroke: #5a6694; }
+.k-liste { margin: 4px 0 10px; padding-left: 18px; }
+.k-liste li { margin: 2px 0; }
+.k-liste li.warnung { color: var(--warn, #e2725b); }

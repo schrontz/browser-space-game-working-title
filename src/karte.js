@@ -20,8 +20,11 @@
   const KLICK_TOLERANZ = 5;   // Pixel: weniger Bewegung gilt als Klick, nicht als Ziehen
 
   const FARBE = {
-    frei: 0x1a2240, freiHover: 0x2b3866, gesperrt: 0x0f1428, gewaehlt: 0x4fc1c6, rand: 0x2a355c
+    frei: 0x1a2240, freiHover: 0x2b3866, gesperrt: 0x0f1428, gewaehlt: 0x4fc1c6, rand: 0x2a355c,
+    strom: 0x3b3820, pfad: 0x2c6b5a, mast: 0xd97706, mastAus: 0x6b6b75, leitung: 0xf59e0b
   };
+  // Wege: Weg, Straße, Magnetbahn
+  const WEG_FARBE = [null, 0x7a6545, 0x5c6068, 0x4a5a8a];
 
   // Kachel (q, r) → Mittelpunkt in der Welt. Gleiche Anordnung wie die bisherige Draufsicht.
   const weltPunkt = (q, r) => [GROESSE * WURZEL3 * (q + r / 2), GROESSE * 1.5 * r];
@@ -119,6 +122,14 @@
 
       const proKachel = {}, vorkommen = {}, imAuftrag = {};
       daten.gebaeude.forEach((g) => (proKachel[g.q + ',' + g.r] = g));
+      // Stromtrassen und Wege
+      const nz = daten.netz || {};
+      const netzFeld = {};
+      (nz.felder || []).forEach((f) => (netzFeld[f.q + ',' + f.r] = f));
+      const strom = new Set(nz.strom || []), verbunden = new Set(nz.trassen_verbunden || []);
+      const pfad = new Set((daten.pfad || []).map((k) => k.q + ',' + k.r));
+      const ohneStrom = new Set(daten.ohneStrom || []);
+      const masten = {};
       (daten.vorkommen || []).forEach((v) => (vorkommen[v.q + ',' + v.r] = v.rohstoff));
       (daten.auftraege || []).forEach((a) => (imAuftrag[a.gebaeude_id] = imAuftrag[a.gebaeude_id] || a));
       // Sechseck-Prisma: Spitze zeigt nach +z, passt zur Anordnung in weltPunkt().
@@ -134,10 +145,19 @@
           const schluessel = q + ',' + r;
           const istGewaehlt = daten.gewaehlt && daten.gewaehlt.q === q && daten.gewaehlt.r === r;
 
-          const kachel = new THREE.Mesh(kachelForm, new THREE.MeshLambertMaterial({ color: kachelFarbe(gesperrt, istGewaehlt, schluessel) }));
+          // Eigene Farbe: Weg, geplante Strecke oder (in der Netz-Ansicht) Strom
+          const nf = netzFeld[schluessel];
+          let basis;
+          if (!gesperrt && nf && nf.weg) basis = WEG_FARBE[nf.weg];
+          else if (!gesperrt && daten.netzAnsicht && strom.has(schluessel)) basis = FARBE.strom;
+          if (!gesperrt && pfad.has(schluessel)) basis = FARBE.pfad;
+          const ud = { q, r, gesperrt, schluessel, istGewaehlt, kachel: true };
+          if (basis !== undefined) ud.farbe = basis;
+          const kachel = new THREE.Mesh(kachelForm, new THREE.MeshLambertMaterial({
+            color: basis !== undefined ? feldFarbe(ud, schluessel) : kachelFarbe(gesperrt, istGewaehlt, schluessel) }));
           const hoehe = gesperrt ? -0.12 : 0;
           kachel.position.set(x, hoehe, z);
-          kachel.userData = { q, r, gesperrt, schluessel, istGewaehlt, kachel: true };
+          kachel.userData = ud;
           gruppe.add(kachel);
           kacheln[schluessel] = kachel;
 
@@ -146,15 +166,51 @@
           gruppe.add(linie);
 
           const g = proKachel[schluessel];
-          if (g) gebaeudeKlotz(g, imAuftrag[g.id], x, z);
+          if (g) gebaeudeKlotz(g, imAuftrag[g.id], x, z, ohneStrom.has(g.id));
+          if (nf && nf.trasse && !gesperrt) masten[schluessel] = mast(nf, q, r, x, z, !!g, verbunden.has(schluessel));
+          if (g && g.typ === 'arche') masten[schluessel] = { spitze: new THREE.Vector3(x, 1.2, z), an: true, arche: true };
           const vk = vorkommen[schluessel];
           if (vk && !gesperrt) vorkommenMarke(vk, x, z);
           const bs = daten.beschriftung && daten.beschriftung[schluessel];
           if (bs && !gesperrt && !g) gehaltMarke(bs, x, z);
         }
       }
+      leitungen(masten);
       gruppe.updateMatrixWorld(true); // sofort klickbar, nicht erst nach dem nächsten Bild
       neuZeichnen = true;
+    }
+
+    // Strommast einer Trasse. Steht ein Gebäude auf der Kachel, rückt der Mast an den Rand.
+    function mast(nf, q, r, x, z, mitGebaeude, an) {
+      const h = nf.trasse >= 2 ? 1.3 : 0.9;
+      const mx = mitGebaeude ? x + 0.62 : x, mz = mitGebaeude ? z - 0.36 : z;
+      const boden = KACHEL_HOEHE / 2;
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, h, 6),
+        new THREE.MeshLambertMaterial({ color: an ? FARBE.mast : FARBE.mastAus }));
+      m.position.set(mx, boden + h / 2, mz);
+      m.userData = { q, r, gesperrt: false };
+      gruppe.add(m);
+      const quer = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.04, 0.04), m.material);
+      quer.position.set(mx, boden + h - 0.06, mz);
+      quer.userData = m.userData;
+      gruppe.add(quer);
+      return { spitze: new THREE.Vector3(mx, boden + h - 0.06, mz), an };
+    }
+    // Leitungen zwischen benachbarten Masten (und zur Arche)
+    function leitungen(masten) {
+      const punkte = [], aus = [];
+      Object.entries(masten).forEach(([k, m]) => {
+        const [q, r] = k.split(',').map(Number);
+        [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]].forEach(([dq, dr]) => {
+          const k2 = (q + dq) + ',' + (r + dr), m2 = masten[k2];
+          if (!m2 || k2 < k) return; // jedes Paar nur einmal
+          (m.an && m2.an ? punkte : aus).push(m.spitze, m2.spitze);
+        });
+      });
+      [[punkte, FARBE.leitung], [aus, FARBE.mastAus]].forEach(([p, farbe]) => {
+        if (!p.length) return;
+        gruppe.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(p), new THREE.LineBasicMaterial({ color: farbe })));
+      });
     }
 
     // ---------- Kontinent ----------
@@ -221,7 +277,7 @@
     }
 
     // Platzhalter: ein Klotz pro Gebäude. Höhe wächst mit der Stufe, Farbe wie in der Draufsicht.
-    function gebaeudeKlotz(g, auftrag, x, z) {
+    function gebaeudeKlotz(g, auftrag, x, z, ohneStrom) {
       const [kurz, farbe] = (daten.aussehen && daten.aussehen[g.typ]) || [g.name, '#888888'];
       const istArche = g.typ === 'arche';
       const stufe = Math.max(g.stufe, 0);
@@ -247,12 +303,12 @@
       }
 
       const el = document.createElement('div');
-      el.className = 'schild';
+      el.className = 'schild' + (ohneStrom && !geplant ? ' ohne-strom' : '');
       el.innerHTML = '<b></b><small></small>';
       el.firstChild.textContent = kurz;
       el.lastChild.textContent = geplant
         ? (auftrag && auftrag.bau_ende ? 'im Bau' : 'geplant')
-        : 'Stufe ' + g.stufe + (auftrag ? ' ↑' : '');
+        : 'Stufe ' + g.stufe + (auftrag ? ' ↑' : '') + (ohneStrom ? ' · kein Strom' : '');
       schildEbene.appendChild(el);
       schilder.push({ el, pos: new THREE.Vector3(x, boden + hoehe + 0.15, z) });
     }

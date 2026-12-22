@@ -226,4 +226,11 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
 - Erschöpfung: Der Gehalt einer Kachel nimmt beim Abbauen ab (vorgemerkt von Lutz, 21.12.2026).
 
 ## Offen
-
+34. **Kontinent isometrisch und mit eigener Form** (Wunsch von Lutz nach dem ersten Test, 22.12.2026): Die Kontinentkarte
+    ist jetzt 3D wie die Siedlung (ziehen = drehen, Mausrad oder zwei Finger = zoomen). Jeder Kontinent hat aus dem Seed
+    eine eigene, meist langgestreckte Form mit unregelmäßiger Küste. ❓ Etwa 75 Felder (63 bis 87), 1,5- bis 2,5-mal so
+    lang wie breit. Die Hauptsiedlung und ihre Nachbarn gehören immer dazu. Bestehende Spielstände bekommen die neue Form,
+    erkundete Felder, Siedlungen und Ziele unterwegs bleiben dabei erhalten. Das Verlust-Risiko eines Trupps steigt jetzt
+    bis zum äußersten möglichen Feld (8 Felder) auf 4 %, auf 4 Felder Entfernung sind es knapp 3 %.
+35. **Forschungsbaum kompakter**: In den Kästen stehen nur noch Name, Stand und der Knopf. Beschreibung, Kosten, Dauer,
+    Bedarf und Voraussetzungen erscheinen im Hinweis am Mauszeiger, am Handy beim Antippen des Kastens.

@@ -80,7 +80,7 @@ input { font: inherit; font-size: 16px; width: 100%; padding: 10px; border-radiu
 button[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
 
 /* Hinweis am Mauszeiger */
-.hinweis { position: fixed; z-index: 6000; max-width: 280px; padding: 8px 10px; border-radius: 8px;
+.hinweis { position: fixed; z-index: 6000; max-width: 280px; white-space: pre-line; padding: 8px 10px; border-radius: 8px;
   background: #222b4d; color: var(--text); border: 1px solid var(--rand); font-size: 13px;
   white-space: pre-line; pointer-events: none; box-shadow: 0 4px 16px #0008; }
 .hinweis.fehlt { border-color: var(--rot); }
@@ -149,15 +149,16 @@ button.mini { min-height: 26px; padding: 2px 8px; font-size: 12px; }
 
 /* Forschung als Skilltree: Spalten = Stufe im Baum, Bänder = Labore, Linien = Voraussetzungen */
 .f-baum-rahmen { overflow-x: auto; margin-top: 8px; }
-.f-baum { position: relative; min-width: 940px; }
+.f-baum { position: relative; min-width: 820px; }
 .f-spalten, .f-raster { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: 34px; }
 .f-spalten { position: sticky; top: 0; z-index: 2; padding: 6px 0; background: var(--flaeche); border-bottom: 1px solid var(--rand); }
 .f-spalten div { display: grid; }
 .f-band { padding: 8px 0 12px; border-bottom: 1px dashed var(--rand); }
 .f-band h3 { margin: 4px 0 8px; font-size: 15px; }
-.f-raster { row-gap: 10px; align-items: start; }
+.f-raster { row-gap: 8px; align-items: start; }
 .f-knoten { position: relative; z-index: 1; display: grid; gap: 3px; background: var(--bg); border: 1px solid var(--rand);
-  border-radius: 8px; padding: 8px; font-size: 13px; }
+  border-radius: 8px; padding: 6px 8px; font-size: 13px; cursor: help; }
+.f-knoten .mini-knopf { min-height: 28px; padding: 2px 8px; margin-top: 2px; font-size: 12px; }
 .f-knoten.offen { border-color: var(--akzent); }
 .f-knoten.teil { border-color: #2f6f5a; border-style: dashed; }
 .f-knoten.fertig { border-color: #2f6f5a; background: #10261f; }
@@ -170,22 +171,13 @@ button.mini { min-height: 26px; padding: 2px 8px; font-size: 12px; }
 .umschalter.leistung button { flex: 1; padding: 6px 2px; font-size: 13px; }
 
 /* Kontinent: große Sechseck-Felder, unerkundete im Nebel */
-.kontinent { width: 100%; height: 100%; min-height: 360px; max-height: 80vh; display: grid; place-items: center; padding: 12px; box-sizing: border-box; }
-.kontinent svg { width: 100%; height: 100%; max-height: 78vh; }
-.k-feld { cursor: pointer; }
-.k-feld polygon { stroke: #0b1020; stroke-width: 3; }
-.k-feld.nebel polygon { fill-opacity: .9; }
-.k-feld:hover polygon { stroke: var(--leise); }
-.k-feld.gewaehlt polygon { stroke: var(--akzent); stroke-width: 4; }
-.k-nebel { fill: #5a6694; font-size: 20px; text-anchor: middle; pointer-events: none; }
-.k-siedlung { font-size: 24px; text-anchor: middle; pointer-events: none; }
-.k-feld.erreichbar polygon { stroke: #5a6694; }
+.k-symbol { position: absolute; left: 0; top: 0; font-size: 22px; pointer-events: none; text-shadow: 0 1px 3px #000; }
+.k-frage { position: absolute; left: 0; top: 0; font-size: 14px; font-weight: 700; color: #6c78a8; pointer-events: none; }
 .k-liste { margin: 4px 0 10px; padding-left: 18px; }
 .k-liste li { margin: 2px 0; }
 .k-liste li.warnung { color: var(--warn, #e2725b); }
 .k-hoehle { margin: 6px 0 10px; padding: 8px 10px; border: 1px solid var(--akzent); border-radius: 8px; font-size: 14px; line-height: 1.4; }
 .k-hoehle button { margin-top: 6px; }
-.k-platz { font-size: 16px; text-anchor: middle; pointer-events: none; opacity: .85; }
 .t-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 12px; }
 .t-form select, .t-form input { padding: 6px; border-radius: 6px; border: 1px solid var(--rand); background: var(--bg); color: inherit; }
 .t-form input[name="menge"] { width: 7em; }

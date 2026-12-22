@@ -580,17 +580,23 @@
           const zustand = x.stufe >= x.hoechststufe ? 'fertig' : x.stufe > 0 ? 'teil' : !x.sperre ? 'offen' : 'zu';
           const stand_ = stufen ? `${x.stufe}/${x.hoechststufe}` : (x.stufe ? '✓' : '');
           const imAuftrag = f.auftraege.filter((a) => a.forschung === x.id);
-          let k = `<div class="f-knoten ${zustand}" data-knoten="${esc(x.id)}" style="grid-column:${sp + 1};grid-row:${zeile}">` +
-            `<div class="zeile1"><b>${esc(x.name)}</b><small class="leise">${esc(stand_)}</small></div>` +
-            `<small class="leise">${esc(x.beschreibung)}${x.wirkung_aktiv ? '' : ' (Wirkung kommt später)'}</small>`;
-          if (imAuftrag.length) k += `<small class="plus">${imAuftrag.some((a) => a.ende != null) ? 'wird gerade erforscht' : 'wartet in der Warteliste'}</small>`;
-          const fremd = x.voraussetzungen.filter((v) => !liste.some((y) => y.id === v.id));
-          if (fremd.length) k += '<small class="leise">Braucht auch: ' + fremd.map((v) => `<span class="${v.fertig ? 'plus' : 'minus'}">${esc(v.name)}</span>`).join(', ') + '</small>';
+          // Kompakt: Name, Stand und Knopf. Alles Weitere steht im Hinweis (Maus drüber oder antippen).
+          const status = imAuftrag.length ? (imAuftrag.some((a) => a.ende != null) ? 'wird gerade erforscht' : 'wartet in der Warteliste') : '';
+          const details = [x.beschreibung + (x.wirkung_aktiv ? '' : ' (Wirkung kommt später)')];
+          if (x.voraussetzungen.length) details.push('Braucht: ' + x.voraussetzungen.map((v) => v.name + (v.fertig ? ' ✓' : ' ✗')).join(', '));
           if (x.naechste) {
             const n = x.naechste;
-            k += `<small class="leise">${stufen ? 'Stufe ' + n.stufe + ': ' : ''}${zahl(n.punkte)} Punkte, ${esc(kostenText(n.kosten))} · ${dauer(n.dauer / stand.zeitfaktor)}</small>` +
-              (n.bedarf ? `<small class="leise">${esc(bedarfText(n.bedarf))}</small>` : '') +
-              `<button class="mini-knopf" data-forschen="${esc(x.id)}"${knopfAttr(pruefeForschung(x))}>${imAuftrag.length ? 'Nächste Stufe einreihen' : 'Erforschen'}</button>`;
+            details.push(`${stufen ? 'Stufe ' + n.stufe + ': ' : 'Kosten: '}${zahl(n.punkte)} Punkte, ${kostenText(n.kosten)}`);
+            details.push('Dauer: ' + dauer(n.dauer / stand.zeitfaktor));
+            if (n.bedarf) details.push(bedarfText(n.bedarf));
+          } else if (x.stufe >= x.hoechststufe) details.push('Fertig erforscht.');
+          if (x.sperre && x.stufe < x.hoechststufe) details.push(x.sperre);
+          if (status) details.push(status.charAt(0).toUpperCase() + status.slice(1) + '.');
+          let k = `<div class="f-knoten ${zustand}" data-knoten="${esc(x.id)}" data-hinweis="${esc(details.join('\n'))}" style="grid-column:${sp + 1};grid-row:${zeile}">` +
+            `<div class="zeile1"><b>${esc(x.name)}</b><small class="leise">${esc(stand_)}</small></div>`;
+          if (status) k += `<small class="plus">${status}</small>`;
+          if (x.naechste) {
+            k += `<button class="mini-knopf" data-forschen="${esc(x.id)}"${knopfAttr(pruefeForschung(x))}>${imAuftrag.length ? 'Nächste Stufe' : 'Erforschen'}</button>`;
           }
           return k + '</div>';
         }).join('');
@@ -699,7 +705,6 @@
     ansicht = 'kontinent'; kFeld = null;
     $('kontinent').hidden = false; $('karte').hidden = true; $('auftraege').hidden = true;
     $('btn-kontinent').textContent = 'Siedlung';
-    $('kontinent').innerHTML = '<p class="leise" style="padding:16px">Kontinent wird geladen …</p>';
     zeichnePanel();
     const { data, error } = await db.rpc('spiel_kontinent');
     if (error) { fehler(error.message); return; }
@@ -735,34 +740,31 @@
     return html;
   }
 
+  // Isometrische Kontinentkarte (src/karte.js), wird beim ersten Öffnen angelegt
+  let kKarte = null;
+  const GELAENDE_HOEHE = { See: 0.12, Ebene: 0.25, Wald: 0.3, 'Hügel': 0.5, Gebirge: 0.6 };
   function zeichneKontinent() {
     if (!kontinent) return;
-    const R = 40, w = Math.sqrt(3) * R;   // spitze Sechsecke oben
-    const px = (f) => ({ x: w * (f.x + f.y / 2), y: 1.5 * R * f.y });
-    const ecken = (c) => [0, 1, 2, 3, 4, 5].map((i) => {
-      const wi = Math.PI / 180 * (60 * i - 30);
-      return `${(c.x + (R - 1.5) * Math.cos(wi)).toFixed(1)},${(c.y + (R - 1.5) * Math.sin(wi)).toFixed(1)}`;
-    }).join(' ');
-    const rad = kontinent.radius, gr = w * (rad + 1), ho = 1.5 * R * rad + R;
-    let svg = `<svg viewBox="${-gr} ${-ho} ${2 * gr} ${2 * ho}" role="img" aria-label="Kontinent">`;
+    if (!kKarte) kKarte = window.IsoKarte.erstelle($('kontinent'), kontinentKlick);
     const reisen = (stand.expedition || {}).reisen || [];
-    kontinent.felder.forEach((f) => {
-      const c = px(f), gewaehlt = kFeld && kFeld.x === f.x && kFeld.y === f.y;
+    const felder = kontinent.felder.map((f) => {
       const unterwegs = reisen.some((e) => e.x === f.x && e.y === f.y);
       const frage = reisen.some((e) => e.x === f.x && e.y === f.y && e.hoehle && !e.entscheidung);
       const kapselZiel = ((stand.expedition || {}).kapseln || []).some((k) => k.ende != null && k.x === f.x && k.y === f.y);
-      const farbe = f.bekannt ? GELAENDE_FARBE[f.gelaende] || '#555' : '#1a2140';
-      svg += `<g class="k-feld ${f.bekannt ? 'bekannt' : 'nebel'} ${f.reise ? 'erreichbar' : ''} ${gewaehlt ? 'gewaehlt' : ''}" data-kx="${f.x}" data-ky="${f.y}">` +
-        `<polygon points="${ecken(c)}" fill="${farbe}"/>` +
-        (f.siedlung ? `<text x="${c.x}" y="${c.y + 6}" class="k-siedlung">🏠</text>`
-          : frage ? `<text x="${c.x}" y="${c.y + 7}" class="k-siedlung">❗</text>`
-          : kapselZiel ? `<text x="${c.x}" y="${c.y + 7}" class="k-siedlung">🚀</text>`
-          : f.platz ? `<text x="${c.x}" y="${c.y + 7}" class="k-platz">⛺</text>`
-          : f.reich ? `<text x="${c.x}" y="${c.y + 7}" class="k-platz">💎</text>`
-          : unterwegs ? `<text x="${c.x}" y="${c.y + 7}" class="k-siedlung">🧭</text>`
-          : f.bekannt ? '' : `<text x="${c.x}" y="${c.y + 6}" class="k-nebel">?</text>`) + '</g>';
+      return {
+        x: f.x, y: f.y, nebel: !f.bekannt, erreichbar: !!f.reise, gelaende: f.gelaende,
+        farbe: f.bekannt ? GELAENDE_FARBE[f.gelaende] || '#555555' : '#1a2140',
+        hoehe: f.bekannt ? GELAENDE_HOEHE[f.gelaende] || 0.25 : 0.2,
+        symbol: f.siedlung ? '🏠' : frage ? '❗' : kapselZiel ? '🚀' : f.platz ? '⛺' : f.reich ? '💎' : unterwegs ? '🧭' : f.bekannt ? '' : '?'
+      };
     });
-    $('kontinent').innerHTML = svg + '</svg>';
+    kKarte.zeichne({ felder, gewaehlt: kFeld ? { q: kFeld.x, r: kFeld.y } : null });
+  }
+  function kontinentKlick(k) {
+    const f = k && kontinent.felder.find((x) => x.x === k.q && x.y === k.r);
+    if (!f) return;
+    if (kFeld && kFeld.x === f.x && kFeld.y === f.y && f.siedlung) { zurSiedlung(f.ort); return; }
+    kFeld = { x: f.x, y: f.y }; zeichneKontinent(); zeichnePanel();
   }
   function kontinentPanel() {
     if (!kontinent) return '<h2>Kontinent</h2><p class="leise">Wird geladen …</p>';
@@ -774,7 +776,7 @@
     let html = `<h2>Kontinent</h2><p class="leise">${(stand.siedlungen || []).length} von ${ex.siedlungen_max || 4} Siedlungen · ` +
       `Kacheln ${zahl(kach.genutzt)} von ${zahl(kach.max)} vergeben.</p>` +
       `<p class="leise">${bekannt} von ${kontinent.felder.length} Feldern bekannt. ` +
-      'Felder mit hellem Rand kann ein Erkundungstrupp erreichen.</p>';
+      'Felder mit hellem Rand kann ein Erkundungstrupp erreichen. Ziehen dreht die Karte, Mausrad oder zwei Finger zoomen.</p>';
     const f = kFeld && kontinent.felder.find((x) => x.x === kFeld.x && x.y === kFeld.y);
     if (f) {
       const reise = ex.reisen.find((e) => e.x === f.x && e.y === f.y);
@@ -792,7 +794,6 @@
           `<button data-kapsel="${f.x},${f.y}" ${grund ? 'disabled' : ''}>Siedlung gründen (Kapsel schicken)</button>` +
           (grund ? `<p class="leise">${grund}</p>` : '');
       } else if (f.bekannt) html += '<p class="leise">Erkundetes Feld.</p>';
-      if (f.bekannt && f.reich) html += `<p class="leise">Reiche Lage: ${esc(f.reich)}. Eine Siedlung hier fördert davon mehr.</p>`;
       else if (reise) html += `<p class="leise" data-krest="${reise.id}">Ein Trupp ist unterwegs · zurück in ${dauer((reise.ende - jetzt) / stand.zeitfaktor)}</p>` + hoehleHtml(reise, ex);
       else if (f.reise) {
         const r = f.reise;
@@ -805,6 +806,7 @@
         html += `<button data-expedition="${f.x},${f.y}" ${grund ? 'disabled' : ''}>Trupp losschicken</button>` +
           (grund ? `<p class="leise">${grund}</p>` : '');
       } else html += '<p class="leise">Liegt im Nebel. Trupps erreichen nur Felder, die an erkundetes Gebiet grenzen.</p>';
+      if (f.bekannt && f.reich) html += `<p class="leise">Reiche Lage: ${esc(f.reich)}. Eine Siedlung hier fördert davon mehr.</p>`;
     } else html += '<p class="leise">Tippe auf ein Feld. Tippe zweimal auf das Haus, um zur Siedlung zurückzukehren.</p>';
     // Expeditionszentrum und Trupps
     html += '<h3>Erkundungstrupps</h3>';
@@ -862,13 +864,6 @@
   }
 
   $('btn-kontinent').addEventListener('click', () => (ansicht === 'kontinent' ? schliesseKontinent() : oeffneKontinent()));
-  $('kontinent').addEventListener('click', (e) => {
-    const g = e.target.closest('[data-kx]');
-    if (!g) return;
-    const f = kontinent.felder.find((x) => x.x === +g.dataset.kx && x.y === +g.dataset.ky);
-    if (kFeld && kFeld.x === f.x && kFeld.y === f.y && f.siedlung) { zurSiedlung(f.ort); return; }
-    kFeld = { x: f.x, y: f.y }; zeichneKontinent(); zeichnePanel();
-  });
 
   // ---------- Hinweis am Mauszeiger ----------
   let hinweisZiel = null;
@@ -886,6 +881,12 @@
     clearTimeout(zeigeHinweis.t);
     if (kurz) zeigeHinweis.t = setTimeout(() => { h.hidden = true; hinweisZiel = null; }, 3500);
   }
+  // Am Handy gibt es kein Drüberfahren: Antippen einer Forschung zeigt ihren Hinweis, Tippen woanders schließt ihn
+  document.addEventListener('click', (e) => {
+    const knoten = e.target.closest && e.target.closest('.f-knoten');
+    if (knoten && !e.target.closest('button')) { zeigeHinweis(knoten, e.clientX, e.clientY, false); return; }
+    if (hinweisZiel && hinweisZiel.classList.contains('f-knoten') && !e.target.closest('button')) zeigeHinweis(null);
+  });
   document.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
     const el = e.target.closest && e.target.closest('[data-hinweis]');

@@ -1,0 +1,168 @@
+# Testversion (Montag, 22.12.2026)
+
+> Minimalversion, um das Zusammenspiel einmal auszuprobieren. Umfang laut Lutz' Vorschlag in
+> `docs/baukosten.md` (PR #42): Arche, Rohstoffgebäude Stufe 0, Wohngebäude, Lager, Kachelfeld, Zeitbeschleuniger.
+> Erweitert am 21.12.2026 (Lutz): Bauliste, Abriss, Arche-Ausbau, rohstoffreiche Felder, Priorisierung.
+> **Noch nicht drin:** Umwelt, Forschung, Wasseraufbereitung, echte Grafik (die isometrische Karte zeigt nur
+> Platzhalter-Klötzchen, #44).
+
+## So startest du sie
+
+1. Den Branch dieses Pull Requests herunterladen: auf GitHub im PR oben auf den Branch-Namen tippen,
+   dann **Code → Download ZIP**. Entpacken.
+2. `index.html` im Browser öffnen (Doppelklick genügt, am besten am PC).
+3. Mit E-Mail und Passwort ein Konto anlegen. Supabase schickt eine Bestätigungs-Mail; den Link darin anklicken
+   (die Seite, die sich danach öffnet, darf einen Fehler zeigen, das Konto ist trotzdem bestätigt).
+   Dann in der Testversion einloggen.
+4. Spielen: auf eine Kachel tippen → Gebäude wählen. Karte bedienen: mit der Maus ziehen = drehen und neigen,
+   Mausrad = zoomen, rechte Maustaste (oder Shift) ziehen = verschieben. Am Handy: ein Finger dreht, zwei Finger zoomen.
+   Oben rechts die Zeit auf 10× oder 100× stellen.
+   Im Menü ⋯ kann man das Spiel neu starten.
+
+Seit 21.12.2026 läuft sie auch über GitHub Pages.
+
+## Wie es technisch funktioniert
+
+- **Browser** (`index.html`, `src/`): zeigt nur an und schickt Wünsche („baue Windrad auf Kachel 1,0“).
+  Die Karte zeichnet `src/karte.js` mit der 3D-Bibliothek three.js (wird beim Start aus dem Netz geladen).
+- **Supabase-Datenbank** (`supabase/migrations/`): speichert den Spielstand und rechnet alles.
+  Wer das Spiel öffnet, bekommt den Stand anhand der Uhrzeit ausgerechnet (Wartezeiten als Zeitstempel).
+  Jeder Spieler sieht nur seine eigenen Daten (RLS).
+- Die Zahlen kommen aus `docs/baukosten.json` (PR #42). Wenn sich dort etwas ändert, muss die Tabelle
+  `gebaeude_typen` in der Datenbank mit einer neuen Migration angepasst werden.
+
+## Annahmen für den Test (von Claude, bitte im Call prüfen)
+
+Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles hier ist leicht änderbar.
+
+1. **Arche:** steht auf der Mittelkachel, bringt 5 Bewohner und 5.000 Lagerplatz je Rohstoff
+   (Vorschlag aus `gebaeude.md` und `baukosten.md`). Ausbau siehe Punkt 10.
+2. **Startvorrat:** wie in `baukosten.json`, Kohle 0.
+3. **Bauliste** (Lutz): 2 Aufträge laufen gleichzeitig, 5 warten. ❓ Kosten werden beim Einreihen abgezogen,
+   Abbrechen gibt alles zurück. Ein Gebäude wird nie doppelt gleichzeitig ausgebaut; man kann nur den letzten
+   Auftrag eines Gebäudes abbrechen. Während eines Ausbaus läuft das Gebäude auf der alten Stufe weiter.
+4. **Arbeitskräfte:** Reichen die Bewohner nicht, laufen alle Gebäude mit demselben Anteil
+   (z. B. 5 Bewohner für 9 Arbeitsplätze → alle mit 56 %).
+   **Priorisierung** (Lutz, wahlweise): ❓ Jedes Gebäude hat Vorrang hoch, normal oder niedrig (Standard normal).
+   Arbeitskräfte und Energie gehen zuerst an „hoch“, dann „normal“, dann „niedrig“. Achtung: Auch Windrad und
+   Kraftwerk brauchen Arbeitskräfte. Stehen sie auf „niedrig“, fehlt am Ende die Energie.
+5. **Energie:** Reicht sie nicht, laufen alle Verbraucher anteilig. Es zählt der schlechtere Wert aus Energie und
+   Arbeitskräften (Regel aus `gebaeude.md`). Wohngebäude und Lager brauchen Energie, wirken aber immer voll.
+6. **Fehlt Kohle oder Wasser**, laufen Kohlekraftwerk und Treibhaus nur so weit, wie gerade nachgefördert wird.
+7. **Lagerplatz gilt für jeden Rohstoff einzeln** und für alle Rohstoffe gleich (auch Wasser, Nahrung, Kohle).
+   Ist ein Lager voll, geht weitere Förderung verloren.
+8. **Kacheln:** 3 Ringe (37 Kacheln) bebaubar, der nächste Ring ist als Ausblick ausgegraut. Jedes Gebäude belegt
+   eine Kachel.
+9. **Zeitbeschleuniger** 1×, 10×, 100× gilt pro Spieler und bleibt gespeichert, auch wenn man das Spiel schließt.
+10. **Arche-Ausbau** (Lutz): ❓ jede Stufe bringt einen neuen Ring, bis Stufe 6 (= 8 Ringe). Kosten Stufe 2:
+    1.000 Ferrit, 1.000 Gestein, 500 Quarzit, danach × 1,5 pro Stufe; Bauzeit nach der normalen Formel.
+    Lagerplatz und Bewohner der Arche bleiben gleich.
+11. **Abriss** (Lutz): ❓ sofort, 50 % der Kosten der aktuellen Stufe zurück. Nicht die Arche, nicht während
+    eines Bauauftrags für das Gebäude.
+12. **Rohstoffreiche Felder** (Lutz): ❓ zufällig verteilt für Ferrit, Quarzit, Gestein, Kohle und Wasser, je 2 in
+    den ersten 3 Ringen und je 1 in jedem neuen Ring. Das passende Fördergebäude bringt dort +50 %.
+    Andere Gebäude dürfen dort auch stehen.
+13. **Grundindustrie** (Lutz, 21.12.2026). Werte pro Stunde auf Stufe 1, steigen wie alle Gebäude:
+
+    | Gebäude | Braucht | Macht | Energie / Arbeiter | Kosten Stufe 1 | Freigeschaltet durch |
+    |---|---|---|---|---|---|
+    | Stahlwerk | 100 Ferrit + 50 Kohle | 50 Stahl | −60 / 8 | 400 Ferrit, 300 Gestein, 100 Quarzit | Ferritmine Stufe 3 |
+    | Betonmischwerk | 100 Gestein + 50 Wasser | 75 Beton | −30 / 5 | 300 Ferrit, 200 Gestein | Steinbruch Stufe 3 |
+    | Glashütte | 100 Quarzit | 50 Glas | −50 / 5 | 300 Ferrit, 200 Gestein, 100 Quarzit | Quarzitbohrer Stufe 3 |
+    | Gasförderung | – | 150 Gas | −30 / 5 | 300 Ferrit, 150 Gestein | Kohlemine Stufe 3 |
+    | Gaskraftwerk | 100 Gas | +200 Energie | – / 4 | 500 Ferrit, 300 Gestein, 200 Quarzit | Gasförderung Stufe 1 |
+    | Gastank | – | 500 Platz für Gas | – | 300 Ferrit, 100 Quarzit | Kohlemine Stufe 3 ❓ |
+
+    - **Gas** braucht eigene Felder (wie die anderen Vorkommen: 2 in den ersten 3 Ringen, 1 je neuem Ring) und lagert
+      nur im **Gastank**. Die Arche hat keinen Gas-Platz. Die Gasförderung geht nur auf einem Gas-Feld und bekommt
+      dort keinen zusätzlichen Bonus.
+    - **Ab Stufe 4** kosten alle Grundgebäude zusätzlich Stahl (10 % ihrer Ferrit-Kosten), das Wohngebäude
+      zusätzlich Beton (10 % der Gestein-Kosten) und das Treibhaus Glas (10 % der Quarzit-Kosten).
+    - ❓ Der Gastank wird zusammen mit der Gasförderung freigeschaltet.
+14. **Verbrauch der Bewohner** (Lutz, 21.12.2026): Jeder Bewohner (auch die 5 aus der Arche) braucht pro Stunde
+    8 Nahrung und 10 Wasser (aus `gebaeude.md`: 0,4 und 0,5 pro Zyklus à 3 Minuten). Bei Mangel arbeiten nur
+    entsprechend weniger Bewohner (halbe Nahrung → 50 % der Arbeitskräfte). Zufriedenheit und Abwandern kommen später.
+15. **Gebäude umziehen** (Lutz): sofort auf eine freie Kachel, kostet 25 % der Baukosten der aktuellen Stufe.
+    Nicht die Arche, nicht während eines Bauauftrags. Gebäude, die ein Vorkommen-Feld brauchen, nur auf ihr Feld.
+16. **Stufe 2** (Lutz). Werte pro Stunde auf Stufe 1:
+
+    | Gebäude | Braucht | Macht | Energie / Arbeiter | Kosten Stufe 1 | Freigeschaltet durch |
+    |---|---|---|---|---|---|
+    | Ölbohrturm (nur Öl-Feld) | – | 120 Öl | −40 / 6 | 500 Ferrit, 300 Gestein, 50 Stahl | Gasförderung Stufe 3 |
+    | Seltene-Erden-Mine (nur SE-Feld) | – | 60 Seltene Erden | −50 / 8 | 600 Ferrit, 300 Gestein, 50 Stahl | Quarzitbohrer Stufe 5 |
+    | Kunststoffwerk | 100 Öl + 25 Kohle | 50 Plastik | −50 / 6 | 400 Ferrit, 200 Gestein, 50 Stahl, 50 Beton | Ölbohrturm Stufe 1 |
+    | Siliziumschmelze | 100 Quarzit | 40 Silizium | −80 / 6 | 400 Ferrit, 200 Gestein, 50 Stahl | Glashütte Stufe 3 |
+    | Solaranlage | – | +60 Energie | – / 1 | 200 Ferrit, 50 Glas, 30 Silizium | Siliziumschmelze Stufe 1 |
+    | Geothermiekraftwerk | – | +250 Energie | – / 4 | 600 Ferrit, 100 Stahl, 300 Beton | Gaskraftwerk Stufe 3 |
+
+    - Öl- und Seltene-Erden-Felder sind seltener: je 1 in den ersten 3 Ringen, je 1 pro neuem Ring.
+    - Öl lagert wie Gas im Gastank (Tankplatz gilt für Gas und Öl jeweils einzeln).
+    - Plastik aus Öl + Kohle ist ein Vorschlag von Claude (in `rohstoffe.md` noch offen).
+    - Filter / Wasseraufbereitung fehlt bewusst, weil sie zur Umwelt gehört.
+17. **Rohstoffgehalt jeder Kachel** (Lutz, 21.12.2026): Jede Kachel hat für Ferrit, Quarzit, Gestein, Kohle
+    und Wasser einen Gehalt. Die Mine fördert dort Grundmenge × Gehalt.
+    | Stufe | Förderung | Anteil |
+    |---|---|---|
+    | kaum | 25 % | etwa 20 % der Kacheln |
+    | wenig | 60 % | etwa 30 % |
+    | normal | 100 % | etwa 40 % |
+    | reich | 150 % | die Vorkommen-Felder aus Punkt 12 |
+    - Der Gehalt ist zufällig, aber für jeden Spieler und jede Kachel fest. Er wird nicht weniger.
+    - Gas, Öl und Seltene Erden bleiben unverändert: nur auf ihren eigenen Feldern.
+    - Anzeige: Kachel antippen zeigt den Gehalt aller 5 Rohstoffe. Oben im Seitenbereich kann man den Gehalt
+      eines Rohstoffs auf allen freien Kacheln einblenden. Beim Umziehen einer Mine erscheint er automatisch.
+18. **Forschung** (Lutz, 21.12.2026, nach `docs/forschung.md` aus PR #47). Eigene Migration
+    `20261221140000_forschung.sql` und eigener Commit, damit man sie als Ganzes zurücknehmen kann.
+    - Vier Labore (je eins pro Spieler): Wirtschaft und Kolonie ab Arche Stufe 3, Energie und Umwelt ab Arche Stufe 4.
+      Kosten 400 Ferrit, 200 Quarzit, 100 Gestein. ❓ Annahme von Claude: jedes Labor braucht 30 Energie und 4 Arbeiter.
+    - Labor Stufe n: 10 × 1,32^(n−1) Punkte pro Stunde (mal Leistung bei Energie-/Arbeitermangel),
+      Vorrat 300 × 1,5^(n−1), jede Stufe forscht 10 % schneller. Gemeinsamer Punktetopf.
+      Der Vorrat ist nie kleiner als die teuerste Forschung, die man gerade starten könnte.
+    - Ein Auftrag pro Labor gleichzeitig, gemeinsame Warteliste = Anzahl Labore + 1.
+      Punkte und Rohstoffe werden beim Einreihen abgezogen und beim Abbrechen voll erstattet.
+    - Kosten nach Stufe im Baum (Tabelle in `docs/forschung.md`). ❓ Annahmen von Claude: Stufe 3 kostet zusätzlich
+      200 Silizium und 200 Plastik, Stufe 4 zusätzlich 200 Seltene Erden. Forschungen mit Stufen kosten
+      150 Ferrit und 100 Quarzit (×1,5 je Stufe).
+    - ❓ Zuordnung zur Stufe im Baum (Annahme von Claude): Stufe 1 = W2, W3, W7, U2, K4; Stufe 2 = W4, W5, E4, U3, K5;
+      Stufe 3 = W6, E3, E5, U4, U5, K6; Stufe 4 = E6.
+    - Wirkungen, die schon gehen: W1 (+5 % Grundrohstoffe), E2 (−5 % Energieverbrauch), K1 (+1 Ring),
+      K2 (❓ +5 % Bewohner pro Wohngebäude), K3 (❓ Treibhaus +5 % Nahrung, −5 % Wasser), alle Freischaltungen.
+      Die übrigen (Umwelt, Legierungen, Plasma, Fusion, Erkundung, Siedlerkapsel, Atemluft) stehen schon im Baum,
+      wirken aber erst, wenn es die Gebäude bzw. die Umwelt gibt.
+    - Schon gebaute Gebäude bleiben, auch wenn jetzt eine Forschung dafür nötig wäre.
+19. **Umwelt** (Lutz, 21.12.2026). Eigene Migration `20261221150000_umwelt.sql` und eigener Commit.
+    - Ein Wert für die ganze Siedlung: Ausstoß aller Gebäude minus Selbstreinigung der Natur.
+      ❓ Annahme von Claude: ein fester Wert wie die Energie, er sammelt sich nicht an.
+    - Ausstoß auf Stufe 1 (×1,32 je Stufe): Kohlekraftwerk 10 (stark); Kohlemine, Stahlwerk, Kunststoffwerk 5 (mittel);
+      Gaskraftwerk, Ölbohrturm, Ferritmine 2 (leicht); alle anderen 0. ❓ Die Zahlen sind von Claude.
+      Natur reinigt ❓ 10. Ein Kohlekraftwerk allein bleibt also noch sauber.
+    - Stufen ❓: sauber unter 10 (+10 % Leistung für alle Gebäude, Lutz), belastet ab 10 (keine Folgen),
+      verschmutzt ab 30 (Bewohner arbeiten 10 % schlechter, Treibhaus und Wasserpumpe −20 %),
+      kritisch ab 60 (Bewohner −25 %, Treibhaus und Wasserpumpe −50 %).
+    - Nachbarschaft (Lutz): Ein Wohngebäude direkt neben einem Kohlekraftwerk hat ❓ 20 % weniger Bewohner.
+    - Keine Zufriedenheit (Lutz: erst mit Jan besprechen).
+    - U1 Nachhaltigkeit wirkt jetzt: −5 % Ausstoß je Stufe. Kläranlage, Filter und Renaturierung kommen später.
+
+20. **Kacheln erkunden** (Lutz, 21.12.2026). Eigene Migration `20261221160000_kacheln_erkunden.sql` und eigener Commit.
+    - Die ersten 4 Ringe kennt man. Dahinter sind Rohstoffgehalt und Sonderfelder (Gas, Öl, Seltene Erden) versteckt.
+      Auf der Karte steht dort „?“.
+    - Erkunden braucht die Forschung K4 Erkundung (Kolonielabor). Je Stufe: +1 Erkundung gleichzeitig und 10 % schneller.
+    - Kosten: 50 Ferrit + 10 Forschungspunkte. Dauer: 5 Min. in Ring 5, je weiterem Ring 2 Min. mehr.
+    - Eigene Erkundungsliste (in der Box mit den Bauaufträgen), mit Abbrechen (Kosten kommen zurück).
+      ❓ Annahme von Claude: 5 Warteplätze wie bei der Bauliste.
+    - Blind bauen geht: Eine Mine auf unerkundetem Feld zeigt nur den Gehalt ihres Rohstoffs.
+    - ❓ Annahme von Claude: Gebäude für Sonderfelder (Gasförderung, Ölbohrturm, Seltene-Erden-Mine) nur auf erkundeten Kacheln,
+      sonst wüsste man ja nicht, wo das Feld ist.
+    - Erkunden geht nur innerhalb der bebaubaren Ringe (Grenze bleibt die Arche-Stufe).
+
+21. **Laborstufe als Voraussetzung** (Lutz, 21.12.2026 abends). Eigene Migration `20261221170000_laborstufe.sql`.
+    - Es zählt das eigene Labor der Forschung. Baum-Stufe 1/2/3/4 braucht Laborstufe 1/3/6/10.
+    - Forschungen mit Stufen (z. B. Effizienter Bergbau, Erkundung): Stufe n braucht Laborstufe n.
+    - Im Forschungsbaum steht dann z. B. „Braucht Wirtschaftslabor Stufe 3.“
+
+## Später (Lutz, 21.12.2026)
+
+- Erschöpfung: Der Gehalt einer Kachel nimmt beim Abbauen ab (vorgemerkt von Lutz, 21.12.2026).
+
+## Offen
+

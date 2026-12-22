@@ -1,0 +1,141 @@
+/* Testversion: schlichtes, dunkles Weltraum-Design. Look ist noch nicht entschieden. */
+:root {
+  --bg: #0b1020; --flaeche: #141b33; --rand: #2a355c; --text: #e6e9f5; --leise: #8e97b8;
+  --akzent: #4fc1c6; --warn: #f2b84b; --rot: #e8645a;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, sans-serif; }
+[hidden] { display: none !important; }
+button {
+  font: inherit; color: var(--bg); background: var(--akzent); border: 0; border-radius: 8px;
+  padding: 10px 14px; min-height: 40px; cursor: pointer;
+}
+button:disabled { opacity: .4; cursor: not-allowed; }
+button.zweit { background: transparent; color: var(--text); border: 1px solid var(--rand); }
+button.klein { padding: 6px 10px; min-height: 34px; }
+input { font: inherit; font-size: 16px; width: 100%; padding: 10px; border-radius: 8px;
+  border: 1px solid var(--rand); background: var(--flaeche); color: var(--text); margin-top: 4px; }
+
+.login { max-width: 380px; margin: 10vh auto; padding: 24px; }
+.login h1 { font-size: 32px; margin: 0 0 8px; }
+.login label { display: block; margin: 14px 0; }
+.zeile { display: flex; gap: 10px; flex-wrap: wrap; }
+.meldung { color: var(--warn); }
+
+.kopf { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+  padding: 10px 14px; background: var(--flaeche); border-bottom: 1px solid var(--rand); }
+.rohstoffe { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.roh { display: flex; flex-direction: column; font-size: 13px; color: var(--leise); }
+.roh b { color: var(--text); font-size: 16px; font-variant-numeric: tabular-nums; }
+.roh .rate { font-size: 12px; }
+.roh.voll b { color: var(--warn); }
+.plus { color: var(--akzent); } .minus { color: var(--rot); }
+.steuerung { display: flex; align-items: center; gap: 8px; }
+.label { color: var(--leise); font-size: 13px; }
+.umschalter { display: flex; border: 1px solid var(--rand); border-radius: 8px; overflow: hidden; }
+.umschalter button { border-radius: 0; background: transparent; color: var(--text); min-height: 34px; padding: 6px 10px; }
+.umschalter button.an { background: var(--akzent); color: var(--bg); }
+.menue { display: flex; gap: 10px; align-items: center; justify-content: flex-end; padding: 8px 14px;
+  background: var(--flaeche); color: var(--leise); flex-wrap: wrap; }
+
+.flaeche { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 0; min-height: calc(100vh - 120px); }
+@media (max-width: 800px) { .flaeche { grid-template-columns: minmax(0, 1fr); } }
+.karte { position: relative; width: 100%; height: 100%; min-height: 360px; max-height: 80vh; overflow: hidden; }
+.karte canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.karte canvas:active { cursor: grabbing; }
+.karte-schilder { position: absolute; inset: 0; pointer-events: none; }
+.schild { position: absolute; left: 0; top: 0; text-align: center; white-space: nowrap; line-height: 1.15;
+  padding: 2px 6px; border-radius: 6px; background: #0b1020cc; font-size: 11px; }
+.schild b { display: block; font-weight: 600; }
+.schild small { color: var(--leise); font-size: 10px; }
+.vk-marke { position: absolute; left: 0; top: 0; width: 16px; height: 16px; border-radius: 50%;
+  border: 1.5px solid #0b1020; color: #fff; font-size: 9px; font-weight: 700; line-height: 13px; text-align: center; }
+
+.panel { padding: 16px; border-left: 1px solid var(--rand); background: var(--flaeche); }
+@media (max-width: 800px) { .panel { border-left: 0; border-top: 1px solid var(--rand); } }
+.panel h2 { font-size: 20px; margin: 0 0 6px; }
+.panel .leise { color: var(--leise); }
+.bauliste { display: grid; gap: 8px; margin-top: 10px; }
+.bau-eintrag { text-align: left; background: var(--bg); color: var(--text); border: 1px solid var(--rand); }
+.bau-eintrag strong { display: block; }
+.bau-eintrag small { color: var(--leise); display: block; }
+.werte { margin: 8px 0; padding: 0; list-style: none; }
+.werte li { padding: 2px 0; }
+
+.fehler { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--rot);
+  color: #fff; padding: 10px 16px; border-radius: 8px; max-width: 90vw; }
+
+/* Vorkommen, Bauliste, Priorität */
+.kachel circle.vk { stroke: #0b1020; stroke-width: 1.5; pointer-events: none; }
+.kachel text.vk-text { font-size: 9px; font-weight: 700; fill: #fff; pointer-events: none; }
+.vk-hinweis { display: flex; gap: 8px; align-items: baseline; }
+.punkt { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.panel h3 { font-size: 16px; margin: 18px 0 6px; }
+.auftraege { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.auftraege li { display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 8px 10px; border: 1px solid var(--rand); border-radius: 8px; background: var(--bg); }
+.umschalter.prio { display: inline-flex; margin-bottom: 6px; }
+
+/* Gesperrte Knöpfe (zeigen beim Antippen, was fehlt) */
+button[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+
+/* Hinweis am Mauszeiger */
+.hinweis { position: fixed; z-index: 6000; max-width: 280px; padding: 8px 10px; border-radius: 8px;
+  background: #222b4d; color: var(--text); border: 1px solid var(--rand); font-size: 13px;
+  white-space: pre-line; pointer-events: none; box-shadow: 0 4px 16px #0008; }
+.hinweis.fehlt { border-color: var(--rot); }
+.hinweis.warnung { border-color: var(--warn); }
+
+/* Energie und Bewohner in der Kopfzeile */
+.roh.trenner { padding-left: 16px; border-left: 1px solid var(--rand); }
+.roh.mangel b { color: var(--rot); }
+
+/* Bauaufträge über der Karte */
+.flaeche { position: relative; }
+.auftraege-box { position: absolute; top: 10px; left: 10px; z-index: 15; width: 250px; max-width: calc(100% - 20px);
+  padding: 10px; border-radius: 10px; background: #141b33e6; border: 1px solid var(--rand); font-size: 13px; }
+@media (max-width: 800px) { .auftraege-box { position: static; width: auto; max-width: none; margin: 8px; } }
+.auftraege-box .kopfzeile { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.auftraege-box .leise { color: var(--leise); }
+.auftraege-box p { margin: 4px 0 0; }
+.auftraege-box ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.auftraege-box li { padding: 6px 0 0; border-top: 1px solid var(--rand); }
+.auftraege-box li.wartet b { color: var(--leise); }
+.auftraege-box .zeile1 { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+button.mini { min-height: 26px; padding: 2px 8px; font-size: 12px; }
+.balken { height: 5px; border-radius: 3px; background: var(--bg); margin: 4px 0 2px; overflow: hidden; }
+.balken i { display: block; height: 100%; background: var(--akzent); }
+
+/* Rohstoffgehalt der Kacheln */
+.gehalt-marke { position: absolute; left: 0; top: 0; padding: 1px 5px; border-radius: 6px; pointer-events: none;
+  border: 1px solid #0b1020; color: #fff; font-size: 10px; font-weight: 700; white-space: nowrap; opacity: 0.92; }
+@media (max-width: 800px) { .gehalt-marke { font-size: 8px; padding: 0 3px; } }
+.gehalt-k { display: inline-block; padding: 0 6px; border-radius: 6px; color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.gehalt-liste { list-style: none; padding: 0; margin: 4px 0 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+.gehalt-liste li { display: flex; justify-content: space-between; gap: 6px; }
+.gehalt-leiste { margin: -4px 0 12px; display: grid; gap: 4px; }
+.gehalt-leiste .umschalter button { flex: 1; padding: 6px 4px; }
+
+/* Bauliste nach Kategorien */
+.umschalter.kat { margin-top: 8px; }
+.umschalter.kat button { flex: 1; padding: 6px 4px; }
+.umschalter.kat.unter button { font-size: 13px; min-height: 30px; }
+.umschalter.kat small { opacity: 0.7; }
+
+/* Forschung */
+.forschung-ebene { position: fixed; inset: 0; z-index: 5000; background: #050816cc; overflow: auto; padding: 24px 12px; }
+.forschung-ebene .fenster { max-width: 1100px; margin: 0 auto; background: var(--flaeche); border: 1px solid var(--rand);
+  border-radius: 12px; padding: 16px; }
+.forschung-ebene .kopfzeile { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.forschung-ebene h2 { margin: 0; }
+.f-auftraege { list-style: none; padding: 0; margin: 8px 0 14px; display: grid; gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.f-auftraege li { background: var(--bg); border: 1px solid var(--rand); border-radius: 8px; padding: 8px; }
+.f-labore { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.f-labor h3 { margin: 4px 0 8px; font-size: 16px; }
+.f-karte { display: grid; gap: 3px; background: var(--bg); border: 1px solid var(--rand); border-radius: 8px;
+  padding: 8px; margin-bottom: 8px; }
+.f-karte.fertig { border-color: #2f6f5a; }
+.f-karte .zeile1, .f-auftraege .zeile1 { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
+.mini-knopf { min-height: 32px; padding: 4px 10px; margin-top: 4px; justify-self: start; }
+.mini-knopf[data-gesperrt] { opacity: .45; }

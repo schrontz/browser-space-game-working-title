@@ -178,6 +178,11 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
 25. **Erkundungskosten je Ring** (Lutz, 22.12.2026): Ring 5 = 50 Ferrit + 10 Punkte, je weiterem Ring 20 % mehr (gerundet).
 26. **Anzeige** (Lutz, 22.12.2026): Forschungsbaum als Netz (Skilltree), Zahlen mit höchstens einer Nachkommastelle,
     „Aufträge“ als aufklappbarer Reiter mit Bau, Forschung und Erkundung.
+27. **Kontinent-Ansicht** (Lutz, 22.12.2026, Konzept docs/kontinent.md): jeder Spieler hat einen eigenen Kontinent mit
+    61 großen Feldern (4 Ringe um die Hauptsiedlung). Bekannt sind am Anfang das eigene Feld und die 6 Nachbarn, der Rest
+    liegt im Nebel. Das Gelände wird aus dem Seed berechnet. ❓ Geländearten See, Ebene, Wald, Hügel, Gebirge
+    (Vorschlag von Claude); das Feld der Hauptsiedlung ist immer Ebene. Knopf „Kontinent“ oben, zurück über „Siedlung“
+    oder das Haus.
 
 ## Später (Lutz, 21.12.2026)
 

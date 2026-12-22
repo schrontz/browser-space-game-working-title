@@ -24,6 +24,8 @@
   // Farbe der Vorkommen-Markierung
   const ROH_FARBE = { Ferrit: '#c0714f', Quarzit: '#b9a3e3', Gestein: '#9aa0ad', Kohle: '#2b2b33', Wasser: '#3b82c4', Gas: '#9bc47a', 'Öl': '#3d3a35', 'Seltene Erden': '#c98fd6' };
   const PRIO = { 1: 'hoch', 2: 'normal', 3: 'niedrig' };
+  // Ansicht: Siedlung (Kachelkarte) oder Kontinent (große Felder mit Nebel)
+  let ansicht = 'siedlung', kontinent = null, kFeld = null;
   // Bauliste nach Kategorien (nur Anzeige). Unbekannte Gebäude landen unter Infrastruktur.
   const KATEGORIEN = [
     { name: 'Rohstoffe', unter: [
@@ -368,6 +370,7 @@
 
   function zeichnePanel() {
     const p = $('panel');
+    if (ansicht === 'kontinent') { p.innerHTML = kontinentPanel(); return; }
     let html = '';
     if (!gewaehlt) {
       html = '<h2>Siedlung</h2><p class="leise">Tippe auf eine Kachel, um dort zu bauen oder ein Gebäude anzusehen. Farbige Punkte sind reiche Vorkommen. Jede Kachel hat einen eigenen Rohstoffgehalt: Minen fördern dort mehr oder weniger.</p>';
@@ -466,6 +469,7 @@
     if (b.dataset.fabbrechen) rufe('spiel_forschung_abbrechen', { p_auftrag: +b.dataset.fabbrechen });
     if (b.dataset.forschungAuf) { $('forschung').hidden = false; ladeBaumstufen(); zeichneForschung(); }
     if (b.dataset.forschungZu) $('forschung').hidden = true;
+    if (b.dataset.zurSiedlung) schliesseKontinent();
     if (b.dataset.auftraegeAuf) { auftraegeOffen = !auftraegeOffen; localStorage.setItem('auftraegeOffen', auftraegeOffen ? '1' : '0'); zeichneAuftraege(); }
     if (b.dataset.kat !== undefined) { reiter = [+b.dataset.kat, 0]; zeichnePanel(); }
     if (b.dataset.unterkat !== undefined) { reiter[1] = +b.dataset.unterkat; zeichnePanel(); }
@@ -613,6 +617,69 @@
     svg.innerHTML = pfade;
   }
   window.addEventListener('resize', () => { if (!$('forschung').hidden) zeichneLinien(); });
+
+  // ---------- Kontinent (Schritt 1: Ansicht mit Nebel) ----------
+  // Der Server schickt alle Felder, das Gelände aber nur für bekannte. Der Seed bleibt auf dem Server.
+  // (ansicht, kontinent, kFeld stehen oben bei den Zuständen)
+  const GELAENDE_FARBE = { Ebene: '#5f8a4a', Wald: '#2f6b3d', 'Hügel': '#8a7a4a', Gebirge: '#7d7f8c', See: '#2f5f9a' };
+  async function oeffneKontinent() {
+    ansicht = 'kontinent'; kFeld = null;
+    $('kontinent').hidden = false; $('karte').hidden = true; $('auftraege').hidden = true;
+    $('btn-kontinent').textContent = 'Siedlung';
+    $('kontinent').innerHTML = '<p class="leise" style="padding:16px">Kontinent wird geladen …</p>';
+    zeichnePanel();
+    const { data, error } = await db.rpc('spiel_kontinent');
+    if (error) { fehler(error.message); return; }
+    kontinent = data; zeichneKontinent(); zeichnePanel();
+  }
+  function schliesseKontinent() {
+    ansicht = 'siedlung';
+    $('kontinent').hidden = true; $('karte').hidden = false; $('auftraege').hidden = false;
+    $('btn-kontinent').textContent = 'Kontinent';
+    zeichneAlles();
+  }
+  function zeichneKontinent() {
+    if (!kontinent) return;
+    const R = 40, w = Math.sqrt(3) * R;   // spitze Sechsecke oben
+    const px = (f) => ({ x: w * (f.x + f.y / 2), y: 1.5 * R * f.y });
+    const ecken = (c) => [0, 1, 2, 3, 4, 5].map((i) => {
+      const wi = Math.PI / 180 * (60 * i - 30);
+      return `${(c.x + (R - 1.5) * Math.cos(wi)).toFixed(1)},${(c.y + (R - 1.5) * Math.sin(wi)).toFixed(1)}`;
+    }).join(' ');
+    const rad = kontinent.radius, gr = w * (rad + 1), ho = 1.5 * R * rad + R;
+    let svg = `<svg viewBox="${-gr} ${-ho} ${2 * gr} ${2 * ho}" role="img" aria-label="Kontinent">`;
+    kontinent.felder.forEach((f) => {
+      const c = px(f), gewaehlt = kFeld && kFeld.x === f.x && kFeld.y === f.y;
+      const farbe = f.bekannt ? GELAENDE_FARBE[f.gelaende] || '#555' : '#1a2140';
+      svg += `<g class="k-feld ${f.bekannt ? 'bekannt' : 'nebel'} ${gewaehlt ? 'gewaehlt' : ''}" data-kx="${f.x}" data-ky="${f.y}">` +
+        `<polygon points="${ecken(c)}" fill="${farbe}"/>` +
+        (f.siedlung ? `<text x="${c.x}" y="${c.y + 6}" class="k-siedlung">🏠</text>`
+          : f.bekannt ? '' : `<text x="${c.x}" y="${c.y + 6}" class="k-nebel">?</text>`) + '</g>';
+    });
+    $('kontinent').innerHTML = svg + '</svg>';
+  }
+  function kontinentPanel() {
+    if (!kontinent) return '<h2>Kontinent</h2><p class="leise">Wird geladen …</p>';
+    const bekannt = kontinent.felder.filter((f) => f.bekannt).length;
+    let html = `<h2>Kontinent</h2><p class="leise">${bekannt} von ${kontinent.felder.length} Feldern bekannt. ` +
+      'Der Rest liegt im Nebel. Erkunden geht später mit Erkundungstrupps aus dem Expeditionszentrum.</p>';
+    const f = kFeld && kontinent.felder.find((x) => x.x === kFeld.x && x.y === kFeld.y);
+    if (f) {
+      html += `<h3>${f.siedlung ? esc(f.siedlung) : f.bekannt ? esc(f.gelaende) : 'Unerkundetes Feld'}</h3>`;
+      if (f.siedlung) html += `<p class="leise">Gelände: ${esc(f.gelaende)}</p><button data-zur-siedlung="1">Zur Siedlung</button>`;
+      else if (f.bekannt) html += '<p class="leise">Bekanntes Feld. Was es hier zu finden gibt, zeigt später die Erkundung.</p>';
+      else html += '<p class="leise">Liegt im Nebel. Gelände und Funde sind noch unbekannt.</p>';
+    } else html += '<p class="leise">Tippe auf ein Feld. Tippe auf das Haus, um zur Siedlung zurückzukehren.</p>';
+    return html;
+  }
+  $('btn-kontinent').addEventListener('click', () => (ansicht === 'kontinent' ? schliesseKontinent() : oeffneKontinent()));
+  $('kontinent').addEventListener('click', (e) => {
+    const g = e.target.closest('[data-kx]');
+    if (!g) return;
+    const f = kontinent.felder.find((x) => x.x === +g.dataset.kx && x.y === +g.dataset.ky);
+    if (kFeld && kFeld.x === f.x && kFeld.y === f.y && f.siedlung) { schliesseKontinent(); return; }
+    kFeld = { x: f.x, y: f.y }; zeichneKontinent(); zeichnePanel();
+  });
 
   // ---------- Hinweis am Mauszeiger ----------
   let hinweisZiel = null;

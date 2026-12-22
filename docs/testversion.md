@@ -160,6 +160,13 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     - Forschungen mit Stufen (z. B. Effizienter Bergbau, Erkundung): Stufe n braucht Laborstufe n.
     - Im Forschungsbaum steht dann z. B. „Braucht Wirtschaftslabor Stufe 3.“
 
+22. **Welt aus einem Seed** (Jan, 22.12.2026, #49). Eigene Migration `20261222100000_welt_seed.sql`.
+    - Jeder Spielstand hat einen Ort mit einem Seed. Vorkommen und Rohstoffgehalt werden daraus berechnet.
+      Anzahl der Felder und Anteile bleiben wie in Punkt 12, 16 und 17.
+    - Bestehende Spielstände behalten Vorkommen und Gehalt.
+    - ❓ Beim Neustart gibt es einen neuen Seed, also eine ganz neue Welt. Bisher wurden nur die Vorkommen
+      neu verteilt, der Gehalt blieb gleich.
+
 ## Später (Lutz, 21.12.2026)
 
 - Erschöpfung: Der Gehalt einer Kachel nimmt beim Abbauen ab (vorgemerkt von Lutz, 21.12.2026).

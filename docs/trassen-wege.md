@@ -32,7 +32,10 @@ Eine Mine auf einem reichen Feld weit draußen lohnt sich, muss aber erst angesc
 ## Wege
 
 - Ein Weg **belegt eine Kachel**, dort steht kein Gebäude. ❓ Eine Trasse darf auf der Wegkachel mitlaufen.
-- ❓ Ist der Weg mit der Arche verbunden, arbeiten Produktionsgebäude und Labore **direkt daneben 10 % besser**.
+- ❓ Ist der Weg mit der Arche oder einem Lager verbunden, arbeiten Produktionsgebäude und Labore **direkt daneben
+  10 % besser**.
+- **Wege zu Lagern** (Lutz, 22.12.2026): Auch die Verbindung zwischen Produktion und Lager soll zählen. ❓ Ein Weg zu
+  einem Lager reicht also für den Bonus, er muss nicht bis zur Arche führen. Arche und Lager zusammen zählen nicht doppelt.
 - ❓ Mehrere Wege neben einem Gebäude zählen nicht doppelt, es gilt der beste.
 - Den höheren Bonus erreicht man über die **Forschung** (Lutz), siehe Tabelle.
 
@@ -77,12 +80,10 @@ nicht geschenkt.
 
 ## Ideen für später
 
-> Gedanken von Lutz, 22.12.2026. Nur festgehalten, nicht ausgearbeitet. Das Grundkonzept oben bleibt, wie es ist.
+> Gedanke von Lutz, 22.12.2026. Nur festgehalten, nicht ausgearbeitet. Das Grundkonzept oben bleibt, wie es ist.
 
 - **Umspannwerk:** Der Strom aller Kraftwerke läuft an einem Ort zusammen und wird von dort verteilt.
   ❓ Am Anfang übernimmt die Arche diese Rolle, ein eigenes Umspannwerk könnte kommen, wenn die Siedlung groß wird.
-- **Wege zwischen Produktion und Lager:** Wege könnten auch für Produktionsgebäude und Lager eine Rolle spielen.
-  ❓ Zum Beispiel ein Bonus, wenn ein Produktionsgebäude per Weg mit einem Lager verbunden ist.
 
 ## Noch offen (Fragen an Jan)
 

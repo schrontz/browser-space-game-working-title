@@ -28,6 +28,19 @@ CREATE FUNCTION public._kacheln_bei(p_ringe integer) RETURNS integer
     SET search_path TO ''
     AS $$ select 1 + 3 * p_ringe * (p_ringe + 1) $$;
 
+CREATE FUNCTION public._mod_welt(p_ort uuid) RETURNS TABLE(gebaeude_id bigint, wert text, rohstoff text, faktor double precision)
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Rohstoffgehalt der Kachel (kaum, wenig, normal, reich) für Gebäude, die kein Vorkommen brauchen
+  select g.id, 'erzeugt', roh, public._gehalt(p_ort, g.q, g.r, roh)
+  from public.gebaeude g
+  join public.gebaeude_typen t on t.id = g.typ
+  cross join jsonb_array_elements_text(public._regel('gehalt_rohstoffe')) roh
+  where g.user_id = p_ort and g.stufe >= 1 and t.braucht_vorkommen is null
+    and public._werte(g.typ, g.stufe)->'erzeugt' ? roh
+$$;
+
 CREATE FUNCTION public._seed_ableiten(p_seed text, p_ebene text, p_x integer, p_y integer DEFAULT 0) RETURNS text
     LANGUAGE sql IMMUTABLE
     SET search_path TO ''
@@ -66,6 +79,8 @@ $$;
 REVOKE ALL ON FUNCTION public._gehalt(p_user uuid, p_q integer, p_r integer, p_roh text) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._kacheln_bei(p_ringe integer) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._mod_welt(p_ort uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._seed_ableiten(p_seed text, p_ebene text, p_x integer, p_y integer) FROM PUBLIC;
 

@@ -98,7 +98,6 @@ CREATE FUNCTION public._bilanz(p_user uuid, p_vorrat jsonb) RETURNS jsonb
     AS $$
 declare
   res text[] := array(select jsonb_array_elements_text(public._regel('rohstoffe')));
-  gehalt_roh jsonb := public._regel('gehalt_rohstoffe');
   nr int := array_length(res, 1);
   g record; w jsonb;
   ids bigint[] := '{}'; en float8[] := '{}'; arb float8[] := '{}'; pri int[] := '{}';
@@ -111,47 +110,31 @@ declare
   prod float8[]; dem float8[]; inp float8[]; inp_neu float8[];
   bedarf jsonb := public._regel('verbrauch_pro_bewohner'); versorgung float8 := 1;
   effs jsonb := '{}'; raten jsonb := '{}'; erz_j jsonb := '{}'; ver_j jsonb := '{}';
-  -- Forschung
-  fb float8 := (public._regel('forschung_bonus'))::text::float8;
-  f_berg float8 := 1 + fb * public._forschung_stufe(p_user, 'W1');
-  f_netz float8 := greatest(0, 1 - fb * public._forschung_stufe(p_user, 'E2'));
-  f_wohn float8 := 1 + fb * public._forschung_stufe(p_user, 'K2');
-  f_agrar int := public._forschung_stufe(p_user, 'K3');
-  grund_roh jsonb := public._regel('vorkommen_rohstoffe');
+  -- Forschungspunkte der Labore
   labore text[] := array(select distinct labor from public.forschung_typen);
   pkt float8[] := '{}'; f_rate float8 := 0; mult float8;
-  -- Umwelt
-  u_aus float8 := 0; u_wert float8; u_st jsonb; u_bonus float8; u_arbeit float8; u_ertrag float8;
-  u_ertrag_geb jsonb := public._regel('umwelt_ertrag_gebaeude'); u_nb jsonb := public._regel('umwelt_nachbar');
-  u_nachbarn int := 0; nb_malus boolean;
+  -- Faktoren der Module (Andockstelle Modifikatoren): Schlüssel 'gebäude|wert|rohstoff', * = alle
+  mods jsonb := '{}'; m record; mk text;
+  f_arbeitskraft float8; f_auftrag_en float8;
   -- Leistung (manuell gedrosselt) und Aufträge, die Arbeiter und Energie brauchen
   lf float8; w_rest float8; e_rest float8; a record; a_arb float8 := 0; a_en float8 := 0;
   -- Abzüge der Module: fest gebundene Arbeiter und Energie (z. B. Trupps und Transporter unterwegs)
   abzuege jsonb := public._abzuege(p_user); abz jsonb;
   abz_modul jsonb := '{}'; ges_arb float8; ges_en float8;
-  -- Schwerpunkt und reiche Lage der Siedlung
-  sp_art text := public._schwerpunkt_aktiv(p_user);
-  sp_typen jsonb := coalesce(public._kontinent_regel('schwerpunkte')->sp_art, '[]');
-  sp_bonus float8 := (public._kontinent_regel('schwerpunkt_bonus'))::text::float8;
-  reich text := public._ort_reich(p_user);
-  reich_bonus float8 := (public._kontinent_regel('lage_bonus'))::text::float8;
-  -- Strom und Wege (Trassen und Wege)
-  netz jsonb := public._netz(p_user); an float8; wb float8; ohne bigint[] := '{}';
+  -- Stillstehende Gebäude (Faktor 0 auf „alle“, z. B. ohne Strom)
+  an float8; ohne bigint[] := '{}';
   -- Laufende Aufträge der Module (Forschung, Erkundung …), die Arbeiter und Energie brauchen: je Modul die ids
   aktiv jsonb := '{}'; pausiert jsonb := '{}';
 begin
   for abz in select * from jsonb_array_elements(abzuege) loop
     abz_modul := abz_modul || jsonb_build_object(abz->>'modul', abz);
   end loop;
-  -- Umweltbelastung der Siedlung: Ausstoß aller fertigen Gebäude minus Selbstreinigung der Natur (fester Wert, wie Energie)
-  select coalesce(sum((public._werte(g2.typ, g2.stufe)->>'umwelt')::float8 * g2.leistung / 100.0), 0) into u_aus
-    from public.gebaeude g2 where g2.user_id = p_user and g2.stufe >= 1
-      and (not (netz->>'aktiv')::boolean or g2.typ = 'arche' or (netz->'strom') ? (g2.q || ',' || g2.r));
-  u_aus := u_aus * greatest(0, 1 - (public._regel('forschung_bonus'))::text::float8 * public._forschung_stufe(p_user, 'U1'));
-  u_wert := greatest(0, u_aus - (public._regel('umwelt_natur'))::text::float8);
-  select s into u_st from jsonb_array_elements(public._regel('umwelt_stufen')) s
-    where (s->>'ab')::float8 <= u_wert order by (s->>'ab')::float8 desc limit 1;
-  u_bonus := (u_st->>'bonus')::float8; u_arbeit := (u_st->>'arbeit')::float8; u_ertrag := (u_st->>'ertrag')::float8;
+  for m in select * from public._modifikatoren(p_user) loop
+    mk := coalesce(m.gebaeude_id::text, '*') || '|' || m.wert || '|' || coalesce(m.rohstoff, '*');
+    mods := mods || jsonb_build_object(mk, coalesce((mods->>mk)::float8, 1) * m.faktor);
+  end loop;
+  f_arbeitskraft := public._faktor(mods, null, 'arbeitskraft');
+  f_auftrag_en := public._faktor(mods, null, 'energie_minus');
 
   for g in select g2.id, g2.typ, g2.stufe, g2.prioritaet, g2.q, g2.r, g2.leistung, t.braucht_vorkommen
            from public.gebaeude g2
@@ -159,44 +142,29 @@ begin
            where g2.user_id = p_user and g2.stufe >= 1 order by g2.id loop
     w := public._werte(g.typ, g.stufe);
     lf := g.leistung / 100.0;   -- manuell gedrosselt: Produktion, Verbrauch, Arbeiter und Energie sinken gleich stark
-    -- Ohne Strom steht das Gebäude still: nichts wirkt
-    an := case when not (netz->>'aktiv')::boolean or g.typ = 'arche' or (netz->'strom') ? (g.q || ',' || g.r) then 1 else 0 end;
+    -- Faktor 0 auf „alle“ (z. B. ohne Strom): Das Gebäude steht still, nichts wirkt
+    an := public._faktor(mods, g.id, 'alle');
     if an = 0 then ohne := ohne || g.id; end if;
     lf := lf * an;
-    -- Verbundener Weg daneben: Produktion und Forschung besser
-    wb := coalesce((netz->'bonus'->>(g.q || ',' || g.r))::float8, 0);
     nb := nb + 1;
     ids := ids || g.id;
     pri := pri || g.prioritaet::int;
-    en  := en  || lf * case when (w->>'energie')::float8 < 0 then (w->>'energie')::float8 * f_netz
-                       else (w->>'energie')::float8 * (1 + u_bonus) end;
-    -- Nachbarschaft: Wohngebäude direkt neben einem Kohlekraftwerk hat weniger Bewohner
-    nb_malus := g.typ = u_nb->>'ziel' and exists (select 1 from public.gebaeude n2 where n2.user_id = p_user
-      and n2.typ = u_nb->>'quelle' and n2.stufe >= 1
-      and (abs(n2.q - g.q) + abs(n2.r - g.r) + abs(n2.q + n2.r - g.q - g.r)) / 2 = 1);
-    if nb_malus then u_nachbarn := u_nachbarn + 1; end if;
-    arb := arb || (w->>'arbeiter')::float8 * lf;
-    bew := bew + an * (w->>'bewohner')::float8 * case when g.typ = 'wohngebaeude' then f_wohn else 1 end
-                 * case when nb_malus then 1 - (u_nb->>'malus')::float8 else 1 end;
-    pkt := pkt || case when g.typ = any(labore) then 10 * power(1.32, g.stufe - 1) * lf * (1 + wb) else 0 end;
-    arb_sum := arb_sum + (w->>'arbeiter')::float8 * lf;
-    arb_t[g.prioritaet] := arb_t[g.prioritaet] + (w->>'arbeiter')::float8 * lf;
-    lager := lager + an * (w->>'lagerplatz')::float8;
-    gas := gas + an * (w->>'gasplatz')::float8;
+    en  := en  || lf * case when (w->>'energie')::float8 < 0 then (w->>'energie')::float8 * public._faktor(mods, g.id, 'energie_minus')
+                       else (w->>'energie')::float8 * public._faktor(mods, g.id, 'energie_plus') end;
+    mult := (w->>'arbeiter')::float8 * lf * public._faktor(mods, g.id, 'arbeiter');
+    arb := arb || mult;
+    bew := bew + an * (w->>'bewohner')::float8 * public._faktor(mods, g.id, 'bewohner');
+    pkt := pkt || case when g.typ = any(labore) then 10 * power(1.32, g.stufe - 1) * lf * public._faktor(mods, g.id, 'forschung') else 0 end;
+    arb_sum := arb_sum + mult;
+    arb_t[g.prioritaet] := arb_t[g.prioritaet] + mult;
+    mult := an * public._faktor(mods, g.id, 'lager');
+    lager := lager + (w->>'lagerplatz')::float8 * mult;
+    gas := gas + (w->>'gasplatz')::float8 * mult;
     for k in 1..nr loop
-      mult := 1;
-      if grund_roh ? res[k] then mult := f_berg; end if;
-      if g.typ = 'treibhaus' and res[k] = 'Nahrung' then mult := 1 + fb * f_agrar; end if;
-      mult := mult * (1 + u_bonus) * case when u_ertrag_geb ? g.typ then 1 - u_ertrag else 1 end;
-      if sp_typen ? g.typ then mult := mult * (1 + sp_bonus); end if;
-      if reich = res[k] then mult := mult * (1 + reich_bonus); end if;
-      mult := mult * (1 + wb);
-      erz := erz || case when w->'erzeugt' ? res[k] then (w->'erzeugt'->>res[k])::float8 * mult * lf
-                    * case when gehalt_roh ? res[k] and g.braucht_vorkommen is null
-                           then public._gehalt(p_user, g.q, g.r, res[k]) else 1 end
-                    else 0 end;
-      ver := ver || coalesce((w->'verbraucht'->>res[k])::float8, 0) * lf
-                    * case when g.typ = 'treibhaus' and res[k] = 'Wasser' then greatest(0, 1 - fb * f_agrar) else 1 end;
+      erz := erz || case when w->'erzeugt' ? res[k] then (w->'erzeugt'->>res[k])::float8
+                    * public._faktor(mods, g.id, 'erzeugt', res[k]) * lf else 0 end;
+      ver := ver || case when w->'verbraucht' ? res[k] then (w->'verbraucht'->>res[k])::float8 * lf
+                    * public._faktor(mods, g.id, 'verbraucht', res[k]) else 0 end;
     end loop;
   end loop;
 
@@ -208,7 +176,7 @@ begin
       if bedarf ? res[k] then versorgung := least(versorgung, inp[k]); end if;
     end loop;
     -- Arbeitskräfte nach Priorität verteilen
-    wr_t := array[1,1,1]; rest := bew * versorgung * (1 - u_arbeit);
+    wr_t := array[1,1,1]; rest := bew * versorgung * f_arbeitskraft;
     for abz in select * from jsonb_array_elements(abzuege) loop rest := rest - (abz->>'arbeiter')::float8; end loop;
     rest := greatest(0, rest);
     for p in 1..3 loop
@@ -280,7 +248,7 @@ begin
 
   -- Laufende Forschungen und Erkundungen bekommen, was die Gebäude übrig lassen (alles oder nichts, in Startreihenfolge).
   -- Reicht es nicht, pausieren sie.
-  w_rest := bew * versorgung * (1 - u_arbeit);
+  w_rest := bew * versorgung * f_arbeitskraft;
   for abz in select * from jsonb_array_elements(abzuege) loop w_rest := w_rest - (abz->>'arbeiter')::float8; end loop;
   for p in 1..3 loop w_rest := w_rest - arb_t[p] * wr_t[p]; end loop;
   e_rest := e_prod;
@@ -288,9 +256,9 @@ begin
   for p in 1..3 loop e_rest := e_rest - ed_t[p] * er_t[p]; end loop;
   w_rest := greatest(0, w_rest); e_rest := greatest(0, e_rest);
   for a in select x.modul, x.id, x.bedarf as b from public._auftraege(p_user) x order by x.start, x.modul, x.id loop
-    if (a.b->>'arbeiter')::float8 <= w_rest + 1e-9 and (a.b->>'energie')::float8 * f_netz <= e_rest + 1e-9 then
-      w_rest := w_rest - (a.b->>'arbeiter')::float8; e_rest := e_rest - (a.b->>'energie')::float8 * f_netz;
-      a_arb := a_arb + (a.b->>'arbeiter')::float8; a_en := a_en + (a.b->>'energie')::float8 * f_netz;
+    if (a.b->>'arbeiter')::float8 <= w_rest + 1e-9 and (a.b->>'energie')::float8 * f_auftrag_en <= e_rest + 1e-9 then
+      w_rest := w_rest - (a.b->>'arbeiter')::float8; e_rest := e_rest - (a.b->>'energie')::float8 * f_auftrag_en;
+      a_arb := a_arb + (a.b->>'arbeiter')::float8; a_en := a_en + (a.b->>'energie')::float8 * f_auftrag_en;
       aktiv := jsonb_set(aktiv, array[a.modul], coalesce(aktiv->a.modul, '[]') || to_jsonb(a.id));
     else
       pausiert := jsonb_set(pausiert, array[a.modul], coalesce(pausiert->a.modul, '[]') || to_jsonb(a.id));
@@ -325,10 +293,18 @@ begin
     'erkundung_aktiv', coalesce(aktiv->'erkundung', '[]'), 'erkundung_pausiert', coalesce(pausiert->'erkundung', '[]'),
     'arbeiter_anteil', case when arb_sum <= 0 then 1 else least(1, bew / arb_sum) end,
     'lagerplatz', lager, 'gasplatz', gas, 'versorgung', versorgung, 'leistung', effs,
-    'forschung_rate', f_rate, 'ohne_strom', to_jsonb(ohne),
-    'umwelt', jsonb_build_object('wert', u_wert, 'ausstoss', u_aus, 'natur', public._regel('umwelt_natur'),
-      'stufe', u_st, 'nachbarn', u_nachbarn));
+    'forschung_rate', f_rate, 'ohne_strom', to_jsonb(ohne))
+    || public._bilanz_info(p_user);
 end $$;
+
+CREATE FUNCTION public._bilanz_info(p_ort uuid) RETURNS jsonb
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Kern: zusätzliche Felder der Module für die Bilanz. Neues Modul: eine Zeile ergänzen.
+  select '{}'::jsonb
+    || public._info_umwelt(p_ort)
+$$;
 
 CREATE FUNCTION public._ereignisse_abschliessen(p_user uuid, p_zeit double precision, p_bis double precision) RETURNS void
     LANGUAGE plpgsql
@@ -343,6 +319,17 @@ begin
   perform public._kapseln_abschliessen(p_user, p_zeit, p_bis);
   perform public._transporte_abschliessen(p_user, p_zeit);
 end $$;
+
+CREATE FUNCTION public._faktor(p_mods jsonb, p_id bigint, p_wert text, p_roh text DEFAULT NULL::text) RETURNS double precision
+    LANGUAGE sql IMMUTABLE
+    SET search_path TO ''
+    AS $$
+  -- Kern: Produkt aller Faktoren, die zu diesem Gebäude, Wert und Rohstoff passen
+  select coalesce((p_mods->>(p_id || '|' || p_wert || '|' || coalesce(p_roh, '*')))::float8, 1)
+       * case when p_roh is null then 1 else coalesce((p_mods->>(p_id || '|' || p_wert || '|*'))::float8, 1) end
+       * coalesce((p_mods->>('*|' || p_wert || '|' || coalesce(p_roh, '*')))::float8, 1)
+       * case when p_roh is null then 1 else coalesce((p_mods->>('*|' || p_wert || '|*'))::float8, 1) end
+$$;
 
 CREATE FUNCTION public._feld_abstand(p_x integer, p_y integer) RETURNS integer
     LANGUAGE sql IMMUTABLE
@@ -432,6 +419,18 @@ CREATE FUNCTION public._kosten(p_typ text, n integer) RETURNS jsonb
     where t.id = p_typ and n >= t.zusatz_ab_stufe
   )
   select coalesce(jsonb_object_agg(key, menge), '{}') from (select * from grund union all select * from zusatz) x
+$$;
+
+CREATE FUNCTION public._modifikatoren(p_ort uuid) RETURNS TABLE(gebaeude_id bigint, wert text, rohstoff text, faktor double precision)
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Kern: Faktoren aller Module. Neues Modul: eine Zeile ergänzen.
+  select * from public._mod_forschung(p_ort)
+  union all select * from public._mod_umwelt(p_ort)
+  union all select * from public._mod_siedlungen(p_ort)
+  union all select * from public._mod_welt(p_ort)
+  union all select * from public._mod_netz(p_ort)
 $$;
 
 CREATE FUNCTION public._naechstes_ereignis(p_user uuid, p_zeit double precision, p_bilanz jsonb) RETURNS double precision
@@ -667,7 +666,11 @@ REVOKE ALL ON FUNCTION public._bezahlen(p_user uuid, p_kosten jsonb) FROM PUBLIC
 
 REVOKE ALL ON FUNCTION public._bilanz(p_user uuid, p_vorrat jsonb) FROM PUBLIC;
 
+REVOKE ALL ON FUNCTION public._bilanz_info(p_ort uuid) FROM PUBLIC;
+
 REVOKE ALL ON FUNCTION public._ereignisse_abschliessen(p_user uuid, p_zeit double precision, p_bis double precision) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._faktor(p_mods jsonb, p_id bigint, p_wert text, p_roh text) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._feld_abstand(p_x integer, p_y integer) FROM PUBLIC;
 
@@ -676,6 +679,8 @@ REVOKE ALL ON FUNCTION public._fortschreiben(p_user uuid, p_bis double precision
 REVOKE ALL ON FUNCTION public._gutschreiben(p_user uuid, p_menge jsonb) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._kosten(p_typ text, n integer) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._modifikatoren(p_ort uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._naechstes_ereignis(p_user uuid, p_zeit double precision, p_bilanz jsonb) FROM PUBLIC;
 

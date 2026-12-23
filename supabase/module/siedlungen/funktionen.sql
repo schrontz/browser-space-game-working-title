@@ -75,6 +75,19 @@ begin
   end loop;
 end $$;
 
+CREATE FUNCTION public._mod_siedlungen(p_ort uuid) RETURNS TABLE(gebaeude_id bigint, wert text, rohstoff text, faktor double precision)
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Schwerpunkt: Gebäude des Schwerpunkts produzieren mehr; reiche Lage: ein Rohstoff wird stärker gefördert
+  select g.id, 'erzeugt', null::text, 1 + (public._kontinent_regel('schwerpunkt_bonus'))::text::float8
+    from public.gebaeude g where g.user_id = p_ort and g.stufe >= 1
+      and coalesce(public._kontinent_regel('schwerpunkte')->public._schwerpunkt_aktiv(p_ort), '[]') ? g.typ
+  union all
+  select null, 'erzeugt', public._ort_reich(p_ort), 1 + (public._kontinent_regel('lage_bonus'))::text::float8
+    where public._ort_reich(p_ort) is not null
+$$;
+
 CREATE FUNCTION public._ort_lage(p_ort uuid) RETURNS integer[]
     LANGUAGE sql STABLE
     SET search_path TO ''
@@ -217,6 +230,8 @@ REVOKE ALL ON FUNCTION public._kacheln_genutzt(p_spieler uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public._kapsel_kosten(p_spieler uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._kapseln_abschliessen(p_user uuid, p_zeit double precision, p_bis double precision) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._mod_siedlungen(p_ort uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._ort_lage(p_ort uuid) FROM PUBLIC;
 

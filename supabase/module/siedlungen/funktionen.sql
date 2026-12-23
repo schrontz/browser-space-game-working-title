@@ -75,7 +75,7 @@ begin
   end loop;
 end $$;
 
-CREATE FUNCTION public._mod_siedlungen(p_ort uuid) RETURNS TABLE(gebaeude_id bigint, wert text, rohstoff text, faktor double precision)
+CREATE FUNCTION public._mod_siedlungen(p_ort uuid, p_kontext jsonb) RETURNS TABLE(gebaeude_id bigint, wert text, rohstoff text, faktor double precision)
     LANGUAGE sql STABLE
     SET search_path TO ''
     AS $$
@@ -231,7 +231,7 @@ REVOKE ALL ON FUNCTION public._kapsel_kosten(p_spieler uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._kapseln_abschliessen(p_user uuid, p_zeit double precision, p_bis double precision) FROM PUBLIC;
 
-REVOKE ALL ON FUNCTION public._mod_siedlungen(p_ort uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public._mod_siedlungen(p_ort uuid, p_kontext jsonb) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._ort_lage(p_ort uuid) FROM PUBLIC;
 

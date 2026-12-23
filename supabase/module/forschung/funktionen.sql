@@ -205,7 +205,7 @@ CREATE FUNCTION public._labor_stufe(p_user uuid, p_labor text) RETURNS integer
   select coalesce((select max(stufe) from public.gebaeude where user_id = p_user and typ = p_labor), 0)
 $$;
 
-CREATE FUNCTION public._mod_forschung(p_ort uuid) RETURNS TABLE(gebaeude_id bigint, wert text, rohstoff text, faktor double precision)
+CREATE FUNCTION public._mod_forschung(p_ort uuid, p_kontext jsonb) RETURNS TABLE(gebaeude_id bigint, wert text, rohstoff text, faktor double precision)
     LANGUAGE sql STABLE
     SET search_path TO ''
     AS $$
@@ -322,7 +322,7 @@ REVOKE ALL ON FUNCTION public._forschungsort(p_spieler uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._labor_stufe(p_user uuid, p_labor text) FROM PUBLIC;
 
-REVOKE ALL ON FUNCTION public._mod_forschung(p_ort uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public._mod_forschung(p_ort uuid, p_kontext jsonb) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._pause_forschung(p_ids bigint[], p_dauer double precision) FROM PUBLIC;
 

@@ -2,6 +2,15 @@
 -- Aktueller Stand. Bei Änderungen diese Datei anpassen UND eine Migration anlegen;
 -- die Prüfung module_pruefen.sh stellt sicher, dass beides dasselbe ergibt.
 
+CREATE FUNCTION public._auftrag_erkundung(p_user uuid) RETURNS TABLE(id bigint, start double precision, bedarf jsonb)
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Laufende Erkundungen und ihr Bedarf an Arbeitern und Energie
+  select ea.id, ea.start, public._regel('erkundung_bedarf')
+  from public.erkundungen ea where ea.user_id = p_user and ea.start is not null
+$$;
+
 CREATE FUNCTION public._ereignis_erkundung(p_user uuid, p_zeit double precision, p_bilanz jsonb) RETURNS double precision
     LANGUAGE sql STABLE
     SET search_path TO ''
@@ -72,6 +81,14 @@ CREATE FUNCTION public._kachel_bekannt(p_user uuid, p_q integer, p_r integer) RE
       or exists (select 1 from public.erkundet where user_id = p_user and q = p_q and r = p_r)
 $$;
 
+CREATE FUNCTION public._pause_erkundung(p_ids bigint[], p_dauer double precision) RETURNS void
+    LANGUAGE sql
+    SET search_path TO ''
+    AS $$
+  -- Pausierte Erkundungen (zu wenig Arbeiter oder Energie): ihre Zeit läuft nicht weiter
+  update public.erkundungen set start = start + p_dauer, ende = ende + p_dauer where id = any(p_ids)
+$$;
+
 CREATE FUNCTION public.spiel_erkunden(p_q integer, p_r integer) RETURNS jsonb
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO ''
@@ -117,6 +134,8 @@ begin
   return public._stand(u);
 end $$;
 
+REVOKE ALL ON FUNCTION public._auftrag_erkundung(p_user uuid) FROM PUBLIC;
+
 REVOKE ALL ON FUNCTION public._ereignis_erkundung(p_user uuid, p_zeit double precision, p_bilanz jsonb) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._erkundung_abschliessen(p_user uuid, p_zeit double precision) FROM PUBLIC;
@@ -128,6 +147,8 @@ REVOKE ALL ON FUNCTION public._erkundung_kosten(p_q integer, p_r integer) FROM P
 REVOKE ALL ON FUNCTION public._erkundung_starten(p_user uuid, p_zeit double precision) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._kachel_bekannt(p_user uuid, p_q integer, p_r integer) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._pause_erkundung(p_ids bigint[], p_dauer double precision) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public.spiel_erkunden(p_q integer, p_r integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.spiel_erkunden(p_q integer, p_r integer) TO authenticated;

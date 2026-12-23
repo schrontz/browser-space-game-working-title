@@ -2,6 +2,17 @@
 -- Aktueller Stand. Bei Änderungen diese Datei anpassen UND eine Migration anlegen;
 -- die Prüfung module_pruefen.sh stellt sicher, dass beides dasselbe ergibt.
 
+CREATE FUNCTION public._abzug_logistik(p_user uuid) RETURNS jsonb
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Transporter unterwegs: binden Arbeiter und Energie der Startsiedlung
+  select jsonb_build_object('modul', 'logistik',
+    'arbeiter', n * (public._kontinent_regel('transport_arbeiter'))::text::float8,
+    'energie', n * (public._kontinent_regel('transport_energie'))::text::float8)
+  from (select count(*)::float8 as n from public.transporte tr where tr.user_id = p_user and not tr.frei) x
+$$;
+
 CREATE FUNCTION public._ereignis_logistik(p_user uuid, p_zeit double precision, p_bilanz jsonb) RETURNS double precision
     LANGUAGE sql STABLE
     SET search_path TO ''
@@ -147,6 +158,8 @@ begin
   delete from public.routen where id = p_route and user_id = u;
   return public._stand(u);
 end $$;
+
+REVOKE ALL ON FUNCTION public._abzug_logistik(p_user uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._ereignis_logistik(p_user uuid, p_zeit double precision, p_bilanz jsonb) FROM PUBLIC;
 

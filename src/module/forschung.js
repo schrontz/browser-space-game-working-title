@@ -120,8 +120,10 @@ function zeichneLinien() {
       const x = a.left + a.width / 2 - box.left, y1 = a.bottom - box.top, y2 = b.top - box.top;
       d = `M${x},${y1} L${x},${y2}`;
     } else {
-      const x1 = a.right - box.left, y1 = a.top + a.height / 2 - box.top;
-      const x2 = b.left - box.left, y2 = b.top + b.height / 2 - box.top, mx = (x1 + x2) / 2;
+      // Steht die Forschung links von ihrer Voraussetzung (Spalte „Mit Stufen“), läuft die Linie von rechts nach links
+      const zurueck = b.left < a.left;
+      const x1 = (zurueck ? a.left : a.right) - box.left, y1 = a.top + a.height / 2 - box.top;
+      const x2 = (zurueck ? b.right : b.left) - box.left, y2 = b.top + b.height / 2 - box.top, mx = (x1 + x2) / 2;
       d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;
     }
     pfade += `<path class="${v.fertig ? 'fertig' : ''}" d="${d}"/>`;

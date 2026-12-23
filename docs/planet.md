@@ -17,8 +17,8 @@
 ## Ansicht: der Globus
 
 - Neben „Siedlung“ und „Kontinent“ gibt es eine dritte Ansicht „Planet“.
-- Der Globus lässt sich um zwei Achsen drehen: links/rechts und oben/unten. ❓ Dazu Zoom.
-- Unentdeckte Teile liegen ❓ unter Wolken.
+- Der Globus lässt sich um zwei Achsen drehen: links/rechts und oben/unten. Dazu Zoom.
+- Unentdeckte Teile liegen unter Wolken.
 - Ein Klick auf einen sichtbaren Kontinent öffnet die Kontinent-Karte, die es schon gibt.
 
 ### Zahl der Kontinente
@@ -48,8 +48,20 @@ dieselbe Zahl. Ganz ohne Meer sind „Kontinente“ große Regionen, die z. B. d
 Der Startplanet ist erdähnlich. Kontinente können in vier Zonen liegen: **tropisch, trocken, gemäßigt, arktisch**.
 
 - Der Startkontinent liegt immer in der gemäßigten Zone.
-- Die Zonen bestimmen vorerst nur das Aussehen. Spielwirkung kommt später, wenn extreme Temperaturen, Druck usw.
-  es nötig machen (siehe Umweltprobleme im Steckbrief).
+- Jeder Kontinent hat ein eigenes Klima und eigene Stärken bei den Rohstoffen, z. B. viel Öl in der Wüste oder
+  Seltene Erden im Eis.
+- Mehr bewirken die Zonen vorerst nicht. Nachteile durch extreme Temperaturen, Druck usw. kommen später
+  (siehe Umweltprobleme im Steckbrief).
+
+| Zone | Stärken ❓ |
+|---|---|
+| gemäßigt | ausgewogen, wie der Startkontinent heute |
+| tropisch | Wasser und Kohle |
+| trocken | Öl und Quarzit |
+| arktisch | Seltene Erden und Gas |
+
+- ❓ Stärke heißt: Reiche Felder für diese Rohstoffe sind dort häufiger. Alle anderen Rohstoffe gibt es weiterhin.
+- ❓ Auf dem Startplaneten kommt jede Zone mindestens einmal vor, damit alle Spieler dieselben Möglichkeiten haben.
 
 ## Siedlungen: Kontingent und Kapazität
 

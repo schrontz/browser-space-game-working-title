@@ -144,7 +144,8 @@ Für Jan und Lutz:
    auch dazu. Der frühere Gedanke aus `docs/kontinent.md`, andere Spieler auf anderen Kontinenten zu besuchen, würde dann
    zu Besuchen auf anderen Planeten oder in anderen Systemen.
 2. **Zahl der Kontinente auf weiteren Planeten:** Passt der Rechenweg oben (Abschnitt „Zahl der Kontinente“)?
-   Das muss erst zum Sonnensystem feststehen.
+   Lutz findet ihn gut, Jan soll noch drüberschauen. Das muss erst zum Sonnensystem feststehen.
+3. **Stärken der Zonen:** Passen die Rohstoffe je Zone (Abschnitt „Zonen“)?
 
 ## Vorschlag für den Einbau in kleinen Schritten ❓
 

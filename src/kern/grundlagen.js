@@ -16,7 +16,7 @@ let stand = null;       // letzter Stand vom Server
 let geladenUm = 0;      // Echtzeit (ms), zu der "stand" galt
 let gewaehlt = null;    // {q, r} der gewählten Kachel
 let beschaeftigt = false;
-// Ansicht: Siedlung (Kachelkarte) oder Kontinent (große Felder mit Nebel)
+// Ansicht: Siedlung (Kachelkarte), Kontinent (große Felder mit Nebel) oder Planet (Globus)
 let ansicht = 'siedlung';
 
 // ---------- Andockstellen für Module (src/module/*.js) ----------

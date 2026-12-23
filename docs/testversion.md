@@ -253,3 +253,12 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     - Ein Lager zählt für Wege nur, wenn es fertig ist und Strom hat. Der Gastank zählt nicht.
     - Umspannwerk: 400 Ferrit, 200 Quarzit, 100 Stahl, höchstens Stufe 5 (9 Felder), keine Energie, keine Arbeiter,
       keine Forschung nötig.
+37. **Planet als Globus** (Go von Lutz, 23.12.2026, Konzept `docs/planet.md`, Schritt 1). Migration `20261223162139_planet_globus.sql`.
+    - Knopf „Planet“ oben: drehbare Kugel (ziehen = drehen, Mausrad oder zwei Finger = zoomen, Pfeiltasten gehen auch).
+      Ein Klick auf den eigenen Kontinent öffnet die Kontinentkarte. Rechts steht der Steckbrief des Planeten.
+    - Der Planet hat 5 Kontinente. Lage, Zone und Größe kommen aus dem Seed, der Startkontinent liegt in der gemäßigten
+      Zone. Sichtbar ist nur der Startkontinent, die anderen vier liegen unter Wolken, bis es den Satelliten gibt (Schritt 3).
+    - Der Umriss auf dem Globus ist derselbe wie auf der Kontinentkarte. Erkundete Felder zeigen ihr Gelände.
+    - ❓ Annahmen von Claude: Breitengrade der Zonen, Größe der Kontinente auf der Kugel (27, 22 oder 17 Grad), jede Zone
+      kommt mindestens einmal vor. Alles steht in der Tabelle `regeln`, Bereich `planet`.
+    - Die Stärken der Zonen bei den Rohstoffen wirken noch nicht, sie kommen mit den Siedlungen auf neuen Kontinenten.

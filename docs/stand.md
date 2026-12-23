@@ -3,7 +3,7 @@
 > Die wichtigste Datei für jede neue Session. Am Ende jeder Session aktualisieren.
 > Kurz halten: Stichpunkte, keine Romane. Erledigtes wandert nach einer Weile ins Archiv unten.
 
-**Zuletzt aktualisiert:** 23.12.2026 von Jans Claude (Umbau #48 fertig)
+**Zuletzt aktualisiert:** 23.12.2026 von Lutz' Claude (Globus)
 
 ## In Arbeit
 
@@ -11,7 +11,6 @@ Wer arbeitet gerade woran? (Verhindert, dass zwei Claudes dieselben Dateien anfa
 
 | Wer | Was | Branch | Betroffene Dateien |
 |-----|-----|--------|--------------------|
-| Lutz | Planeten-Ebene: nur Konzept, wartet auf Jans Durchsicht, noch kein Go zum Bauen (#39) | `claude/project-thread-ftcamz` | `docs/planet.md` |
 
 ## Als Nächstes
 
@@ -33,6 +32,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 | 23.12.2026 | Spiellogik wird in einen Kern und Module umgebaut (#48), abgesichert durch einen Prüfstand (Jan und Lutz) | Bisher kopiert fast jedes Feature Bilanz, Fortschreiben und Stand komplett; das wird unübersichtlich und kann Änderungen still überschreiben |
 | 23.12.2026 | Jeder merged seine PRs selbst, sobald GitHub grün meldet, und spielt die Migration direkt danach in Supabase ein (Jan) | Lutz soll alleine arbeiten und sofort ausprobieren können; Abstimmung läuft regelmäßig im Call. Eine Test-Datenbank kommt erst, wenn andere mitspielen |
 | 23.12.2026 | Neue Features melden ihre Wirkung über Andockstellen und bekommen eigene Ordner; der Kern wird nur in eigenen, abgesprochenen PRs erweitert (Folge von #48) | So können Jan und Lutz parallel an Features arbeiten, ohne sich zu überschreiben. Regeln in `docs/architektur.md` |
+| 23.12.2026 | Jeder Spieler hat einen eigenen Planeten und ein eigenes Startsystem, der Startplanet immer 5 Kontinente (Lutz, laut ihm mit Jan abgestimmt) | Fairer Start; andere Spieler besucht man später auf anderen Planeten |
 | 22.12.2026 | Weltgestaltung läuft über Seeds statt `random()` (Jan) | Welt ist reproduzierbar, braucht kaum Speicher und lässt sich später um Planeten usw. erweitern. Regeln in `CLAUDE.md` |
 
 ## Bekannte Probleme
@@ -41,6 +41,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 
 ## Erledigt
 
+- 23.12.2026 Testversion: Planet Schritt 1, drehbarer Globus mit Steckbrief und 5 Kontinenten aus dem Seed (`docs/planet.md`). Wird erst zusammen mit der Supabase-Migration live. Schritt 2 (Raumfahrtlabor, Raffinerie) erst nach Lutz' Go.
 - 23.12.2026 Entwurf Planeten-Steckbrief (`docs/planeten-steckbrief.md`): gemeinsame Beschreibung aller Planeten als Schnittstelle zwischen Planeten-Ebene und Sonnensystem. Noch nicht entschieden, Fragen an Jan und Lutz stehen am Ende der Datei.
 - 23.12.2026 Umbau #48 fertig: Prüfstand, Modul-Ordner `supabase/module/`, Tabelle `regeln`, Kern mit Andockstellen, Werkzeug `werkzeuge/migration_erzeugen.py`, Browser in `src/kern/` und `src/module/`, Doku `docs/architektur.md` (PRs 60–70, Datenbank in Supabase eingespielt)
 - 22.12.2026 Testversion: Stromtrassen und Wege (Strom nötig, Wege als Bonus, auch über Lager, Umspannwerk). Wird erst zusammen mit der Supabase-Migration live.

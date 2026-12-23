@@ -1,7 +1,8 @@
 # Der gesamte Planet (Entwurf)
 
 > Stand 23.12.2026. Grundlage: Gespräch von Lutz mit Claude im Thread „Gesamten Planeten planen“.
-> Lutz' Vorschlag, mit Jan abzustimmen. **Noch nichts ist gebaut**, gebaut wird erst nach Lutz' ausdrücklichem Go.
+> Lutz' Vorschlag, mit Jan abzustimmen. **Schritt 1 (Globus) ist gebaut** (Go von Lutz,
+> 23.12.2026), jeder weitere Schritt erst nach Lutz' ausdrücklichem Go.
 > Ohne Markierung = von Lutz so gewünscht oder angenommen. Mit ❓ = Annahme von Claude, noch nicht besprochen.
 > Alle Zahlen sind Startwerte von Claude für die Testphase.
 > Gehört zu #39 (Welt und Weltraum) und #49 (Welt per Seed). Baut auf Jans Planeten-Steckbrief
@@ -136,16 +137,18 @@ Die Laborstufe verkürzt die Dauer wie bei den anderen Laboren.
 - Lage, Größe und Form der Kontinente kommen aus dem Seed. Der bestehende Startkontinent verändert sich nicht.
 - Der Seed bleibt auf dem Server. Der Browser bekommt nur, was schon entdeckt ist.
 
+## Geklärt
+
+- **Jeder Spieler hat einen eigenen Planeten und ein eigenes Startsystem.** Jan ist laut Lutz einverstanden (23.12.2026).
+  Andere Spieler besucht man damit später auf anderen Planeten oder in anderen Systemen, nicht auf anderen Kontinenten.
+
 ## Noch offen
 
 Für Jan und Lutz:
 
-1. **Ein eigener Planet und ein eigenes Startsystem pro Spieler?** Lutz sagt vorerst ja, und Jan tendiert laut Steckbrief
-   auch dazu. Der frühere Gedanke aus `docs/kontinent.md`, andere Spieler auf anderen Kontinenten zu besuchen, würde dann
-   zu Besuchen auf anderen Planeten oder in anderen Systemen.
-2. **Zahl der Kontinente auf weiteren Planeten:** Passt der Rechenweg oben (Abschnitt „Zahl der Kontinente“)?
+1. **Zahl der Kontinente auf weiteren Planeten:** Passt der Rechenweg oben (Abschnitt „Zahl der Kontinente“)?
    Lutz findet ihn gut, Jan soll noch drüberschauen. Das muss erst zum Sonnensystem feststehen.
-3. **Stärken der Zonen:** Passen die Rohstoffe je Zone (Abschnitt „Zonen“)?
+2. **Stärken der Zonen:** Passen die Rohstoffe je Zone (Abschnitt „Zonen“)?
 
 ## Vorschlag für den Einbau in kleinen Schritten ❓
 
@@ -153,7 +156,7 @@ Erst nach Lutz' Go. Jeder Schritt ist einzeln testbar.
 
 | Schritt | Inhalt | Das kann man danach testen |
 |---|---|---|
-| 1 | Heimat als erster Steckbrief, Globus mit Zonen und Kontinenten | den Planeten drehen, den Kontinent anklicken |
+| 1 ✅ | Heimat als erster Steckbrief, Globus mit Zonen und Kontinenten | den Planeten drehen, den Kontinent anklicken |
 | 2 | Raumfahrtlabor, Forschung R1 bis R6, Raffinerie und Treibstoff | forschen und Treibstoff herstellen |
 | 3 | Startrampe und Satellit | den Planeten aufdecken |
 | 4 | Landefähre und Trupps auf neuen Kontinenten | einen zweiten Kontinent erkunden |

@@ -30,7 +30,7 @@ input { font: inherit; font-size: 16px; width: 100%; padding: 10px; border-radiu
 .roh .rate { font-size: 12px; }
 .roh.voll b { color: var(--warn); }
 .plus { color: var(--akzent); } .minus { color: var(--rot); }
-.steuerung { display: flex; align-items: center; gap: 8px; }
+.steuerung { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .label { color: var(--leise); font-size: 13px; }
 .umschalter { display: flex; border: 1px solid var(--rand); border-radius: 8px; overflow: hidden; }
 .umschalter button { border-radius: 0; background: transparent; color: var(--text); min-height: 34px; padding: 6px 10px; }

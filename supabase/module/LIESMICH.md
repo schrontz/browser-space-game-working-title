@@ -17,6 +17,7 @@ Die Migrationen in `supabase/migrations/` bleiben das Protokoll, mit dem Änderu
 | `siedlungen` | Weitere Siedlungen, Siedlerkapseln, Lage, Schwerpunkte |
 | `logistik` | Logistikzentrum, Lieferungen, Routen |
 | `netz` | Stromtrassen, Wege, Umspannwerk |
+| `planeten` | Steckbrief des Planeten, Lage und Zone der Kontinente aus dem Seed |
 
 Jedes Modul hat bis zu drei Dateien: `tabellen.sql`, `daten.sql` (Grunddaten), `funktionen.sql`.
 `reihenfolge.txt` legt fest, in welcher Reihenfolge sie geladen werden (`werkzeuge/module_laden.sh`).

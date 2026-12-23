@@ -21,6 +21,28 @@
 - Unentdeckte Teile liegen ❓ unter Wolken.
 - Ein Klick auf einen sichtbaren Kontinent öffnet die Kontinent-Karte, die es schon gibt.
 
+### Zahl der Kontinente
+
+- Der **Startplanet hat bei allen Spielern 5 Kontinente**. Nur Form, Lage und Größe unterscheiden sich.
+- Auf **weiteren Planeten** soll die Zahl nicht rein zufällig sein, sondern sich mit einem festen Bezugswert aus dem
+  Seed ausrechnen lassen. Das ist eine Überlegung von Lutz für später, noch keine Entscheidung.
+
+❓ Vorschlag von Claude: Der Bezugswert ist die Heimat. Der Steckbrief liefert Größe und Wasseranteil, daraus folgt, wie
+viel Land es gibt:
+
+**Kontinente = 5 × Größe² × (100 − Wasser) ÷ 30**, gerundet, bei festem Boden mit Land mindestens 1, höchstens 8.
+
+| Beispiel | Größe | Wasser | Kontinente |
+|---|---|---|---|
+| Heimat | 1 | 70 % | 5 |
+| Kleiner, trockener Planet (wie Mars) | 0,53 | 0 % | 5 |
+| Großer Planet mit viel Meer | 1,3 | 80 % | 6 |
+| Ozeanwelt | 1 | 95 % | 1 |
+| Gasriese | – | – | 0, kein Boden |
+
+Der Seed kann das Ergebnis um 1 nach oben oder unten verschieben, außer bei der Heimat. Gleicher Seed ergibt immer
+dieselbe Zahl. Ganz ohne Meer sind „Kontinente“ große Regionen, die z. B. durch Gebirge getrennt sind.
+
 ### Zonen
 
 Der Startplanet ist erdähnlich. Kontinente können in vier Zonen liegen: **tropisch, trocken, gemäßigt, arktisch**.
@@ -33,7 +55,7 @@ Der Startplanet ist erdähnlich. Kontinente können in vier Zonen liegen: **trop
 
 Zwei Grenzen gelten gleichzeitig:
 
-1. **Gesamtkontingent des Planeten:** 4 Siedlungen, dazu 1 für jeden weiteren Kontinent. Bei 5 Kontinenten sind das 8.
+1. **Gesamtkontingent des Planeten:** 4 Siedlungen, dazu 1 für jeden weiteren Kontinent. Auf dem Startplaneten sind das 8.
 2. **Höchstzahl je Kontinent**, abhängig von seiner Größe.
 
 Wie man das Kontingent verteilt, entscheidet allein der Spieler.
@@ -77,7 +99,9 @@ Wie man das Kontingent verteilt, entscheidet allein der Spieler.
   fasst 500.
 - ❓ Raumfahrtlabor und Startrampe gibt es nur einmal, jede Stufe der Startrampe baut 10 % schneller.
 - ❓ Ein Hangar kommt erst mit den Flotten.
-- Alle drei braucht man später auch für das Sonnensystem.
+- **Transport zwischen Kontinenten:** Die Transporter fahren nur über Land. Siedlungen auf neuen Kontinenten versorgen
+  sich deshalb zuerst selbst. Frachtflüge kommen später als eigene Detailarbeit.
+- Alle drei Gebäude braucht man später auch für das Sonnensystem.
 
 ## Forschung (Raumfahrtlabor)
 
@@ -107,11 +131,8 @@ Für Jan und Lutz:
 1. **Ein eigener Planet und ein eigenes Startsystem pro Spieler?** Lutz sagt vorerst ja, und Jan tendiert laut Steckbrief
    auch dazu. Der frühere Gedanke aus `docs/kontinent.md`, andere Spieler auf anderen Kontinenten zu besuchen, würde dann
    zu Besuchen auf anderen Planeten oder in anderen Systemen.
-2. **Feste Zahl an Kontinenten?** In `docs/karte.md` (PR #41) stehen 3 bis 5. Weil das Kontingent daran hängt, hätte ein
-   Spieler mit 3 Kontinenten nur 6 Siedlungen statt 8. ❓ Vorschlag: Der Startplanet hat bei allen 5, nur Form, Lage und
-   Größe unterscheiden sich.
-3. **Transport zwischen Kontinenten:** Die Transporter fahren nur über Land. ❓ Vorschlag: Zuerst versorgt sich eine
-   Siedlung auf einem neuen Kontinent selbst, Frachtflüge kommen als eigener Schritt.
+2. **Zahl der Kontinente auf weiteren Planeten:** Passt der Rechenweg oben (Abschnitt „Zahl der Kontinente“)?
+   Das muss erst zum Sonnensystem feststehen.
 
 ## Vorschlag für den Einbau in kleinen Schritten ❓
 

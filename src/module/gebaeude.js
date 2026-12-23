@@ -92,6 +92,7 @@ function baulisteReiter() {
 function zeichnePanel() {
   const p = $('panel');
   if (ansicht === 'kontinent') { p.innerHTML = kontinentPanel(); return; }
+  if (ansicht === 'planet') { p.innerHTML = planetPanel(); return; }
   if (netzModus) { p.innerHTML = netzPanel(); return; }
   let html = '';
   const netzKnopf = '<p><button class="zweit" data-netz-auf="1">Stromtrassen und Wege</button></p>';

@@ -8,7 +8,7 @@ CREATE TABLE public.regeln (
     modul text NOT NULL,
     wert jsonb NOT NULL,
     beschreibung text,
-    CONSTRAINT regeln_bereich_check CHECK ((bereich = ANY (ARRAY['spiel'::text, 'kontinent'::text, 'netz'::text])))
+    CONSTRAINT regeln_bereich_check CHECK ((bereich = ANY (ARRAY['spiel'::text, 'kontinent'::text, 'netz'::text, 'planet'::text])))
 );
 
 CREATE TABLE public.spielstaende (

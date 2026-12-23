@@ -8,6 +8,7 @@ und ein Modul pro Thema, das sich über feste Andockstellen einklinkt.
 src/
   config.js            Verbindung zu Supabase
   karte.js             isometrische 3D-Darstellung (three.js), für Siedlung und Kontinent
+  globus.js            Planet als drehbare Kugel (three.js)
   style.css
   kern/
     grundlagen.js      Zustand, Hilfen, Server-Aufrufe, Spielwerte (regel), Andockstellen (modul)
@@ -23,6 +24,7 @@ src/
     erkundung.js       Kacheln erkunden
     siedlungen.js      mehrere Siedlungen, Schwerpunkt
     kontinent.js       Kontinentkarte, Erkundungstrupps, Siedlerkapseln
+    planeten.js        Planet-Ansicht und Steckbrief
     logistik.js        Transporte zwischen Siedlungen
 ```
 

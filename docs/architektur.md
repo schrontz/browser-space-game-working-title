@@ -32,7 +32,7 @@ werkzeuge/
 ```
 
 Die Themen heißen in der Datenbank und im Browser gleich: `kern`, `gebaeude`, `welt`, `forschung`, `umwelt`,
-`erkundung`, `kontinent`, `siedlungen`, `logistik`, `netz`.
+`erkundung`, `kontinent`, `siedlungen`, `logistik`, `netz`, `planeten`.
 
 ## Datenbank: Kern und Andockstellen
 
@@ -54,7 +54,7 @@ je Art eine kurze Sammel-Funktion mit einer Zeile pro Modul:
 Die genauen Ein- und Ausgaben stehen in `supabase/module/LIESMICH.md`.
 
 **Spielwerte** stehen in der Tabelle `regeln` (Spalten `bereich`, `name`, `modul`, `wert`, `beschreibung`).
-Funktionen lesen sie mit `_regel('name')`, `_kontinent_regel('name')` oder `_netz_regel('name')`.
+Funktionen lesen sie mit `_regel('name')`, `_kontinent_regel('name')`, `_netz_regel('name')` oder `_planet_regel('name')`.
 Der Browser liest dieselbe Tabelle.
 
 ## Browser: Kern und Module

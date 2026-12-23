@@ -160,6 +160,10 @@ select pruefstand.tun('route löschen', format('public.spiel_route_loeschen(%s)'
 select pruefstand.warten(86400);
 select pruefstand.tun('kontinent', 'public.spiel_kontinent()', true);
 
+-- Planet: Steckbrief der Heimat und Lage aller Kontinente aus dem Seed
+select pruefstand.tun('planet', 'public.spiel_planet()', true);
+select pruefstand.tun('kontinente des planeten', '(select jsonb_agg(to_jsonb(k)) from public._planet_kontinente(public._planet_seed(auth.uid())) k)', true);
+
 -- Ergebnis als JSON ausgeben
 \pset tuples_only on
 \pset format unaligned

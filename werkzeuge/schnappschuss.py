@@ -16,7 +16,7 @@ from pathlib import Path
 ZIEL = Path("supabase/module")
 
 # Reihenfolge = Ladereihenfolge (Fremdschlüssel zeigen nur auf frühere Module)
-MODULE = ["kern", "gebaeude", "welt", "forschung", "umwelt", "erkundung", "kontinent", "siedlungen", "logistik", "netz"]
+MODULE = ["kern", "gebaeude", "welt", "forschung", "umwelt", "erkundung", "kontinent", "siedlungen", "logistik", "netz", "planeten"]
 
 TABELLEN = {
     "spielstaende": "kern", "regeln": "kern",
@@ -37,6 +37,7 @@ FUNKTIONEN = [
     (r"^_(aktualisieren|alle_aktualisieren|bilanz|fortschreiben|stand|regel|naechstes_ereignis|ereignisse_abschliessen|abzuege|auftraege|auftraege_pausieren|modifikatoren|bilanz_info|faktor|kontext|stand_module|werte|kosten|bauzeit|bezahlen|gutschreiben"
      r"|ort|spieler|feld_abstand|umkreis)$|^spiel_(laden|neustart|zeitfaktor)$", "kern"),
     (r"^_umwelt$", "umwelt"),
+    (r"^_planet_|^spiel_planet$", "planeten"),
     (r"^_(zufall|seed_ableiten|vorkommen_verteilen|gehalt|kacheln_bei)$", "welt"),
     (r"^_(netz.*)$|^spiel_netz_", "netz"),
     (r"^_(forschung.*|labor_stufe)$|^spiel_forsch", "forschung"),

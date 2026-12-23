@@ -11,6 +11,7 @@ async function oeffneKontinent(nachladen) {
     return;
   }
   ansicht = 'kontinent'; kFeld = null; netzModus = null;
+  verstecktPlanet();
   $('kontinent').hidden = false; $('karte').hidden = true; $('auftraege').hidden = true;
   $('btn-kontinent').textContent = 'Siedlung';
   zeichnePanel();

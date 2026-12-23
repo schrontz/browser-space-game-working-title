@@ -147,7 +147,6 @@ CREATE FUNCTION public._stand_siedlungen(p_user uuid) RETURNS jsonb
     AS $$
   -- Anzeige: Siedlungen des Spielers, Schwerpunkt und gemeinsamer Kachelvorrat
   select jsonb_build_object(
-    -- Siedlungen des Spielers und gemeinsamer Kachelvorrat,
     'siedlung', p_user,
     'siedlungen', (select jsonb_agg(jsonb_build_object('id', o, 'x', (public._ort_lage(o))[1], 'y', (public._ort_lage(o))[2],
       'name', coalesce((select name from public.siedlungen where id = o), 'Hauptsiedlung'),
@@ -155,7 +154,7 @@ CREATE FUNCTION public._stand_siedlungen(p_user uuid) RETURNS jsonb
     from unnest(public._siedlungen(public._spieler(p_user))) with ordinality u(o, i)),
     'schwerpunkt', public._schwerpunkt_stand(p_user),
     'kacheln', jsonb_build_object('genutzt', public._kacheln_genutzt(public._spieler(p_user)),
-    'max', public._kontinent_regel('kacheln_max')))
+                                  'max', public._kontinent_regel('kacheln_max')))
   from public.spielstaende s where s.user_id = p_user
 $$;
 

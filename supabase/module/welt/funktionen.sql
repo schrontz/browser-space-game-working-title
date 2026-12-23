@@ -57,7 +57,7 @@ CREATE FUNCTION public._stand_welt(p_user uuid) RETURNS jsonb
     'vorkommen_bonus', public._regel('vorkommen_bonus'),
     'gehalt_rohstoffe', public._regel('gehalt_rohstoffe'),
     'gehalt_stufen', public._regel('gehalt_stufen'),
-    -- Gehalt nur für bekannte Kacheln; unerkundete zeigen nur den Rohstoff, den eine Mine dort abbaut,
+    -- Gehalt nur für bekannte Kacheln; unerkundete zeigen nur den Rohstoff, den eine Mine dort abbaut
     'gehalt', (
     select jsonb_agg(jsonb_build_object('q', a.q, 'r', b.r, 'voll', k.voll, 'g', coalesce((
       select jsonb_object_agg(roh, public._gehalt(p_user, a.q, b.r, roh))

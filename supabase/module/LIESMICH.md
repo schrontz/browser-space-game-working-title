@@ -1,11 +1,13 @@
 # Modul-Dateien: der aktuelle Stand der Datenbank
 
+> Überblick über Kern, Module und Browser: `docs/architektur.md`.
+
 Hier steht jede Tabelle und jede Funktion **genau einmal**, in ihrer aktuellen Fassung, sortiert nach Thema.
 Die Migrationen in `supabase/migrations/` bleiben das Protokoll, mit dem Änderungen in die echte Datenbank kommen.
 
 | Modul | Worum es geht |
 | --- | --- |
-| `kern` | Spielstand, Bilanz, Fortschreiben, Stand für den Browser, Spielwerte (`_regel`), Laden und Neustart |
+| `kern` | Spielstand, Bilanz, Fortschreiben, Stand für den Browser, Tabelle `regeln` mit den Spielwerten, Sammel-Funktionen der Andockstellen, Laden und Neustart |
 | `gebaeude` | Gebäudetypen, Bauen, Ausbauen, Abreißen, Umziehen, Bauliste, Priorität, Leistung |
 | `welt` | Orte mit Seed, Zufall aus dem Seed, Vorkommen, Rohstoffgehalt |
 | `forschung` | Forschungstypen, Labore, Forschungsaufträge |

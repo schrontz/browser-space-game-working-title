@@ -3,7 +3,7 @@
 > Die wichtigste Datei für jede neue Session. Am Ende jeder Session aktualisieren.
 > Kurz halten: Stichpunkte, keine Romane. Erledigtes wandert nach einer Weile ins Archiv unten.
 
-**Zuletzt aktualisiert:** 16.12.2026 von Jan
+**Zuletzt aktualisiert:** 23.12.2026 von Jans Claude (Umbau #48 fertig)
 
 ## In Arbeit
 
@@ -11,7 +11,6 @@ Wer arbeitet gerade woran? (Verhindert, dass zwei Claudes dieselben Dateien anfa
 
 | Wer | Was | Branch | Betroffene Dateien |
 |-----|-----|--------|--------------------|
-| Jan (Claude) | #48 Umbau der Spiellogik in Module, Schritt 6: Browser in Kern und Module aufgeteilt (Schritte 1–5 sind gemergt, 1–4 in Supabase eingespielt; Datenbank-Änderungen sind wieder frei, bitte über die Andockstellen, siehe `supabase/module/LIESMICH.md`) | `claude/project-thread-jm07jf` | `supabase/module/`, `tests/`, `werkzeuge/`, `.github/workflows/pruefstand.yml`, `CLAUDE.md` |
 
 ## Als Nächstes
 
@@ -31,6 +30,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 | 16.12.2026 | Repo auf GitHub als gemeinsame Basis | Beide Claudes greifen auf denselben Stand zu |
 | 21.12.2026 | Karte isometrisch mit three.js (Prototyp, Klötzchen), drehbar und zoombar | Jan wünscht Ansicht wie Age of Empires; three.js kann frei drehen, 2D-Bibliotheken nicht ohne Aufwand |
 | 23.12.2026 | Spiellogik wird in einen Kern und Module umgebaut (#48), abgesichert durch einen Prüfstand (Jan und Lutz) | Bisher kopiert fast jedes Feature Bilanz, Fortschreiben und Stand komplett; das wird unübersichtlich und kann Änderungen still überschreiben |
+| 23.12.2026 | Neue Features melden ihre Wirkung über Andockstellen und bekommen eigene Ordner; der Kern wird nur in eigenen, abgesprochenen PRs erweitert (Folge von #48) | So können Jan und Lutz parallel an Features arbeiten, ohne sich zu überschreiben. Regeln in `docs/architektur.md` |
 | 22.12.2026 | Weltgestaltung läuft über Seeds statt `random()` (Jan) | Welt ist reproduzierbar, braucht kaum Speicher und lässt sich später um Planeten usw. erweitern. Regeln in `CLAUDE.md` |
 
 ## Bekannte Probleme
@@ -39,6 +39,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 
 ## Erledigt
 
+- 23.12.2026 Umbau #48 fertig: Prüfstand, Modul-Ordner `supabase/module/`, Tabelle `regeln`, Kern mit Andockstellen, Werkzeug `werkzeuge/migration_erzeugen.py`, Browser in `src/kern/` und `src/module/`, Doku `docs/architektur.md` (PRs 60–70, Datenbank in Supabase eingespielt)
 - 22.12.2026 Testversion: Stromtrassen und Wege (Strom nötig, Wege als Bonus, auch über Lager, Umspannwerk). Wird erst zusammen mit der Supabase-Migration live.
 - 22.12.2026 Testversion: Kontinent isometrisch mit eigener Form aus dem Seed, Forschungsbaum kompakter (Rückmeldung von Lutz nach dem ersten Test)
 - 22.12.2026 Testversion: Kontinent Schritt 4 bis 7 (Siedlung als eigener Ort, Siedlerkapsel und bis zu 4 Siedlungen, Transporte und feste Routen, Schwerpunkte und reiche Lagen). Wird erst zusammen mit den Supabase-Migrationen live.

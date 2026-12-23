@@ -2,6 +2,15 @@
 -- Aktueller Stand. Bei Änderungen diese Datei anpassen UND eine Migration anlegen;
 -- die Prüfung module_pruefen.sh stellt sicher, dass beides dasselbe ergibt.
 
+CREATE FUNCTION public._ereignis_kontinent(p_user uuid, p_zeit double precision, p_bilanz jsonb) RETURNS double precision
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Kontinent: nächste Rückkehr einer Expedition (nur in der Siedlung mit dem Expeditionszentrum)
+  select min(ende) from public.expeditionen where user_id = public._spieler(p_user) and not abgeschlossen
+    and p_user = public._expeditionsort(public._spieler(p_user))
+$$;
+
 CREATE FUNCTION public._expedition_stand(p_user uuid) RETURNS jsonb
     LANGUAGE sql STABLE
     SET search_path TO ''
@@ -354,6 +363,8 @@ begin
   perform public._aktualisieren(public._ort());
   return public._stand(public._ort());
 end $$;
+
+REVOKE ALL ON FUNCTION public._ereignis_kontinent(p_user uuid, p_zeit double precision, p_bilanz jsonb) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._expedition_stand(p_user uuid) FROM PUBLIC;
 

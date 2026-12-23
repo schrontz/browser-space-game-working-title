@@ -2,6 +2,17 @@
 -- Aktueller Stand. Bei Änderungen diese Datei anpassen UND eine Migration anlegen;
 -- die Prüfung module_pruefen.sh stellt sicher, dass beides dasselbe ergibt.
 
+CREATE FUNCTION public._ereignis_logistik(p_user uuid, p_zeit double precision, p_bilanz jsonb) RETURNS double precision
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Logistik: Ankunft hier, Rückkehr hierher, fällige Routen von hier
+  select least(
+    (select min(ankunft) from public.transporte where ort_nach = p_user and not geliefert),
+    (select min(zurueck) from public.transporte where user_id = p_user and not frei),
+    (select min(naechste) from public.routen where user_id = p_user))
+$$;
+
 CREATE FUNCTION public._logistik_stand(p_ort uuid) RETURNS jsonb
     LANGUAGE sql STABLE
     SET search_path TO ''
@@ -136,6 +147,8 @@ begin
   delete from public.routen where id = p_route and user_id = u;
   return public._stand(u);
 end $$;
+
+REVOKE ALL ON FUNCTION public._ereignis_logistik(p_user uuid, p_zeit double precision, p_bilanz jsonb) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._logistik_stand(p_ort uuid) FROM PUBLIC;
 

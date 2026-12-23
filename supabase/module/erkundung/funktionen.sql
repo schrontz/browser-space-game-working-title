@@ -2,6 +2,15 @@
 -- Aktueller Stand. Bei Änderungen diese Datei anpassen UND eine Migration anlegen;
 -- die Prüfung module_pruefen.sh stellt sicher, dass beides dasselbe ergibt.
 
+CREATE FUNCTION public._ereignis_erkundung(p_user uuid, p_zeit double precision, p_bilanz jsonb) RETURNS double precision
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Erkundung: nächste fertige Erkundung (pausierte zählen nicht)
+  select min(ende) from public.erkundungen where user_id = p_user and ende is not null
+    and id <> all(array(select jsonb_array_elements_text(p_bilanz->'erkundung_pausiert'))::bigint[])
+$$;
+
 CREATE FUNCTION public._erkundung_abschliessen(p_user uuid, p_zeit double precision) RETURNS void
     LANGUAGE plpgsql
     SET search_path TO ''
@@ -107,6 +116,8 @@ begin
   perform public._erkundung_starten(u, st.spielzeit);
   return public._stand(u);
 end $$;
+
+REVOKE ALL ON FUNCTION public._ereignis_erkundung(p_user uuid, p_zeit double precision, p_bilanz jsonb) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._erkundung_abschliessen(p_user uuid, p_zeit double precision) FROM PUBLIC;
 

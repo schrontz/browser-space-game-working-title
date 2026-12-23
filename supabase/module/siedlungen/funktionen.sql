@@ -2,6 +2,17 @@
 -- Aktueller Stand. Bei Änderungen diese Datei anpassen UND eine Migration anlegen;
 -- die Prüfung module_pruefen.sh stellt sicher, dass beides dasselbe ergibt.
 
+CREATE FUNCTION public._ereignis_siedlungen(p_user uuid, p_zeit double precision, p_bilanz jsonb) RETURNS double precision
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Siedlungen: Ende einer Schwerpunkt-Umstellung und nächste fertige Siedlerkapsel
+  select least(
+    (select schwerpunkt_ab from public.spielstaende where user_id = p_user and schwerpunkt_ab > p_zeit),
+    (select min(ende) from public.kapseln where user_id = public._spieler(p_user) and ende is not null
+       and p_user = public._expeditionsort(public._spieler(p_user))))
+$$;
+
 CREATE FUNCTION public._gruenden_sperre(p_spieler uuid, p_x integer, p_y integer) RETURNS text
     LANGUAGE sql STABLE
     SET search_path TO ''
@@ -196,6 +207,8 @@ begin
   perform public._alle_aktualisieren(sp);
   return public._stand(p_ort);
 end $$;
+
+REVOKE ALL ON FUNCTION public._ereignis_siedlungen(p_user uuid, p_zeit double precision, p_bilanz jsonb) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._gruenden_sperre(p_spieler uuid, p_x integer, p_y integer) FROM PUBLIC;
 

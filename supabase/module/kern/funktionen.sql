@@ -290,6 +290,20 @@ begin
       'stufe', u_st, 'nachbarn', u_nachbarn));
 end $$;
 
+CREATE FUNCTION public._ereignisse_abschliessen(p_user uuid, p_zeit double precision, p_bis double precision) RETURNS void
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+  -- Kern: alle fälligen Ereignisse bis p_zeit abschließen. Neues Modul: eine Zeile ergänzen (Reihenfolge zählt).
+begin
+  perform public._auftraege_abschliessen(p_user, p_zeit);
+  perform public._forschung_abschliessen(p_user, p_zeit);
+  perform public._erkundung_abschliessen(p_user, p_zeit);
+  perform public._expeditionen_abschliessen(p_user, p_zeit);
+  perform public._kapseln_abschliessen(p_user, p_zeit, p_bis);
+  perform public._transporte_abschliessen(p_user, p_zeit);
+end $$;
+
 CREATE FUNCTION public._feld_abstand(p_x integer, p_y integer) RETURNS integer
     LANGUAGE sql IMMUTABLE
     SET search_path TO ''
@@ -301,9 +315,9 @@ CREATE FUNCTION public._fortschreiben(p_user uuid, p_bis double precision) RETUR
     AS $$
 declare
   res text[] := array(select jsonb_array_elements_text(public._regel('rohstoffe')));
-  t float8; v jsonb; bil jsonb; cap float8; cap_lager float8; cap_gas float8; tn float8; tb float8;
+  t float8; v jsonb; bil jsonb; cap float8; cap_lager float8; cap_gas float8; tn float8; te float8;
   rate float8; s float8; neu float8; k int; runde int := 0;
-  fp float8; fmax float8; tf float8; te float8; fpause bigint[]; epause bigint[];
+  fp float8; fmax float8; fpause bigint[]; epause bigint[];
 begin
   loop
     runde := runde + 1;
@@ -311,30 +325,11 @@ begin
     bil := public._bilanz(p_user, v);
     cap_lager := (bil->>'lagerplatz')::float8;
     cap_gas := (bil->>'gasplatz')::float8;
+    -- Abschnitt endet beim nächsten Ereignis eines Moduls …
     tn := p_bis;
-    select min(bau_ende) into tb from public.bauauftraege where user_id = p_user and bau_ende is not null;
-    if tb is not null then tn := least(tn, greatest(tb, t)); end if;
-    fpause := array(select jsonb_array_elements_text(bil->'forschung_pausiert'))::bigint[];
-    epause := array(select jsonb_array_elements_text(bil->'erkundung_pausiert'))::bigint[];
-    select min(ende) into tf from public.forschungsauftraege where user_id = p_user and ende is not null and id <> all(fpause);
-    if tf is not null then tn := least(tn, greatest(tf, t)); end if;
-    select min(ende) into te from public.erkundungen where user_id = p_user and ende is not null and id <> all(epause);
+    te := public._naechstes_ereignis(p_user, t, bil);
     if te is not null then tn := least(tn, greatest(te, t)); end if;
-    select min(ende) into te from public.expeditionen where user_id = public._spieler(p_user) and not abgeschlossen
-      and p_user = public._expeditionsort(public._spieler(p_user));
-    if te is not null then tn := least(tn, greatest(te, t)); end if;
-    -- Transporte: Ankunft hier, Rückkehr hierher, fällige Routen von hier
-    select min(x) into te from (
-      select min(ankunft) x from public.transporte where ort_nach = p_user and not geliefert
-      union all select min(zurueck) from public.transporte where user_id = p_user and not frei
-      union all select min(naechste) from public.routen where user_id = p_user) z;
-    if te is not null then tn := least(tn, greatest(te, t)); end if;
-    -- Ende einer Schwerpunkt-Umstellung
-    select schwerpunkt_ab into te from public.spielstaende where user_id = p_user and schwerpunkt_ab > t;
-    if te is not null then tn := least(tn, te); end if;
-    select min(ende) into te from public.kapseln where user_id = public._spieler(p_user) and ende is not null
-      and p_user = public._expeditionsort(public._spieler(p_user));
-    if te is not null then tn := least(tn, greatest(te, t)); end if;
+    -- … oder wenn ein Lager leer oder voll wird
     for k in 1..array_length(res, 1) loop
       cap := case when public._regel('tank_rohstoffe') ? res[k] then cap_gas else cap_lager end;
       rate := (bil->'raten'->>res[k])::float8 / 3600;
@@ -362,15 +357,12 @@ begin
     update public.spielstaende set vorrat = v, spielzeit = tn, forschungspunkte = fp where user_id = p_user;
     -- Pausierte Forschungen und Erkundungen (zu wenig Arbeiter oder Energie): ihre Zeit läuft nicht weiter
     if tn > t then
+      fpause := array(select jsonb_array_elements_text(bil->'forschung_pausiert'))::bigint[];
+      epause := array(select jsonb_array_elements_text(bil->'erkundung_pausiert'))::bigint[];
       update public.forschungsauftraege set start = start + (tn - t), ende = ende + (tn - t) where id = any(fpause);
       update public.erkundungen set start = start + (tn - t), ende = ende + (tn - t) where id = any(epause);
     end if;
-    perform public._auftraege_abschliessen(p_user, tn);
-    perform public._forschung_abschliessen(p_user, tn);
-    perform public._erkundung_abschliessen(p_user, tn);
-    perform public._expeditionen_abschliessen(p_user, tn);
-    perform public._kapseln_abschliessen(p_user, tn, p_bis);
-    perform public._transporte_abschliessen(p_user, tn);
+    perform public._ereignisse_abschliessen(p_user, tn, p_bis);
 
     exit when tn >= p_bis or runde > 5000;
   end loop;
@@ -403,6 +395,20 @@ CREATE FUNCTION public._kosten(p_typ text, n integer) RETURNS jsonb
     where t.id = p_typ and n >= t.zusatz_ab_stufe
   )
   select coalesce(jsonb_object_agg(key, menge), '{}') from (select * from grund union all select * from zusatz) x
+$$;
+
+CREATE FUNCTION public._naechstes_ereignis(p_user uuid, p_zeit double precision, p_bilanz jsonb) RETURNS double precision
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Kern: frühestes Ereignis aller Module (null = keins). Neues Modul: eine Zeile ergänzen.
+  select least(
+    public._ereignis_gebaeude(p_user, p_zeit, p_bilanz),
+    public._ereignis_forschung(p_user, p_zeit, p_bilanz),
+    public._ereignis_erkundung(p_user, p_zeit, p_bilanz),
+    public._ereignis_kontinent(p_user, p_zeit, p_bilanz),
+    public._ereignis_siedlungen(p_user, p_zeit, p_bilanz),
+    public._ereignis_logistik(p_user, p_zeit, p_bilanz))
 $$;
 
 CREATE FUNCTION public._ort() RETURNS uuid
@@ -618,6 +624,8 @@ REVOKE ALL ON FUNCTION public._bezahlen(p_user uuid, p_kosten jsonb) FROM PUBLIC
 
 REVOKE ALL ON FUNCTION public._bilanz(p_user uuid, p_vorrat jsonb) FROM PUBLIC;
 
+REVOKE ALL ON FUNCTION public._ereignisse_abschliessen(p_user uuid, p_zeit double precision, p_bis double precision) FROM PUBLIC;
+
 REVOKE ALL ON FUNCTION public._feld_abstand(p_x integer, p_y integer) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._fortschreiben(p_user uuid, p_bis double precision) FROM PUBLIC;
@@ -625,6 +633,8 @@ REVOKE ALL ON FUNCTION public._fortschreiben(p_user uuid, p_bis double precision
 REVOKE ALL ON FUNCTION public._gutschreiben(p_user uuid, p_menge jsonb) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._kosten(p_typ text, n integer) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._naechstes_ereignis(p_user uuid, p_zeit double precision, p_bilanz jsonb) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._ort() FROM PUBLIC;
 

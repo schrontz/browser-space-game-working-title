@@ -44,13 +44,19 @@ diese eine Zeile; der Kern selbst bleibt unverändert.
 | Anzeige | `_stand_<modul>(ort)` gibt den eigenen Abschnitt für den Browser zurück, z. B. `{"netz": …}` | `_stand_module` | Alles, was der Browser zu diesem Modul anzeigt. |
 
 
-## Eine Funktion oder Tabelle ändern
+## Eine Funktion, einen Spielwert oder eine Tabelle ändern
 
-1. Die Änderung in der passenden Modul-Datei machen.
-2. Eine neue Migration anlegen, die genau diese Änderung enthält (z. B. die geänderte Funktion als
-   `create or replace function …`, aus der Modul-Datei kopiert).
-3. `tests/module_pruefen.sh` prüft, dass Modul-Dateien und Migrationen dieselbe Datenbank ergeben.
-   GitHub macht das bei jedem Pull Request automatisch. Vergessene oder veraltete Kopien fallen so sofort auf.
+1. Die Änderung in der passenden Modul-Datei machen (Funktion in `funktionen.sql`, Spielwert in `daten.sql`,
+   Tabelle in `tabellen.sql`).
+2. Die Migration erzeugen lassen:
+   `python3 werkzeuge/migration_erzeugen.py kurzer_name` (braucht einen lokalen Postgres-Server).
+   Das Skript vergleicht Module und Migrationen und schreibt jede geänderte Funktion und jeden geänderten
+   Spielwert in eine neue Migration. Änderungen an Tabellen, Spalten, Indizes und Zugriffsregeln markiert es mit
+   `-- VON HAND:`; die muss man selbst als `alter table …` o. Ä. ergänzen.
+3. Oben in der Migration in ein bis zwei Sätzen beschreiben, was sich ändert und warum.
+4. `tests/module_pruefen.sh` und `tests/pruefstand/pruefen.sh` laufen lassen. GitHub macht beides bei jedem
+   Pull Request automatisch. Vergessene oder veraltete Kopien fallen so sofort auf.
 
-Ab Schritt 5 des Umbaus (#48) erzeugt ein Skript die Migration aus den geänderten Modul-Dateien.
-Die Dateien wurden einmalig mit `werkzeuge/schnappschuss.py` aus dem Stand aller Migrationen erzeugt.
+Ohne lokalen Postgres-Server geht es auch von Hand: die geänderte Funktion aus der Modul-Datei als
+`create or replace function …` in eine neue Migration kopieren; GitHub prüft dann im Pull Request.
+Die Modul-Dateien wurden einmalig mit `werkzeuge/schnappschuss.py` aus dem Stand aller Migrationen erzeugt.

@@ -84,7 +84,7 @@ Dabei beachten:
 ├── CLAUDE.md          ← diese Datei
 ├── .github/           ← Issue-Vorlagen
 ├── index.html         ← Einstieg ins Spiel
-├── src/               ← Spiel-Code
+├── src/               ← Spiel-Code im Browser: kern/ und ein Modul pro Thema in module/ (Anleitung: src/LIESMICH.md)
 ├── assets/            ← Grafiken, Sounds
 └── docs/
     ├── konzept.md     ← WAS wir bauen

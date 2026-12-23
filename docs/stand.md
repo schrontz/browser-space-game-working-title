@@ -11,7 +11,7 @@ Wer arbeitet gerade woran? (Verhindert, dass zwei Claudes dieselben Dateien anfa
 
 | Wer | Was | Branch | Betroffene Dateien |
 |-----|-----|--------|--------------------|
-| Jan (Claude) | #48 Umbau der Spiellogik in Module, Schritt 5: Werkzeug für Migrationen (Schritte 1–4 sind gemergt und in Supabase eingespielt; Datenbank-Änderungen sind wieder frei, bitte über die Andockstellen, siehe `supabase/module/LIESMICH.md`) | `claude/project-thread-jm07jf` | `supabase/module/`, `tests/`, `werkzeuge/`, `.github/workflows/pruefstand.yml`, `CLAUDE.md` |
+| Jan (Claude) | #48 Umbau der Spiellogik in Module, Schritt 6: Browser in Kern und Module aufgeteilt (Schritte 1–5 sind gemergt, 1–4 in Supabase eingespielt; Datenbank-Änderungen sind wieder frei, bitte über die Andockstellen, siehe `supabase/module/LIESMICH.md`) | `claude/project-thread-jm07jf` | `supabase/module/`, `tests/`, `werkzeuge/`, `.github/workflows/pruefstand.yml`, `CLAUDE.md` |
 
 ## Als Nächstes
 

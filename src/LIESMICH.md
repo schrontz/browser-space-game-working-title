@@ -1,0 +1,77 @@
+# Browser-Code: Kern und Module
+
+Der Browser zeigt nur an. Gerechnet und geprüft wird in der Datenbank (`supabase/module/`).
+Der Browser-Code ist genauso aufgeteilt wie die Datenbank: ein Kern, der für alle gleich bleibt,
+und ein Modul pro Thema, das sich über feste Andockstellen einklinkt.
+
+```
+src/
+  config.js            Verbindung zu Supabase
+  karte.js             isometrische 3D-Darstellung (three.js), für Siedlung und Kontinent
+  style.css
+  kern/
+    grundlagen.js      Zustand, Hilfen, Server-Aufrufe, Spielwerte (regel), Andockstellen (modul)
+    karte.js           Siedlungskarte: Daten an karte.js geben, Klicks annehmen
+    kopf.js            Kopfzeile, Auftragsbox, Klicks auf Knöpfe, Sekundentakt
+    start.js           Anmeldung und Start (wird als letztes geladen)
+  module/
+    welt.js            Vorkommen und Rohstoffgehalt
+    netz.js            Stromtrassen und Wege
+    umwelt.js          Umweltwert und Nachbarschaft
+    gebaeude.js        Bauen, Ausbauen, Bauliste, Seitenleiste einer Kachel
+    forschung.js       Forschungsbaum und Labore
+    erkundung.js       Kacheln erkunden
+    siedlungen.js      mehrere Siedlungen, Schwerpunkt
+    kontinent.js       Kontinentkarte, Erkundungstrupps, Siedlerkapseln
+    logistik.js        Transporte zwischen Siedlungen
+```
+
+Die Modulnamen sind dieselben wie unter `supabase/module/`.
+
+## Wie die Dateien zusammenhängen
+
+Alle Dateien sind einfache Skripte ohne Build-Schritt. Was eine Datei auf oberster Ebene mit
+`const`, `let` oder `function` anlegt, sehen alle anderen Dateien. Deshalb gilt:
+
+- **Die Reihenfolge in `index.html` zählt:** erst `kern/grundlagen.js`, `kern/karte.js` und `kern/kopf.js`,
+  dann die Module, zuletzt `kern/start.js`.
+- **Namen müssen eindeutig sein.** Eine Hilfsfunktion, die nur ein Modul braucht, bekommt einen
+  Namen, der zum Modul passt (z. B. `netzKosten`, nicht `kosten`).
+
+## Andockstellen
+
+Ein Modul meldet sich am Ende seiner Datei mit `modul({ … })` an. Alle Teile sind freiwillig:
+
+| Teil | Was das Modul liefert | Beispiel |
+|---|---|---|
+| `knoepfe` | Was passiert, wenn ein Knopf mit `data-…` geklickt wird | `forschen: (b) => rufe('spiel_forschen', …)` für `<button data-forschen="…">` |
+| `zeichnen()` | Wird nach jedem Laden aufgerufen, z. B. für ein eigenes Fenster | Forschungsbaum, Transporte |
+| `kopf()` | HTML für ein Kästchen in der Kopfzeile | Umweltwert, Forschungspunkte |
+| `auftraege()` | `{ name, anzahl, html() }` für die Auftragsbox, oder `null` | Bau, Forschung, Erkundung |
+| `faellig()` | `true`, wenn gerade etwas fertig wird und neu geladen werden muss | Transport kommt an |
+| `ticken()` | Jede Sekunde Restzeiten und Balken nachführen | Restzeit der Forschung |
+
+Die Module laufen in der Reihenfolge, in der `index.html` sie lädt. In dieser Reihenfolge erscheinen
+auch ihre Kästchen in der Kopfzeile und ihre Abschnitte in der Auftragsbox.
+
+Die Seitenleiste einer Kachel (`zeichnePanel` in `module/gebaeude.js`) ruft Abschnitte anderer Module
+direkt auf, z. B. `gehaltText` (welt) oder `netzKachelHtml` (netz).
+
+## Spielwerte
+
+Spielwerte stehen in der Tabelle `regeln` in der Datenbank. Der Browser lädt sie nach dem Einloggen
+einmal und liest sie mit `regel(name)` bzw. `regel(name, 'kontinent')`. Beispiele: `regel('rohstoffe')`,
+`regel('umwelt_stufen')`. Zahlen wie Schwellen, Boni oder Dauer bitte nicht in den Browser-Code schreiben,
+sondern von dort oder aus dem Stand (`spiel_laden`) holen.
+
+Noch doppelt (stehen in Datenbank-Funktionen statt in `regeln`, der Browser rechnet sie nach):
+die Labor-Formeln in `laborWerte` (forschung.js), das Forschungstempo 0,9 je Stufe in `erkundenText`
+(erkundung.js) und die Laborstufen 1, 3, 6 und 10 im Forschungsbaum.
+
+## Ein neues Modul anlegen
+
+1. Datei `src/module/<thema>.js` anlegen, oben ein Kommentar, was das Modul macht.
+2. Am Ende `modul({ name: '<thema>', … })` mit den Andockstellen, die es braucht.
+3. In `index.html` ein `<script>` vor `kern/start.js` einfügen.
+4. Die Versionsnummer `?v=…` in `index.html` an allen Stellen hochzählen.
+5. Den Kern (`src/kern/`) nicht ändern. Fehlt eine Andockstelle, als eigenen kleinen PR vorschlagen.

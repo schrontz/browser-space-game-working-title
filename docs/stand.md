@@ -11,7 +11,7 @@ Wer arbeitet gerade woran? (Verhindert, dass zwei Claudes dieselben Dateien anfa
 
 | Wer | Was | Branch | Betroffene Dateien |
 |-----|-----|--------|--------------------|
-| Jan (Claude) | #48 Umbau der Spiellogik in Module, Schritt 1: Prüfstand. Bis Schritt 4 fertig ist, bitte keine Datenbank-Funktionen ändern (Absprache Jan und Lutz, 23.12.2026) | `claude/project-thread-jm07jf` | `tests/pruefstand/`, `.github/workflows/pruefstand.yml` |
+| Jan (Claude) | #48 Umbau der Spiellogik in Module, Schritt 2: Modul-Ordner (Schritt 1 Prüfstand ist gemergt). Bis Schritt 4 fertig ist, bitte keine Datenbank-Funktionen ändern (Absprache Jan und Lutz, 23.12.2026) | `claude/project-thread-jm07jf` | `supabase/module/`, `tests/`, `werkzeuge/`, `.github/workflows/pruefstand.yml`, `CLAUDE.md` |
 
 ## Als Nächstes
 

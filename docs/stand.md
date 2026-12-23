@@ -30,6 +30,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 | 16.12.2026 | Repo auf GitHub als gemeinsame Basis | Beide Claudes greifen auf denselben Stand zu |
 | 21.12.2026 | Karte isometrisch mit three.js (Prototyp, Klötzchen), drehbar und zoombar | Jan wünscht Ansicht wie Age of Empires; three.js kann frei drehen, 2D-Bibliotheken nicht ohne Aufwand |
 | 23.12.2026 | Spiellogik wird in einen Kern und Module umgebaut (#48), abgesichert durch einen Prüfstand (Jan und Lutz) | Bisher kopiert fast jedes Feature Bilanz, Fortschreiben und Stand komplett; das wird unübersichtlich und kann Änderungen still überschreiben |
+| 23.12.2026 | Jeder merged seine PRs selbst, sobald GitHub grün meldet, und spielt die Migration direkt danach in Supabase ein (Jan) | Lutz soll alleine arbeiten und sofort ausprobieren können; Abstimmung läuft regelmäßig im Call. Eine Test-Datenbank kommt erst, wenn andere mitspielen |
 | 23.12.2026 | Neue Features melden ihre Wirkung über Andockstellen und bekommen eigene Ordner; der Kern wird nur in eigenen, abgesprochenen PRs erweitert (Folge von #48) | So können Jan und Lutz parallel an Features arbeiten, ohne sich zu überschreiben. Regeln in `docs/architektur.md` |
 | 22.12.2026 | Weltgestaltung läuft über Seeds statt `random()` (Jan) | Welt ist reproduzierbar, braucht kaum Speicher und lässt sich später um Planeten usw. erweitern. Regeln in `CLAUDE.md` |
 

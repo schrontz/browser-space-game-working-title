@@ -84,7 +84,8 @@ Beispiel: Flotten.
    `kern/start.js` einbinden, Versionsnummer `?v=…` hochzählen.
 7. **Prüfstand erweitern:** einen Schritt für das Feature in `tests/pruefstand/ablauf.sql`, dann
    `tests/pruefstand/pruefen.sh --soll-neu` und im Pull Request sagen, welche Zahlen neu sind.
-8. **Pull Request.** GitHub prüft Modul-Dateien gegen Migrationen und den Prüfstand automatisch.
+8. **Pull Request.** GitHub prüft Modul-Dateien gegen Migrationen und den Prüfstand automatisch. Ist alles grün, selbst mergen.
+9. **Direkt nach dem Merge** die Migration in Supabase einspielen und im Spiel ausprobieren.
 
 Arbeiten zwei Leute gleichzeitig an verschiedenen Features, ändern beide nur ihren eigenen Ordner und je eine
 Zeile in den Sammel-Funktionen. Kollidieren diese Zeilen, meldet Git das sichtbar. Die Lösung ist dann meistens:
@@ -94,13 +95,13 @@ beide Zeilen behalten.
 
 - **Den Kern nicht direkt ändern.** Gemeint sind `_bilanz`, `_fortschreiben`, `_stand` und die Sammel-Funktionen
   in `supabase/module/kern/` sowie `src/kern/`. Ausnahme: die eine Zeile pro Modul in einer Sammel-Funktion.
-- **Fehlt eine Andockstelle,** als eigenen kleinen Pull Request vorschlagen und mit Jan absprechen.
+- **Fehlt eine Andockstelle,** als eigenen kleinen Pull Request bauen und vorher kurz mit dem anderen absprechen.
 - **Neue Spielwerte** als Zeilen in `regeln`, nicht als Zahl in einer Funktion oder im Browser.
 - **Erst die Modul-Datei ändern, dann die Migration erzeugen.** Nie eine Funktion aus einer älteren Migration kopieren.
 - **Der Prüfstand muss grün sein.** Rot heißt: Zahlen haben sich verändert. Bei einem Umbau ist das ein Fehler;
   bei einer gewollten Änderung Sollwerte neu schreiben und im PR begründen.
-- **Nach dem Merge** spielt Jans oder Lutz' Claude die neue Migration in Supabase („usbg“) ein, wenn der Mensch
-  es freigibt, und prüft danach kurz die Testversion.
+- **Selbst mergen, dann einspielen.** Wer einen Pull Request gebaut hat, merged ihn selbst, sobald GitHub grün meldet,
+  und spielt die Migration direkt danach in Supabase („usbg“) ein. Nie vorher, sonst passen Repo und Datenbank nicht mehr zusammen.
 
 ## Noch offen
 

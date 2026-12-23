@@ -46,7 +46,10 @@ Abstimmung läuft per Videocall oder Chat – Entscheidungen von dort landen in 
 
 1. **Nie direkt auf `main` arbeiten.** Für jede Aufgabe einen eigenen Branch anlegen, z. B. `jan/spielfeld` oder `lutz/menue`.
 2. **Vor dem Start:** `main` aktualisieren (pull), dann den Branch davon abzweigen.
-3. **Fertig = Pull Request** nach `main`. Der jeweils andere schaut kurz drüber und merged.
+3. **Fertig = Pull Request** nach `main`. Jeder merged seine Pull Requests selbst, sobald GitHub grün meldet (Prüfstand und Abgleich), und spielt eine enthaltene Migration direkt danach in Supabase ein. Ein Review durch den anderen ist nicht nötig; Jan und Lutz stimmen sich regelmäßig im Call ab (Absprache vom 23.12.2026).
+   - **Reihenfolge:** PR öffnen → GitHub-Prüfung grün → mergen → Migration in Supabase einspielen → im Spiel ausprobieren. Nie vor dem Merge in Supabase einspielen, sonst passen Repo und Datenbank nicht mehr zusammen.
+   - **Gefällt etwas nicht:** einfach den nächsten kleinen PR machen.
+   - **Rot heißt nicht mergen.** Erst die Ursache finden (siehe `tests/pruefstand/LIESMICH.md`).
 4. **Nicht gleichzeitig an denselben Dateien arbeiten.** Wer gerade woran arbeitet, steht in `docs/stand.md` unter „In Arbeit“ und ist am zugewiesenen Issue zu sehen.
 5. Bei einem Merge-Konflikt: anhalten, erklären, was kollidiert, und gemeinsam mit dem Menschen lösen – nicht stillschweigend eine Seite überschreiben.
 
@@ -66,7 +69,7 @@ Lies vor jeder Arbeit an Spiellogik oder Browser-Code `docs/architektur.md`. Das
 
 - **Ein Ordner pro Thema:** `supabase/module/<thema>/` in der Datenbank, `src/module/<thema>.js` im Browser.
 - **Features melden ihre Wirkung über Andockstellen** (`_mod_`, `_abzug_`, `_auftrag_`, `_ereignis_`, `_kontext_`, `_info_`, `_stand_` in der Datenbank; `modul({ … })` im Browser), plus je eine Zeile in der Sammel-Funktion des Kerns.
-- **Den Kern nicht direkt ändern** (`_bilanz`, `_fortschreiben`, `_stand`, die Sammel-Funktionen, `src/kern/`). Fehlt eine Andockstelle: eigener kleiner PR, mit Jan absprechen.
+- **Den Kern nicht direkt ändern** (`_bilanz`, `_fortschreiben`, `_stand`, die Sammel-Funktionen, `src/kern/`). Fehlt eine Andockstelle: eigener kleiner PR, vorher kurz mit dem anderen absprechen.
 - **Neue Spielwerte** als Zeilen in der Tabelle `regeln`, nicht als Zahl in Funktionen oder im Browser.
 - **Migrationen werden erzeugt**, nicht von Hand aus älteren Migrationen kopiert (siehe unten).
 

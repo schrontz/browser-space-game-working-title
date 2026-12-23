@@ -29,7 +29,7 @@ Alle Spielwerte stehen in der Tabelle `regeln` (angelegt in `kern/tabellen.sql`)
 Der Kern (`_bilanz`, `_fortschreiben`, `_stand`) kennt die Module nicht im Einzelnen. Jedes Modul meldet ihm
 seine Beiträge über Funktionen mit festem Namen `_<art>_<modul>`, und im Kern gibt es je Art eine kurze
 Sammel-Funktion, in der jedes Modul eine Zeile hat. Ein neues Modul schreibt seine Funktionen und ergänzt
-diese eine Zeile; der Kern selbst bleibt unverändert. Fertig sind bisher:
+diese eine Zeile; der Kern selbst bleibt unverändert.
 
 | Art | Funktion im Modul | Sammel-Funktion im Kern | Wofür |
 | --- | --- | --- | --- |
@@ -41,8 +41,8 @@ diese eine Zeile; der Kern selbst bleibt unverändert. Fertig sind bisher:
 | Kontext | `_kontext_<modul>(ort, kontext)` rechnet ein Zwischenergebnis aus, das andere Module brauchen (z. B. das Stromnetz) | `_kontext` | Wird einmal je Bilanz gerechnet und an `_mod_` und `_info_` weitergegeben. Die Reihenfolge zählt: Ein Modul sieht die Ergebnisse der Zeilen davor. |
 | Modifikatoren | `_mod_<modul>(ort, kontext)` gibt Zeilen `gebaeude_id, wert, rohstoff, faktor` zurück (Erklärung im Kopf von `supabase/migrations/20261223130000_andockstelle_modifikatoren.sql`) | `_modifikatoren` | Boni und Einbußen auf einzelne Gebäude oder alle: Produktion, Verbrauch, Energie, Arbeiter, Bewohner, Lager, Forschung. Faktor 0 auf `alle` heißt: Das Gebäude steht still. |
 | Info | `_info_<modul>(ort, kontext)` gibt zusätzliche Felder für die Bilanz zurück (z. B. `{"umwelt": …}`) | `_bilanz_info` | Damit der Browser sieht, warum ein Faktor gilt. |
+| Anzeige | `_stand_<modul>(ort)` gibt den eigenen Abschnitt für den Browser zurück, z. B. `{"netz": …}` | `_stand_module` | Alles, was der Browser zu diesem Modul anzeigt. |
 
-Die Andockstelle Anzeige (`_stand_<modul>`) folgt im nächsten Schritt von #48.
 
 ## Eine Funktion oder Tabelle ändern
 

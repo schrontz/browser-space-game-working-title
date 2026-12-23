@@ -49,6 +49,16 @@ CREATE FUNCTION public._logistik_stufe(p_ort uuid) RETURNS integer
   select coalesce(max(stufe), 0) from public.gebaeude where user_id = p_ort and typ = 'logistikzentrum'
 $$;
 
+CREATE FUNCTION public._stand_logistik(p_user uuid) RETURNS jsonb
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Anzeige: Transporte und Routen
+  select jsonb_build_object(
+    'logistik', public._logistik_stand(p_user))
+  from public.spielstaende s where s.user_id = p_user
+$$;
+
 CREATE FUNCTION public._transport_ladung_max(p_ort uuid) RETURNS double precision
     LANGUAGE sql STABLE
     SET search_path TO ''
@@ -166,6 +176,8 @@ REVOKE ALL ON FUNCTION public._ereignis_logistik(p_user uuid, p_zeit double prec
 REVOKE ALL ON FUNCTION public._logistik_stand(p_ort uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._logistik_stufe(p_ort uuid) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._stand_logistik(p_user uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._transport_ladung_max(p_ort uuid) FROM PUBLIC;
 

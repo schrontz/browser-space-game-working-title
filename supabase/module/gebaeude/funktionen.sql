@@ -109,6 +109,65 @@ CREATE FUNCTION public._ringe_geplant(p_ort uuid) RETURNS integer
               where b.user_id = p_ort and g.typ = 'arche'), 0) + 2 + public._k1_ringe(p_ort))
 $$;
 
+CREATE FUNCTION public._stand_gebaeude(p_user uuid) RETURNS jsonb
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Anzeige: Gebäude, Bauaufträge, Bauliste und ihre Spielwerte
+  select jsonb_build_object(
+    'leistung_stufen', public._regel('leistung_stufen'),
+    'bauliste_plaetze', jsonb_build_object(
+    'gleichzeitig', public._regel('auftraege_gleichzeitig'), 'warteplaetze', public._regel('auftraege_warteplaetze')),
+    'abriss_erstattung', public._regel('abriss_erstattung'),
+    'gebaeude', coalesce((
+    select jsonb_agg(jsonb_build_object(
+      'id', g.id, 'typ', g.typ, 'name', t.name, 'q', g.q, 'r', g.r, 'stufe', g.stufe,
+      'prioritaet', g.prioritaet, 'leistung', g.leistung,
+      'werte', case when g.stufe > 0 then public._werte(g.typ, g.stufe) end,
+      'naechste', case when n.stufe <= t.hoechststufe then jsonb_build_object(
+        'stufe', n.stufe, 'kosten', public._kosten(g.typ, n.stufe),
+        'bauzeit', public._bauzeit(n.stufe), 'werte', public._werte(g.typ, n.stufe)) end,
+      'abriss', case when g.typ <> 'arche' and g.stufe >= 1 then (
+        select jsonb_object_agg(key, round(value::numeric * (public._regel('abriss_erstattung'))::text::numeric))
+        from jsonb_each_text(public._kosten(g.typ, g.stufe))) end,
+      'umzug', case when g.typ <> 'arche' and g.stufe >= 1 then (
+        select jsonb_object_agg(key, round(value::numeric * (public._regel('umzug_kosten'))::text::numeric))
+        from jsonb_each_text(public._kosten(g.typ, g.stufe))) end,
+      'braucht_vorkommen', t.braucht_vorkommen
+    ) order by g.id)
+    from public.gebaeude g
+    join public.gebaeude_typen t on t.id = g.typ
+    cross join lateral (select public._naechste_stufe(g.id) as stufe) n
+    where g.user_id = p_user), '[]'),
+    'auftraege', coalesce((
+    select jsonb_agg(jsonb_build_object(
+      'id', b.id, 'gebaeude_id', b.gebaeude_id, 'name', t.name, 'q', g.q, 'r', g.r,
+      'ziel_stufe', b.ziel_stufe, 'kosten', b.kosten, 'bau_start', b.bau_start, 'bau_ende', b.bau_ende,
+      'bauzeit', public._bauzeit(b.ziel_stufe),
+      'abbrechbar', b.ziel_stufe = (select max(b2.ziel_stufe) from public.bauauftraege b2 where b2.gebaeude_id = b.gebaeude_id)
+    ) order by (b.bau_ende is null), b.bau_ende, b.id)
+    from public.bauauftraege b
+    join public.gebaeude g on g.id = b.gebaeude_id
+    join public.gebaeude_typen t on t.id = g.typ
+    where b.user_id = p_user), '[]'),
+    'bauliste', (
+    select jsonb_agg(jsonb_build_object(
+      'typ', t.id, 'name', t.name, 'kosten', public._kosten(t.id, 1),
+      'bauzeit', public._bauzeit(1), 'werte', public._werte(t.id, 1),
+      'frei', public._freigeschaltet(p_user, t.id),
+      'freischaltung', case when t.freischaltung is not null then jsonb_build_object(
+        'name', (select t2.name from public.gebaeude_typen t2 where t2.id = t.freischaltung->>'typ'),
+        'stufe', t.freischaltung->'stufe') end,
+      'forschung', case when t.forschung is not null then jsonb_build_object(
+        'id', t.forschung, 'name', (select f.name from public.forschung_typen f where f.id = t.forschung),
+        'fertig', public._forschung_stufe(p_user, t.forschung) >= 1) end,
+      'einmalig_gebaut', t.einmalig and exists (select 1 from public.gebaeude g2
+        where g2.user_id = any(public._siedlungen(public._spieler(p_user))) and g2.typ = t.id),
+      'braucht_vorkommen', t.braucht_vorkommen) order by t.reihenfolge)
+    from public.gebaeude_typen t where t.baubar))
+  from public.spielstaende s where s.user_id = p_user
+$$;
+
 CREATE FUNCTION public.spiel_abbrechen(p_auftrag bigint) RETURNS jsonb
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO ''
@@ -295,6 +354,8 @@ REVOKE ALL ON FUNCTION public._platz_in_bauliste(p_user uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public._ring_pruefen(p_ort uuid, p_neue_ringe integer) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._ringe_geplant(p_ort uuid) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._stand_gebaeude(p_user uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public.spiel_abbrechen(p_auftrag bigint) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.spiel_abbrechen(p_auftrag bigint) TO authenticated;

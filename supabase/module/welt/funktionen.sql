@@ -48,6 +48,35 @@ CREATE FUNCTION public._seed_ableiten(p_seed text, p_ebene text, p_x integer, p_
   select md5(p_seed || ':ebene:' || p_ebene || ':' || p_x || ':' || p_y)
 $$;
 
+CREATE FUNCTION public._stand_welt(p_user uuid) RETURNS jsonb
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Anzeige: Vorkommen und Rohstoffgehalt der Kacheln
+  select jsonb_build_object(
+    'vorkommen_bonus', public._regel('vorkommen_bonus'),
+    'gehalt_rohstoffe', public._regel('gehalt_rohstoffe'),
+    'gehalt_stufen', public._regel('gehalt_stufen'),
+    -- Gehalt nur für bekannte Kacheln; unerkundete zeigen nur den Rohstoff, den eine Mine dort abbaut,
+    'gehalt', (
+    select jsonb_agg(jsonb_build_object('q', a.q, 'r', b.r, 'voll', k.voll, 'g', coalesce((
+      select jsonb_object_agg(roh, public._gehalt(p_user, a.q, b.r, roh))
+      from jsonb_array_elements_text(public._regel('gehalt_rohstoffe')) as roh
+      where k.voll or exists (select 1 from public.gebaeude g join public.gebaeude_typen t on t.id = g.typ
+                              where g.user_id = p_user and g.q = a.q and g.r = b.r and t.erzeugt ? roh
+                                and t.braucht_vorkommen is null)), '{}')))
+    from generate_series(-s.ringe, s.ringe) as a(q), generate_series(-s.ringe, s.ringe) as b(r)
+    cross join lateral (select public._kachel_bekannt(p_user, a.q, b.r) as voll) k
+    where (abs(a.q) + abs(b.r) + abs(a.q + b.r)) / 2 between 1 and s.ringe),
+    'vorkommen', coalesce((
+    select jsonb_agg(jsonb_build_object('q', v.q, 'r', v.r, 'rohstoff', v.rohstoff))
+    from public.vorkommen v where v.user_id = p_user
+      and (public._kachel_bekannt(p_user, v.q, v.r) or exists (select 1 from public.gebaeude g
+           join public.gebaeude_typen t on t.id = g.typ
+           where g.user_id = p_user and g.q = v.q and g.r = v.r and t.braucht_vorkommen = v.rohstoff))), '[]'))
+  from public.spielstaende s where s.user_id = p_user
+$$;
+
 CREATE FUNCTION public._vorkommen_verteilen(p_user uuid, p_von integer, p_bis integer, p_je integer) RETURNS void
     LANGUAGE plpgsql
     SET search_path TO ''
@@ -83,6 +112,8 @@ REVOKE ALL ON FUNCTION public._kacheln_bei(p_ringe integer) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public._mod_welt(p_ort uuid, p_kontext jsonb) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._seed_ableiten(p_seed text, p_ebene text, p_x integer, p_y integer) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._stand_welt(p_user uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._vorkommen_verteilen(p_user uuid, p_von integer, p_bis integer, p_je integer) FROM PUBLIC;
 

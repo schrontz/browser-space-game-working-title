@@ -141,6 +141,24 @@ CREATE FUNCTION public._siedlungsplatz(p_seed text, p_x integer, p_y integer) RE
      and public._zufall(p_seed, 'siedlungsplatz', p_x, p_y) < (public._kontinent_regel('siedlungsplatz_anteil'))::text::float8
 $$;
 
+CREATE FUNCTION public._stand_siedlungen(p_user uuid) RETURNS jsonb
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Anzeige: Siedlungen des Spielers, Schwerpunkt und gemeinsamer Kachelvorrat
+  select jsonb_build_object(
+    -- Siedlungen des Spielers und gemeinsamer Kachelvorrat,
+    'siedlung', p_user,
+    'siedlungen', (select jsonb_agg(jsonb_build_object('id', o, 'x', (public._ort_lage(o))[1], 'y', (public._ort_lage(o))[2],
+      'name', coalesce((select name from public.siedlungen where id = o), 'Hauptsiedlung'),
+      'ringe', (select ringe from public.spielstaende where user_id = o)) order by i)
+    from unnest(public._siedlungen(public._spieler(p_user))) with ordinality u(o, i)),
+    'schwerpunkt', public._schwerpunkt_stand(p_user),
+    'kacheln', jsonb_build_object('genutzt', public._kacheln_genutzt(public._spieler(p_user)),
+    'max', public._kontinent_regel('kacheln_max')))
+  from public.spielstaende s where s.user_id = p_user
+$$;
+
 CREATE FUNCTION public.spiel_kapsel_bauen() RETURNS jsonb
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO ''
@@ -244,6 +262,8 @@ REVOKE ALL ON FUNCTION public._schwerpunkt_stand(p_ort uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public._siedlungen(p_spieler uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._siedlungsplatz(p_seed text, p_x integer, p_y integer) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._stand_siedlungen(p_user uuid) FROM PUBLIC;
 
 GRANT ALL ON FUNCTION public.spiel_kapsel_bauen() TO authenticated;
 

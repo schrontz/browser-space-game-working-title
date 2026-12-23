@@ -132,6 +132,16 @@ CREATE FUNCTION public._netz_stand(p_user uuid) RETURNS jsonb
     'erstattung', public._regel('abriss_erstattung'))
 $$;
 
+CREATE FUNCTION public._stand_netz(p_user uuid) RETURNS jsonb
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Anzeige: Stromtrassen und Wege
+  select jsonb_build_object(
+    'netz', public._netz_stand(p_user))
+  from public.spielstaende s where s.user_id = p_user
+$$;
+
 CREATE FUNCTION public.spiel_netz_abreissen(p_art text, p_q integer, p_r integer) RETURNS jsonb
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO ''
@@ -206,6 +216,8 @@ REVOKE ALL ON FUNCTION public._netz_kosten(p_art text, p_von integer, p_bis inte
 REVOKE ALL ON FUNCTION public._netz_regel(p_name text) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._netz_stand(p_user uuid) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._stand_netz(p_user uuid) FROM PUBLIC;
 
 GRANT ALL ON FUNCTION public.spiel_netz_abreissen(p_art text, p_q integer, p_r integer) TO authenticated;
 

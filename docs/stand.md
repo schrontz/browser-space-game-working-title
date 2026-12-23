@@ -11,6 +11,7 @@ Wer arbeitet gerade woran? (Verhindert, dass zwei Claudes dieselben Dateien anfa
 
 | Wer | Was | Branch | Betroffene Dateien |
 |-----|-----|--------|--------------------|
+| Lutz | Planeten-Ebene: nur Konzept, wartet auf Jans Durchsicht, noch kein Go zum Bauen (#39) | `claude/project-thread-ftcamz` | `docs/planet.md` |
 
 ## Als Nächstes
 

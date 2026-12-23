@@ -8,7 +8,7 @@ const PRIO = { 1: 'hoch', 2: 'normal', 3: 'niedrig' };
 const KATEGORIEN = [
   { name: 'Rohstoffe', unter: [
     { name: 'Grundrohstoffe', typen: ['ferritmine', 'quarzitbohrer', 'steinbruch', 'kohlemine', 'wasserpumpe', 'gasfoerderung', 'oelbohrturm', 'seltene_erden_mine'] },
-    { name: 'Verarbeitet', typen: ['stahlwerk', 'betonmischwerk', 'glashuette', 'kunststoffwerk', 'siliziumschmelze'] },
+    { name: 'Verarbeitet', typen: ['stahlwerk', 'betonmischwerk', 'glashuette', 'kunststoffwerk', 'siliziumschmelze', 'raffinerie'] },
     { name: 'Energie', typen: ['windrad', 'kohlekraftwerk', 'gaskraftwerk', 'solaranlage', 'geothermie'] }
   ] },
   { name: 'Infrastruktur', unter: [
@@ -18,7 +18,7 @@ const KATEGORIEN = [
     { name: 'Erkundung', typen: ['expeditionszentrum'] }
   ] },
   { name: 'Forschung', unter: [
-    { name: 'Labore', typen: ['wirtschaftslabor', 'kolonielabor', 'energielabor', 'umweltlabor'] }
+    { name: 'Labore', typen: ['wirtschaftslabor', 'kolonielabor', 'energielabor', 'umweltlabor', 'raumfahrtlabor'] }
   ] }
 ];
 
@@ -55,8 +55,8 @@ function werteListe(w, typ, n) {
   if (w.energie < 0) z.push(`braucht ${zahl(-w.energie)} Energie`);
   if (w.arbeiter) z.push(`braucht ${zahl1(w.arbeiter)} Arbeitskräfte`);
   if (w.bewohner) z.push(`Platz für ${zahl1(w.bewohner)} Bewohner`);
-  if (w.lagerplatz) z.push(`${zahl(w.lagerplatz)} Lagerplatz je Rohstoff (außer Gas und Öl)`);
-  if (w.gasplatz) z.push(`${zahl(w.gasplatz)} Tankplatz je für Gas und Öl`);
+  if (w.lagerplatz) z.push(`${zahl(w.lagerplatz)} Lagerplatz je Rohstoff (außer Gas, Öl und Treibstoff)`);
+  if (w.gasplatz) z.push(`${zahl(w.gasplatz)} Tankplatz je für Gas, Öl und Treibstoff`);
   if (w.umwelt) z.push(`belastet die Umwelt mit ${zahl1(w.umwelt)}`);
   if (w.bewohner && stand.verbrauch_pro_bewohner) {
     z.push('Bewohner brauchen ' + Object.entries(stand.verbrauch_pro_bewohner).map(([r, m]) => `${zahl1(m * w.bewohner)} ${r}`).join(' und ') + ' pro Std.');

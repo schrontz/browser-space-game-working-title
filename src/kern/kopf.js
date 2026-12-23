@@ -12,7 +12,7 @@ function zeichneRohstoffe() {
     `<div class="roh ${bewFrei < 0 || versorgt < 1 ? 'mangel' : ''}" data-hinweis="Bewohner: ${zahl(b.bewohner)}, Arbeitsplätze: ${zahl(b.arbeiter_bedarf)}.${b.arbeiter_anteil < 1 ? ' Gebäude sind nur zu ' + Math.round(b.arbeiter_anteil * 100) + ' % besetzt.' : ''}${versorgt < 1 ? ' Es fehlt Nahrung oder Wasser: nur ' + Math.round(versorgt * 100) + ' % der Bewohner können arbeiten.' : ''}">` +
       `Bewohner<b>${zahl(b.bewohner)}</b><span class="rate ${bewFrei < 0 || versorgt < 1 ? 'minus' : 'plus'}">${versorgt < 1 ? 'hungern/dursten' : bewFrei < 0 ? zahl(-bewFrei) + ' Arbeiter fehlen' : zahl(bewFrei) + ' frei'}</span></div>` +
     beiModulen('kopf').join('') +
-    `<div class="roh" data-hinweis="Lagerplatz gilt für jeden Rohstoff einzeln. Gas und Öl lagern nur im Gastank (je ${zahl(b.gasplatz || 0)} Platz).">Lager<b>${zahl(cap)}</b><span class="rate">je Rohstoff</span></div>`;
+    `<div class="roh" data-hinweis="Lagerplatz gilt für jeden Rohstoff einzeln. Gas, Öl und Treibstoff lagern nur im Gastank (je ${zahl(b.gasplatz || 0)} Platz).">Lager<b>${zahl(cap)}</b><span class="rate">je Rohstoff</span></div>`;
   $('rohstoffe').innerHTML = rohstoffe().map((r) => {
     const v = vorratJetzt(r), rate = stand.bilanz.raten[r] || 0;
     const platz = platzFuer(r);

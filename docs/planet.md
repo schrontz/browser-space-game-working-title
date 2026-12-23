@@ -1,8 +1,8 @@
 # Der gesamte Planet (Entwurf)
 
 > Stand 23.12.2026. Grundlage: Gespräch von Lutz mit Claude im Thread „Gesamten Planeten planen“.
-> Lutz' Vorschlag, mit Jan abzustimmen. **Schritt 1 (Globus) ist gebaut** (Go von Lutz,
-> 23.12.2026), jeder weitere Schritt erst nach Lutz' ausdrücklichem Go.
+> Lutz' Vorschlag, mit Jan abzustimmen. **Schritt 1 (Globus) und Schritt 2
+> (Raumfahrtlabor, Forschung, Treibstoff) sind gebaut** (Go von Lutz, 23.12.2026), jeder weitere Schritt erst nach Lutz' ausdrücklichem Go.
 > Ohne Markierung = von Lutz so gewünscht oder angenommen. Mit ❓ = Annahme von Claude, noch nicht besprochen.
 > Alle Zahlen sind Startwerte von Claude für die Testphase.
 > Gehört zu #39 (Welt und Weltraum) und #49 (Welt per Seed). Baut auf Jans Planeten-Steckbrief
@@ -111,6 +111,8 @@ Wie man das Kontingent verteilt, entscheidet allein der Spieler.
 - Treibstoff lagert im Gastank. Für eine Fähre braucht man also Platz für 1.000 Treibstoff, ein Gastank auf Stufe 1
   fasst 500.
 - ❓ Raumfahrtlabor und Startrampe gibt es nur einmal, jede Stufe der Startrampe baut 10 % schneller.
+- ❓ Die Raffinerie belastet die Umwelt mit 5, so viel wie Stahl- und Kunststoffwerk.
+- ❓ Ob die Raffinerie zum Schwerpunkt „Industrie“ zählt (+20 %), ist noch offen. Vorerst zählt sie nicht dazu.
 - ❓ Ein Hangar kommt erst mit den Flotten.
 - **Transport zwischen Kontinenten:** Die Transporter fahren nur über Land. Siedlungen auf neuen Kontinenten versorgen
   sich deshalb zuerst selbst. Frachtflüge kommen später als eigene Detailarbeit.
@@ -157,7 +159,7 @@ Erst nach Lutz' Go. Jeder Schritt ist einzeln testbar.
 | Schritt | Inhalt | Das kann man danach testen |
 |---|---|---|
 | 1 ✅ | Heimat als erster Steckbrief, Globus mit Zonen und Kontinenten | den Planeten drehen, den Kontinent anklicken |
-| 2 | Raumfahrtlabor, Forschung R1 bis R6, Raffinerie und Treibstoff | forschen und Treibstoff herstellen |
+| 2 ✅ | Raumfahrtlabor, Forschung R1 bis R6, Raffinerie und Treibstoff | forschen und Treibstoff herstellen |
 | 3 | Startrampe und Satellit | den Planeten aufdecken |
 | 4 | Landefähre und Trupps auf neuen Kontinenten | einen zweiten Kontinent erkunden |
 | 5 | Siedlungen auf neuen Kontinenten, Kontingent, Siedlungsliste | das Kontingent verteilen |

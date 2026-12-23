@@ -262,3 +262,13 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     - ❓ Annahmen von Claude: Breitengrade der Zonen, Größe der Kontinente auf der Kugel (27, 22 oder 17 Grad), jede Zone
       kommt mindestens einmal vor. Alles steht in der Tabelle `regeln`, Bereich `planet`.
     - Die Stärken der Zonen bei den Rohstoffen wirken noch nicht, sie kommen mit den Siedlungen auf neuen Kontinenten.
+38. **Raumfahrtlabor, Raffinerie und Treibstoff** (Go von Lutz, 23.12.2026, Konzept `docs/planet.md`, Schritt 2). Migration `20261223182854_planet_raumfahrt.sql`.
+    - Raumfahrtlabor: ab Arche Stufe 5, Kosten wie die anderen Labore, nur einmal. Es bringt wie jedes Labor Forschungspunkte
+      und einen Platz mehr in der Warteliste.
+    - Sechs Forschungen im Forschungsbaum. Treibstofftechnik (braucht Gastechnik) schaltet die Raffinerie frei. Die übrigen
+      fünf kann man schon erforschen, sie wirken aber erst mit Startrampe, Satellit und Landefähre (Schritte 3 und 4).
+      Im Baum steht dort „Wirkung kommt später“.
+    - Raffinerie: macht aus 100 Gas 50 Treibstoff pro Stunde, 500 Ferrit, 300 Gestein, 100 Stahl, −60 Energie, 6 Arbeiter,
+      Umwelt +5 ❓. Treibstoff lagert wie Gas und Öl nur im Gastank (500 je Rohstoff auf Stufe 1).
+    - Ist der Tank voll, verbraucht die Raffinerie weiter Gas, wie alle anderen Fabriken bei vollem Lager auch. Dann die
+      Leistung senken.

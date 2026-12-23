@@ -164,6 +164,27 @@ select pruefstand.tun('kontinent', 'public.spiel_kontinent()', true);
 select pruefstand.tun('planet', 'public.spiel_planet()', true);
 select pruefstand.tun('kontinente des planeten', '(select jsonb_agg(to_jsonb(k)) from public._planet_kontinente(public._planet_seed(auth.uid())) k)', true);
 
+-- Raumfahrt (Planet Schritt 2): Labor erst ab Arche 5, Forschungen, Raffinerie macht aus Gas Treibstoff im Gastank
+select pruefstand.tun('siedlung wählen', 'public.spiel_siedlung_waehlen(auth.uid())');
+select pruefstand.geben('{"Ferrit": 5000, "Gestein": 3000, "Quarzit": 2000, "Stahl": 500, "Gas": 1200}');
+select pruefstand.bauen('raumfahrtlabor');
+select pruefstand.bauen('raffinerie');
+update public.gebaeude set stufe = 5 where user_id = public._ort() and typ = 'arche';
+update public.gebaeude set stufe = 8 where id = pruefstand.gid('windrad');   -- genug Energie für Forschung und Raffinerie
+update public.gebaeude set stufe = 3 where id = pruefstand.gid('kohlemine');  -- schaltet den Gastank frei
+update public.spielstaende set forschungspunkte = 500 where user_id = public._ort();
+select pruefstand.bauen('raumfahrtlabor');
+select pruefstand.warten(3600);
+select pruefstand.bauen('raumfahrtlabor');
+select pruefstand.forschung('W7', 1);
+select pruefstand.tun('forschen R2 (gesperrt)', 'public.spiel_forschen(''R2'')');
+select pruefstand.tun('forschen R1', 'public.spiel_forschen(''R1'')');
+select pruefstand.warten(7200);
+select pruefstand.bauen('raffinerie');
+select pruefstand.bauen('gastank');
+select pruefstand.warten(3600);
+select pruefstand.warten(36000);
+
 -- Ergebnis als JSON ausgeben
 \pset tuples_only on
 \pset format unaligned

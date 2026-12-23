@@ -102,8 +102,16 @@ Alle anderen Module fragen nur diese Funktion.
 4. **Aussehen:** Der Browser bekommt den Steckbrief entdeckter Planeten und berechnet daraus die Textur. Dazu erhält er
    eine eigene Zufallszahl nur fürs Aussehen, nie den Seed selbst.
 
-Bestehende Kontinente behalten ihren heutigen Seed und verschieben sich nicht. Heute erlaubt die Tabelle `orte` nur einen
-Eintrag pro Spieler. Das muss sich erst ändern, wenn ein zweiter Planet besiedelt werden kann.
+Bestehende Kontinente behalten ihren heutigen Seed und verschieben sich nicht.
+
+### Sonnensystem und Spieler trennen
+
+Das Sonnensystem wird ein eigener Eintrag in der Datenbank, dem Spieler zugeordnet werden. Es gehört nicht fest zu einem
+Spieler. So kann zunächst jeder in seinem eigenen System starten, und gemeinsame Systeme bleiben später möglich, ohne
+alles umzubauen.
+
+Heute hängt der Ort (Tabelle `orte`) fest an genau einem Spieler. Das lösen wir am besten gleich beim Bau des
+Sonnensystems, spätestens bevor ein zweiter Planet besiedelt werden kann.
 
 ## Vorgeschlagene Reihenfolge
 

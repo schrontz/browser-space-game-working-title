@@ -2,6 +2,15 @@
 -- Aktueller Stand. Bei Änderungen diese Datei anpassen UND eine Migration anlegen;
 -- die Prüfung module_pruefen.sh stellt sicher, dass beides dasselbe ergibt.
 
+CREATE FUNCTION public._auftrag_forschung(p_user uuid) RETURNS TABLE(id bigint, start double precision, bedarf jsonb)
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Laufende Forschungen und ihr Bedarf an Arbeitern und Energie
+  select fa.id, fa.start, public._forschung_bedarf(fa.forschung, fa.ziel_stufe)
+  from public.forschungsauftraege fa where fa.user_id = p_user and fa.start is not null
+$$;
+
 CREATE FUNCTION public._ereignis_forschung(p_user uuid, p_zeit double precision, p_bilanz jsonb) RETURNS double precision
     LANGUAGE sql STABLE
     SET search_path TO ''
@@ -196,6 +205,14 @@ CREATE FUNCTION public._labor_stufe(p_user uuid, p_labor text) RETURNS integer
   select coalesce((select max(stufe) from public.gebaeude where user_id = p_user and typ = p_labor), 0)
 $$;
 
+CREATE FUNCTION public._pause_forschung(p_ids bigint[], p_dauer double precision) RETURNS void
+    LANGUAGE sql
+    SET search_path TO ''
+    AS $$
+  -- Pausierte Forschungen (zu wenig Arbeiter oder Energie): ihre Zeit läuft nicht weiter
+  update public.forschungsauftraege set start = start + p_dauer, ende = ende + p_dauer where id = any(p_ids)
+$$;
+
 CREATE FUNCTION public.spiel_forschen(p_forschung text) RETURNS jsonb
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO ''
@@ -255,6 +272,8 @@ begin
   return public._stand(public._ort());
 end $$;
 
+REVOKE ALL ON FUNCTION public._auftrag_forschung(p_user uuid) FROM PUBLIC;
+
 REVOKE ALL ON FUNCTION public._ereignis_forschung(p_user uuid, p_zeit double precision, p_bilanz jsonb) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._forschung_abschliessen(p_user uuid, p_zeit double precision) FROM PUBLIC;
@@ -282,6 +301,8 @@ REVOKE ALL ON FUNCTION public._forschung_vorrat_max(p_user uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public._forschungsort(p_spieler uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._labor_stufe(p_user uuid, p_labor text) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._pause_forschung(p_ids bigint[], p_dauer double precision) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public.spiel_forschen(p_forschung text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.spiel_forschen(p_forschung text) TO authenticated;

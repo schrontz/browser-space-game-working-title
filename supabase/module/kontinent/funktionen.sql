@@ -2,6 +2,17 @@
 -- Aktueller Stand. Bei Änderungen diese Datei anpassen UND eine Migration anlegen;
 -- die Prüfung module_pruefen.sh stellt sicher, dass beides dasselbe ergibt.
 
+CREATE FUNCTION public._abzug_kontinent(p_user uuid) RETURNS jsonb
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Erkundungstrupps unterwegs: ihre Arbeitskräfte fehlen in der Siedlung mit dem Expeditionszentrum
+  select jsonb_build_object('modul', 'kontinent', 'energie', 0, 'arbeiter',
+    case when p_user = public._expeditionsort(public._spieler(p_user)) then
+      (select count(*) from public.expeditionen ex where ex.user_id = public._spieler(p_user) and not ex.abgeschlossen)
+      * (public._kontinent_regel('reise_arbeiter'))::text::float8 else 0 end)
+$$;
+
 CREATE FUNCTION public._ereignis_kontinent(p_user uuid, p_zeit double precision, p_bilanz jsonb) RETURNS double precision
     LANGUAGE sql STABLE
     SET search_path TO ''
@@ -363,6 +374,8 @@ begin
   perform public._aktualisieren(public._ort());
   return public._stand(public._ort());
 end $$;
+
+REVOKE ALL ON FUNCTION public._abzug_kontinent(p_user uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._ereignis_kontinent(p_user uuid, p_zeit double precision, p_bilanz jsonb) FROM PUBLIC;
 

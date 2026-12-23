@@ -2,6 +2,16 @@
 -- Aktueller Stand. Bei Änderungen diese Datei anpassen UND eine Migration anlegen;
 -- die Prüfung module_pruefen.sh stellt sicher, dass beides dasselbe ergibt.
 
+CREATE FUNCTION public._abzuege(p_user uuid) RETURNS jsonb
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Kern: Abzüge aller Module, in fester Reihenfolge. Neues Modul: eine Zeile ergänzen.
+  select jsonb_build_array(
+    public._abzug_kontinent(p_user),
+    public._abzug_logistik(p_user))
+$$;
+
 CREATE FUNCTION public._aktualisieren(p_user uuid) RETURNS void
     LANGUAGE plpgsql
     SET search_path TO ''
@@ -31,6 +41,27 @@ begin
   foreach o in array public._siedlungen(p_spieler) loop
     perform public._aktualisieren(o);
   end loop;
+end $$;
+
+CREATE FUNCTION public._auftraege(p_user uuid) RETURNS TABLE(modul text, id bigint, start double precision, bedarf jsonb)
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Kern: laufende Aufträge aller Module. Neues Modul: eine Zeile ergänzen.
+  select 'forschung', * from public._auftrag_forschung(p_user)
+  union all select 'erkundung', * from public._auftrag_erkundung(p_user)
+$$;
+
+CREATE FUNCTION public._auftraege_pausieren(p_bilanz jsonb, p_dauer double precision) RETURNS void
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+  -- Kern: pausierte Aufträge aller Module um p_dauer verschieben. Neues Modul: eine Zeile ergänzen.
+declare
+  ids jsonb := p_bilanz->'auftraege_pausiert';
+begin
+  perform public._pause_forschung(array(select jsonb_array_elements_text(coalesce(ids->'forschung', '[]')))::bigint[], p_dauer);
+  perform public._pause_erkundung(array(select jsonb_array_elements_text(coalesce(ids->'erkundung', '[]')))::bigint[], p_dauer);
 end $$;
 
 CREATE FUNCTION public._bauzeit(n integer) RETURNS double precision
@@ -95,14 +126,9 @@ declare
   u_nachbarn int := 0; nb_malus boolean;
   -- Leistung (manuell gedrosselt) und Aufträge, die Arbeiter und Energie brauchen
   lf float8; w_rest float8; e_rest float8; a record; a_arb float8 := 0; a_en float8 := 0;
-  -- Erkundungstrupps unterwegs: ihre Arbeitskräfte fehlen in der Siedlung
-  reise_arb float8 := case when p_user = public._expeditionsort(public._spieler(p_user)) then
-                      (select count(*) from public.expeditionen ex where ex.user_id = public._spieler(p_user) and not ex.abgeschlossen)
-                      * (public._kontinent_regel('reise_arbeiter'))::text::float8 else 0 end;
-  -- Transporter unterwegs: binden Arbeiter und Energie der Startsiedlung
-  tr_n float8 := (select count(*) from public.transporte tr where tr.user_id = p_user and not tr.frei);
-  tr_arb float8 := tr_n * (public._kontinent_regel('transport_arbeiter'))::text::float8;
-  tr_en float8 := tr_n * (public._kontinent_regel('transport_energie'))::text::float8;
+  -- Abzüge der Module: fest gebundene Arbeiter und Energie (z. B. Trupps und Transporter unterwegs)
+  abzuege jsonb := public._abzuege(p_user); abz jsonb;
+  abz_modul jsonb := '{}'; ges_arb float8; ges_en float8;
   -- Schwerpunkt und reiche Lage der Siedlung
   sp_art text := public._schwerpunkt_aktiv(p_user);
   sp_typen jsonb := coalesce(public._kontinent_regel('schwerpunkte')->sp_art, '[]');
@@ -111,8 +137,12 @@ declare
   reich_bonus float8 := (public._kontinent_regel('lage_bonus'))::text::float8;
   -- Strom und Wege (Trassen und Wege)
   netz jsonb := public._netz(p_user); an float8; wb float8; ohne bigint[] := '{}';
-  f_aktiv bigint[] := '{}'; f_pause bigint[] := '{}'; e_aktiv bigint[] := '{}'; e_pause bigint[] := '{}';
+  -- Laufende Aufträge der Module (Forschung, Erkundung …), die Arbeiter und Energie brauchen: je Modul die ids
+  aktiv jsonb := '{}'; pausiert jsonb := '{}';
 begin
+  for abz in select * from jsonb_array_elements(abzuege) loop
+    abz_modul := abz_modul || jsonb_build_object(abz->>'modul', abz);
+  end loop;
   -- Umweltbelastung der Siedlung: Ausstoß aller fertigen Gebäude minus Selbstreinigung der Natur (fester Wert, wie Energie)
   select coalesce(sum((public._werte(g2.typ, g2.stufe)->>'umwelt')::float8 * g2.leistung / 100.0), 0) into u_aus
     from public.gebaeude g2 where g2.user_id = p_user and g2.stufe >= 1
@@ -178,7 +208,9 @@ begin
       if bedarf ? res[k] then versorgung := least(versorgung, inp[k]); end if;
     end loop;
     -- Arbeitskräfte nach Priorität verteilen
-    wr_t := array[1,1,1]; rest := greatest(0, bew * versorgung * (1 - u_arbeit) - reise_arb - tr_arb);
+    wr_t := array[1,1,1]; rest := bew * versorgung * (1 - u_arbeit);
+    for abz in select * from jsonb_array_elements(abzuege) loop rest := rest - (abz->>'arbeiter')::float8; end loop;
+    rest := greatest(0, rest);
     for p in 1..3 loop
       if arb_t[p] > 0 then
         wr_t[p] := least(1, rest / arb_t[p]);
@@ -197,7 +229,9 @@ begin
       elsif en[i] < 0 then e_bed := e_bed - en[i]; ed_t[pri[i]] := ed_t[pri[i]] - en[i]; end if;
     end loop;
     -- Energie nach Priorität verteilen
-    er_t := array[1,1,1]; rest := greatest(0, e_prod - tr_en);
+    er_t := array[1,1,1]; rest := e_prod;
+    for abz in select * from jsonb_array_elements(abzuege) loop rest := rest - (abz->>'energie')::float8; end loop;
+    rest := greatest(0, rest);
     for p in 1..3 loop
       if ed_t[p] > 0 then
         er_t[p] := least(1, rest / ed_t[p]);
@@ -246,24 +280,20 @@ begin
 
   -- Laufende Forschungen und Erkundungen bekommen, was die Gebäude übrig lassen (alles oder nichts, in Startreihenfolge).
   -- Reicht es nicht, pausieren sie.
-  w_rest := bew * versorgung * (1 - u_arbeit) - reise_arb - tr_arb;
+  w_rest := bew * versorgung * (1 - u_arbeit);
+  for abz in select * from jsonb_array_elements(abzuege) loop w_rest := w_rest - (abz->>'arbeiter')::float8; end loop;
   for p in 1..3 loop w_rest := w_rest - arb_t[p] * wr_t[p]; end loop;
-  e_rest := e_prod - tr_en;
+  e_rest := e_prod;
+  for abz in select * from jsonb_array_elements(abzuege) loop e_rest := e_rest - (abz->>'energie')::float8; end loop;
   for p in 1..3 loop e_rest := e_rest - ed_t[p] * er_t[p]; end loop;
   w_rest := greatest(0, w_rest); e_rest := greatest(0, e_rest);
-  for a in select x.art, x.id, x.b from (
-      select 'f' as art, fa.id, fa.start, public._forschung_bedarf(fa.forschung, fa.ziel_stufe) as b
-        from public.forschungsauftraege fa where fa.user_id = p_user and fa.start is not null
-      union all
-      select 'e', ea.id, ea.start, public._regel('erkundung_bedarf')
-        from public.erkundungen ea where ea.user_id = p_user and ea.start is not null) x
-    order by x.start, x.art, x.id loop
+  for a in select x.modul, x.id, x.bedarf as b from public._auftraege(p_user) x order by x.start, x.modul, x.id loop
     if (a.b->>'arbeiter')::float8 <= w_rest + 1e-9 and (a.b->>'energie')::float8 * f_netz <= e_rest + 1e-9 then
       w_rest := w_rest - (a.b->>'arbeiter')::float8; e_rest := e_rest - (a.b->>'energie')::float8 * f_netz;
       a_arb := a_arb + (a.b->>'arbeiter')::float8; a_en := a_en + (a.b->>'energie')::float8 * f_netz;
-      if a.art = 'f' then f_aktiv := f_aktiv || a.id; else e_aktiv := e_aktiv || a.id; end if;
+      aktiv := jsonb_set(aktiv, array[a.modul], coalesce(aktiv->a.modul, '[]') || to_jsonb(a.id));
     else
-      if a.art = 'f' then f_pause := f_pause || a.id; else e_pause := e_pause || a.id; end if;
+      pausiert := jsonb_set(pausiert, array[a.modul], coalesce(pausiert->a.modul, '[]') || to_jsonb(a.id));
     end if;
   end loop;
 
@@ -273,16 +303,26 @@ begin
     raten := raten || jsonb_build_object(res[k], prod[k] - dem[k] * inp[k]);
   end loop;
 
+  -- Gesamter Bedarf: Gebäude, Aufträge, dann die Abzüge der Module
+  ges_arb := arb_sum + a_arb;
+  for abz in select * from jsonb_array_elements(abzuege) loop ges_arb := ges_arb + (abz->>'arbeiter')::float8; end loop;
+  ges_en := e_bed + a_en;
+  for abz in select * from jsonb_array_elements(abzuege) loop ges_en := ges_en + (abz->>'energie')::float8; end loop;
+
   return jsonb_build_object(
     'raten', raten, 'erzeugt', erz_j, 'verbraucht', ver_j,
-    'energie_erzeugt', e_prod, 'energie_bedarf', e_bed + a_en + tr_en,
+    'energie_erzeugt', e_prod, 'energie_bedarf', ges_en,
     'energie_anteil', case when e_bed <= 0 then 1 else least(1, e_prod / e_bed) end,
-    'bewohner', bew, 'arbeiter_bedarf', arb_sum + a_arb + reise_arb + tr_arb, 'reise_arbeiter', reise_arb,
-    'transport_bedarf', jsonb_build_object('arbeiter', tr_arb, 'energie', tr_en),
+    'bewohner', bew, 'arbeiter_bedarf', ges_arb,
+    'reise_arbeiter', coalesce((abz_modul->'kontinent'->>'arbeiter')::float8, 0),
+    'transport_bedarf', jsonb_build_object('arbeiter', coalesce((abz_modul->'logistik'->>'arbeiter')::float8, 0),
+                                           'energie', coalesce((abz_modul->'logistik'->>'energie')::float8, 0)),
+    'abzuege', abzuege,
     'auftraege_bedarf', jsonb_build_object('arbeiter', a_arb, 'energie', a_en),
     'frei', jsonb_build_object('arbeiter', w_rest, 'energie', e_rest),
-    'forschung_aktiv', to_jsonb(f_aktiv), 'forschung_pausiert', to_jsonb(f_pause),
-    'erkundung_aktiv', to_jsonb(e_aktiv), 'erkundung_pausiert', to_jsonb(e_pause),
+    'auftraege_aktiv', aktiv, 'auftraege_pausiert', pausiert,
+    'forschung_aktiv', coalesce(aktiv->'forschung', '[]'), 'forschung_pausiert', coalesce(pausiert->'forschung', '[]'),
+    'erkundung_aktiv', coalesce(aktiv->'erkundung', '[]'), 'erkundung_pausiert', coalesce(pausiert->'erkundung', '[]'),
     'arbeiter_anteil', case when arb_sum <= 0 then 1 else least(1, bew / arb_sum) end,
     'lagerplatz', lager, 'gasplatz', gas, 'versorgung', versorgung, 'leistung', effs,
     'forschung_rate', f_rate, 'ohne_strom', to_jsonb(ohne),
@@ -317,7 +357,7 @@ declare
   res text[] := array(select jsonb_array_elements_text(public._regel('rohstoffe')));
   t float8; v jsonb; bil jsonb; cap float8; cap_lager float8; cap_gas float8; tn float8; te float8;
   rate float8; s float8; neu float8; k int; runde int := 0;
-  fp float8; fmax float8; fpause bigint[]; epause bigint[];
+  fp float8; fmax float8;
 begin
   loop
     runde := runde + 1;
@@ -357,10 +397,7 @@ begin
     update public.spielstaende set vorrat = v, spielzeit = tn, forschungspunkte = fp where user_id = p_user;
     -- Pausierte Forschungen und Erkundungen (zu wenig Arbeiter oder Energie): ihre Zeit läuft nicht weiter
     if tn > t then
-      fpause := array(select jsonb_array_elements_text(bil->'forschung_pausiert'))::bigint[];
-      epause := array(select jsonb_array_elements_text(bil->'erkundung_pausiert'))::bigint[];
-      update public.forschungsauftraege set start = start + (tn - t), ende = ende + (tn - t) where id = any(fpause);
-      update public.erkundungen set start = start + (tn - t), ende = ende + (tn - t) where id = any(epause);
+      perform public._auftraege_pausieren(bil, tn - t);
     end if;
     perform public._ereignisse_abschliessen(p_user, tn, p_bis);
 
@@ -614,9 +651,15 @@ SET default_tablespace = '';
 
 SET default_table_access_method = heap;
 
+REVOKE ALL ON FUNCTION public._abzuege(p_user uuid) FROM PUBLIC;
+
 REVOKE ALL ON FUNCTION public._aktualisieren(p_user uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._alle_aktualisieren(p_spieler uuid) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._auftraege(p_user uuid) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._auftraege_pausieren(p_bilanz jsonb, p_dauer double precision) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._bauzeit(n integer) FROM PUBLIC;
 

@@ -35,8 +35,11 @@ diese eine Zeile; der Kern selbst bleibt unverändert. Fertig sind bisher:
 | --- | --- | --- | --- |
 | Ereignisse | `_ereignis_<modul>(ort, zeit, bilanz)` gibt den Zeitpunkt des nächsten Ereignisses zurück (oder null) | `_naechstes_ereignis` | Die Zeitrechnung hält dort an, damit z. B. ein fertiges Gebäude ab genau diesem Moment produziert. |
 | Abschluss | Funktion, die fällige Ereignisse erledigt (z. B. `_auftraege_abschliessen`) | `_ereignisse_abschliessen` | Wird nach jedem Zeitabschnitt aufgerufen. Die Reihenfolge der Zeilen zählt. |
+| Abzüge | `_abzug_<modul>(ort)` gibt `{modul, arbeiter, energie}` zurück | `_abzuege` | Fest gebundene Arbeiter und Energie (z. B. Trupps oder Transporter unterwegs). Gehen vor allen Gebäuden ab. |
+| Aufträge | `_auftrag_<modul>(ort)` gibt die laufenden Aufträge mit `id`, `start` und `bedarf` zurück | `_auftraege` | Aufträge wie Forschung oder Erkundung bekommen Arbeiter und Energie, die die Gebäude übrig lassen, in Startreihenfolge. Reicht es nicht, pausieren sie. |
+| Pause | `_pause_<modul>(ids, dauer)` verschiebt pausierte Aufträge | `_auftraege_pausieren` | Die Zeit pausierter Aufträge läuft nicht weiter. |
 
-Weitere Andockstellen (Abzüge, Aufträge, Modifikatoren, Anzeige) folgen in den nächsten Schritten von #48.
+Weitere Andockstellen (Modifikatoren, Anzeige) folgen in den nächsten Schritten von #48.
 
 ## Eine Funktion oder Tabelle ändern
 

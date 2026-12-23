@@ -28,7 +28,7 @@ CREATE FUNCTION public._kacheln_bei(p_ringe integer) RETURNS integer
     SET search_path TO ''
     AS $$ select 1 + 3 * p_ringe * (p_ringe + 1) $$;
 
-CREATE FUNCTION public._mod_welt(p_ort uuid) RETURNS TABLE(gebaeude_id bigint, wert text, rohstoff text, faktor double precision)
+CREATE FUNCTION public._mod_welt(p_ort uuid, p_kontext jsonb) RETURNS TABLE(gebaeude_id bigint, wert text, rohstoff text, faktor double precision)
     LANGUAGE sql STABLE
     SET search_path TO ''
     AS $$
@@ -80,7 +80,7 @@ REVOKE ALL ON FUNCTION public._gehalt(p_user uuid, p_q integer, p_r integer, p_r
 
 REVOKE ALL ON FUNCTION public._kacheln_bei(p_ringe integer) FROM PUBLIC;
 
-REVOKE ALL ON FUNCTION public._mod_welt(p_ort uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public._mod_welt(p_ort uuid, p_kontext jsonb) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._seed_ableiten(p_seed text, p_ebene text, p_x integer, p_y integer) FROM PUBLIC;
 

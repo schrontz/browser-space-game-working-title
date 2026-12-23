@@ -113,8 +113,8 @@ declare
   -- Forschungspunkte der Labore
   labore text[] := array(select distinct labor from public.forschung_typen);
   pkt float8[] := '{}'; f_rate float8 := 0; mult float8;
-  -- Faktoren der Module (Andockstelle Modifikatoren): Schlüssel 'gebäude|wert|rohstoff', * = alle
-  mods jsonb := '{}'; m record; mk text;
+  -- Zwischenergebnisse der Module (Kontext) und ihre Faktoren (Modifikatoren): Schlüssel 'gebäude|wert|rohstoff', * = alle
+  kontext jsonb := public._kontext(p_user); mods jsonb := '{}'; m record; mk text;
   f_arbeitskraft float8; f_auftrag_en float8;
   -- Leistung (manuell gedrosselt) und Aufträge, die Arbeiter und Energie brauchen
   lf float8; w_rest float8; e_rest float8; a record; a_arb float8 := 0; a_en float8 := 0;
@@ -129,7 +129,7 @@ begin
   for abz in select * from jsonb_array_elements(abzuege) loop
     abz_modul := abz_modul || jsonb_build_object(abz->>'modul', abz);
   end loop;
-  for m in select * from public._modifikatoren(p_user) loop
+  for m in select * from public._modifikatoren(p_user, kontext) loop
     mk := coalesce(m.gebaeude_id::text, '*') || '|' || m.wert || '|' || coalesce(m.rohstoff, '*');
     mods := mods || jsonb_build_object(mk, coalesce((mods->>mk)::float8, 1) * m.faktor);
   end loop;
@@ -294,16 +294,16 @@ begin
     'arbeiter_anteil', case when arb_sum <= 0 then 1 else least(1, bew / arb_sum) end,
     'lagerplatz', lager, 'gasplatz', gas, 'versorgung', versorgung, 'leistung', effs,
     'forschung_rate', f_rate, 'ohne_strom', to_jsonb(ohne))
-    || public._bilanz_info(p_user);
+    || public._bilanz_info(p_user, kontext);
 end $$;
 
-CREATE FUNCTION public._bilanz_info(p_ort uuid) RETURNS jsonb
+CREATE FUNCTION public._bilanz_info(p_ort uuid, p_kontext jsonb) RETURNS jsonb
     LANGUAGE sql STABLE
     SET search_path TO ''
     AS $$
   -- Kern: zusätzliche Felder der Module für die Bilanz. Neues Modul: eine Zeile ergänzen.
   select '{}'::jsonb
-    || public._info_umwelt(p_ort)
+    || public._info_umwelt(p_ort, p_kontext)
 $$;
 
 CREATE FUNCTION public._ereignisse_abschliessen(p_user uuid, p_zeit double precision, p_bis double precision) RETURNS void
@@ -405,6 +405,19 @@ begin
   update public.spielstaende set vorrat = v where user_id = p_user;
 end $$;
 
+CREATE FUNCTION public._kontext(p_ort uuid) RETURNS jsonb
+    LANGUAGE plpgsql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Kern: Zwischenergebnisse der Module, je Modul einmal gerechnet. Neues Modul: eine Zeile ergänzen
+  -- (Reihenfolge zählt: ein Modul sieht die Ergebnisse der Zeilen davor).
+declare k jsonb := '{}';
+begin
+  k := k || jsonb_build_object('netz', public._kontext_netz(p_ort, k));
+  k := k || jsonb_build_object('umwelt', public._kontext_umwelt(p_ort, k));
+  return k;
+end $$;
+
 CREATE FUNCTION public._kosten(p_typ text, n integer) RETURNS jsonb
     LANGUAGE sql STABLE
     SET search_path TO ''
@@ -421,16 +434,16 @@ CREATE FUNCTION public._kosten(p_typ text, n integer) RETURNS jsonb
   select coalesce(jsonb_object_agg(key, menge), '{}') from (select * from grund union all select * from zusatz) x
 $$;
 
-CREATE FUNCTION public._modifikatoren(p_ort uuid) RETURNS TABLE(gebaeude_id bigint, wert text, rohstoff text, faktor double precision)
+CREATE FUNCTION public._modifikatoren(p_ort uuid, p_kontext jsonb) RETURNS TABLE(gebaeude_id bigint, wert text, rohstoff text, faktor double precision)
     LANGUAGE sql STABLE
     SET search_path TO ''
     AS $$
   -- Kern: Faktoren aller Module. Neues Modul: eine Zeile ergänzen.
-  select * from public._mod_forschung(p_ort)
-  union all select * from public._mod_umwelt(p_ort)
-  union all select * from public._mod_siedlungen(p_ort)
-  union all select * from public._mod_welt(p_ort)
-  union all select * from public._mod_netz(p_ort)
+  select * from public._mod_forschung(p_ort, p_kontext)
+  union all select * from public._mod_umwelt(p_ort, p_kontext)
+  union all select * from public._mod_siedlungen(p_ort, p_kontext)
+  union all select * from public._mod_welt(p_ort, p_kontext)
+  union all select * from public._mod_netz(p_ort, p_kontext)
 $$;
 
 CREATE FUNCTION public._naechstes_ereignis(p_user uuid, p_zeit double precision, p_bilanz jsonb) RETURNS double precision
@@ -666,7 +679,7 @@ REVOKE ALL ON FUNCTION public._bezahlen(p_user uuid, p_kosten jsonb) FROM PUBLIC
 
 REVOKE ALL ON FUNCTION public._bilanz(p_user uuid, p_vorrat jsonb) FROM PUBLIC;
 
-REVOKE ALL ON FUNCTION public._bilanz_info(p_ort uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public._bilanz_info(p_ort uuid, p_kontext jsonb) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._ereignisse_abschliessen(p_user uuid, p_zeit double precision, p_bis double precision) FROM PUBLIC;
 
@@ -678,9 +691,11 @@ REVOKE ALL ON FUNCTION public._fortschreiben(p_user uuid, p_bis double precision
 
 REVOKE ALL ON FUNCTION public._gutschreiben(p_user uuid, p_menge jsonb) FROM PUBLIC;
 
+REVOKE ALL ON FUNCTION public._kontext(p_ort uuid) FROM PUBLIC;
+
 REVOKE ALL ON FUNCTION public._kosten(p_typ text, n integer) FROM PUBLIC;
 
-REVOKE ALL ON FUNCTION public._modifikatoren(p_ort uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public._modifikatoren(p_ort uuid, p_kontext jsonb) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._naechstes_ereignis(p_user uuid, p_zeit double precision, p_bilanz jsonb) FROM PUBLIC;
 

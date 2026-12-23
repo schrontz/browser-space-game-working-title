@@ -2,12 +2,20 @@
 -- Aktueller Stand. Bei Änderungen diese Datei anpassen UND eine Migration anlegen;
 -- die Prüfung module_pruefen.sh stellt sicher, dass beides dasselbe ergibt.
 
-CREATE FUNCTION public._mod_netz(p_ort uuid) RETURNS TABLE(gebaeude_id bigint, wert text, rohstoff text, faktor double precision)
+CREATE FUNCTION public._kontext_netz(p_ort uuid, p_kontext jsonb) RETURNS jsonb
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Stromnetz und Wege der Siedlung (braucht _mod_netz und die Umwelt)
+  select public._netz(p_ort)
+$$;
+
+CREATE FUNCTION public._mod_netz(p_ort uuid, p_kontext jsonb) RETURNS TABLE(gebaeude_id bigint, wert text, rohstoff text, faktor double precision)
     LANGUAGE sql STABLE
     SET search_path TO ''
     AS $$
   -- Ohne Strom steht ein Gebäude still (außer der Arche); ein verbundener Weg daneben steigert Produktion und Forschung
-  with n as (select public._netz(p_ort) as j)
+  with n as (select p_kontext->'netz' as j)
   select g.id, 'alle', null::text, 0::float8 from n, public.gebaeude g
     where g.user_id = p_ort and g.stufe >= 1 and (n.j->>'aktiv')::boolean and g.typ <> 'arche'
       and not (n.j->'strom') ? (g.q || ',' || g.r)
@@ -187,7 +195,9 @@ begin
   return public._stand(u);
 end $$;
 
-REVOKE ALL ON FUNCTION public._mod_netz(p_ort uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public._kontext_netz(p_ort uuid, p_kontext jsonb) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._mod_netz(p_ort uuid, p_kontext jsonb) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._netz(p_user uuid) FROM PUBLIC;
 

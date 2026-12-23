@@ -233,6 +233,16 @@ CREATE FUNCTION public._pause_forschung(p_ids bigint[], p_dauer double precision
   update public.forschungsauftraege set start = start + p_dauer, ende = ende + p_dauer where id = any(p_ids)
 $$;
 
+CREATE FUNCTION public._stand_forschung(p_user uuid) RETURNS jsonb
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Anzeige: Forschungsbaum und laufende Forschungen
+  select jsonb_build_object(
+    'forschung', public._forschung_stand(public._forschungsort(public._spieler(p_user))))
+  from public.spielstaende s where s.user_id = p_user
+$$;
+
 CREATE FUNCTION public.spiel_forschen(p_forschung text) RETURNS jsonb
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO ''
@@ -325,6 +335,8 @@ REVOKE ALL ON FUNCTION public._labor_stufe(p_user uuid, p_labor text) FROM PUBLI
 REVOKE ALL ON FUNCTION public._mod_forschung(p_ort uuid, p_kontext jsonb) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._pause_forschung(p_ids bigint[], p_dauer double precision) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._stand_forschung(p_user uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public.spiel_forschen(p_forschung text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.spiel_forschen(p_forschung text) TO authenticated;

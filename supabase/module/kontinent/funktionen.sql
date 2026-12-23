@@ -249,6 +249,16 @@ CREATE FUNCTION public._reise_ankunft(p_start double precision, p_x integer, p_y
     SET search_path TO ''
     AS $$ select p_start + (public._reise(p_x, p_y)->>'dauer')::float8 / 2 $$;
 
+CREATE FUNCTION public._stand_kontinent(p_user uuid) RETURNS jsonb
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Anzeige: Kontinent, Trupps und Expeditionen
+  select jsonb_build_object(
+    'expedition', public._expedition_stand(p_user))
+  from public.spielstaende s where s.user_id = p_user
+$$;
+
 CREATE FUNCTION public._zentrum_stufe(p_user uuid) RETURNS integer
     LANGUAGE sql STABLE
     SET search_path TO ''
@@ -406,6 +416,8 @@ REVOKE ALL ON FUNCTION public._kontinent_seed(p_user uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public._reise(p_x integer, p_y integer) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._reise_ankunft(p_start double precision, p_x integer, p_y integer) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._stand_kontinent(p_user uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._zentrum_stufe(p_user uuid) FROM PUBLIC;
 

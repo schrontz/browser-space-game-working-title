@@ -33,8 +33,8 @@ TABELLEN = {
 # Funktionen: erste passende Regel gewinnt
 FUNKTIONEN = [
     # Andockstellen: _<art>_<modul> gehört zum Modul im Namen (#48, Schritt 4)
-    (r"^_(?:ereignis|abzug|auftrag|pause|mod|info|kontext|stand)_(?P<modul>[a-z]+)$", None),
-    (r"^_(aktualisieren|alle_aktualisieren|bilanz|fortschreiben|stand|regel|naechstes_ereignis|ereignisse_abschliessen|abzuege|auftraege|auftraege_pausieren|modifikatoren|bilanz_info|faktor|kontext|werte|kosten|bauzeit|bezahlen|gutschreiben"
+    (r"^_(?:ereignis|abzug|auftrag|pause|mod|info|kontext|stand)_(?P<modul>(?!module$)[a-z]+)$", None),
+    (r"^_(aktualisieren|alle_aktualisieren|bilanz|fortschreiben|stand|regel|naechstes_ereignis|ereignisse_abschliessen|abzuege|auftraege|auftraege_pausieren|modifikatoren|bilanz_info|faktor|kontext|stand_module|werte|kosten|bauzeit|bezahlen|gutschreiben"
      r"|ort|spieler|feld_abstand|umkreis)$|^spiel_(laden|neustart|zeitfaktor)$", "kern"),
     (r"^_umwelt$", "umwelt"),
     (r"^_(zufall|seed_ableiten|vorkommen_verteilen|gehalt|kacheln_bei)$", "welt"),

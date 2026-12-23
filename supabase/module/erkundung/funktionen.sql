@@ -89,6 +89,26 @@ CREATE FUNCTION public._pause_erkundung(p_ids bigint[], p_dauer double precision
   update public.erkundungen set start = start + p_dauer, ende = ende + p_dauer where id = any(p_ids)
 $$;
 
+CREATE FUNCTION public._stand_erkundung(p_user uuid) RETURNS jsonb
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Anzeige: Erkundung der Kacheln
+  select jsonb_build_object(
+    'erkundung', jsonb_build_object(
+    'bekannt_bis', public._regel('erkundung_bekannt_bis'),
+    'stufe', public._forschung_stufe(p_user, 'K4'),
+    'gleichzeitig', public._forschung_stufe(p_user, 'K4'),
+    'warteplaetze', public._regel('erkundung_warteplaetze'),
+    'kosten', public._regel('erkundung_kosten'), 'punkte', public._regel('erkundung_punkte'),
+    'kosten_faktor', public._regel('erkundung_kosten_faktor'), 'bedarf', public._regel('erkundung_bedarf'),
+    'auftraege', coalesce((select jsonb_agg(jsonb_build_object('id', e.id, 'q', e.q, 'r', e.r,
+        'start', e.start, 'ende', e.ende, 'dauer', public._erkundung_dauer(p_user, e.q, e.r))
+        order by (e.start is null), e.ende, e.id)
+      from public.erkundungen e where e.user_id = p_user), '[]')))
+  from public.spielstaende s where s.user_id = p_user
+$$;
+
 CREATE FUNCTION public.spiel_erkunden(p_q integer, p_r integer) RETURNS jsonb
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO ''
@@ -149,6 +169,8 @@ REVOKE ALL ON FUNCTION public._erkundung_starten(p_user uuid, p_zeit double prec
 REVOKE ALL ON FUNCTION public._kachel_bekannt(p_user uuid, p_q integer, p_r integer) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._pause_erkundung(p_ids bigint[], p_dauer double precision) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._stand_erkundung(p_user uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public.spiel_erkunden(p_q integer, p_r integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.spiel_erkunden(p_q integer, p_r integer) TO authenticated;

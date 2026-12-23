@@ -75,6 +75,7 @@ declare v jsonb; fr jsonb; d int; kv record; summe float8 := 0; a int[]; b int[]
 begin
   if p_von = p_nach then return 'Start und Ziel sind dieselbe Siedlung.'; end if;
   if public._spieler(p_von) <> public._spieler(p_nach) then return 'Diese Siedlung gehört dir nicht.'; end if;
+  if public._ort_nr(p_von) <> public._ort_nr(p_nach) then return 'Transporter fahren nur über Land, nicht zu anderen Kontinenten.'; end if;
   if public._logistik_stufe(p_von) < 1 then return 'Die Startsiedlung braucht ein Logistikzentrum.'; end if;
   if (select count(*) from public.transporte where user_id = p_von and not frei) >= public._logistik_stufe(p_von) then
     return 'Kein Transporter frei.';
@@ -147,6 +148,7 @@ begin
   perform public._alle_aktualisieren(public._spieler(u));
   select * into st from public.spielstaende where user_id = u for update;
   if not (p_nach = any(public._siedlungen(public._spieler(u)))) or p_nach = u then raise exception 'Ungültiges Ziel.'; end if;
+  if public._ort_nr(p_nach) <> public._ort_nr(u) then raise exception 'Transporter fahren nur über Land, nicht zu anderen Kontinenten.'; end if;
   if not (public._regel('rohstoffe') ? p_rohstoff) then raise exception 'Unbekannter Rohstoff.'; end if;
   if p_menge <= 0 or p_menge > public._transport_ladung_max(u) + 1e-9 then
     raise exception 'Menge zwischen 1 und % (so viel fasst ein Transporter).', round(public._transport_ladung_max(u));

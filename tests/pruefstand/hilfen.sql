@@ -97,6 +97,17 @@ language sql as $$
   order by split_part(f, ',', 1)::int, split_part(f, ',', 2)::int limit 1
 $$;
 
+-- Dasselbe auf einem anderen Kontinent, mit seiner Nummer dahinter (für die Landefähre)
+create function pruefstand.expeditionsziel_auf(p_nr int) returns text
+language sql as $$
+  select replace(f, ',', ', ') || ', ' || p_nr
+  from unnest(public._kontinent_felder(auth.uid(), p_nr)) f
+  where not public._kontinent_bekannt(auth.uid(), split_part(f, ',', 1)::int, split_part(f, ',', 2)::int, p_nr)
+    and exists (select 1 from (values (1,0),(-1,0),(0,1),(0,-1),(1,-1),(-1,1)) d(dx, dy)
+      where public._kontinent_bekannt(auth.uid(), split_part(f, ',', 1)::int + d.dx, split_part(f, ',', 2)::int + d.dy, p_nr))
+  order by split_part(f, ',', 1)::int, split_part(f, ',', 2)::int limit 1
+$$;
+
 -- Alle Kacheln der Siedlung als Liste {q, r} (für Trassen überall)
 create function pruefstand.alle_kacheln() returns jsonb
 language sql as $$

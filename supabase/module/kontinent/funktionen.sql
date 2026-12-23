@@ -36,22 +36,22 @@ CREATE FUNCTION public._expedition_stand(p_user uuid) RETURNS jsonb
     'kapsel_frei', public._forschung_stufe(p_user, 'K5') >= 1,
     'kapsel_kosten', public._kapsel_kosten(public._spieler(p_user)),
     'kapsel_bauzeit', public._kontinent_regel('kapsel_bauzeit'),
-    'siedlungen_max', public._kontinent_regel('siedlungen_max'),
-    'kapseln', coalesce((select jsonb_agg(jsonb_build_object('id', k.id, 'fertig', k.fertig, 'x', k.x, 'y', k.y,
+    'siedlungen_max', public._planet_siedlungen_max(public._spieler(p_user)),
+    'kapseln', coalesce((select jsonb_agg(jsonb_build_object('id', k.id, 'fertig', k.fertig, 'nr', k.nr, 'x', k.x, 'y', k.y,
         'start', k.start, 'ende', k.ende) order by k.id) from public.kapseln k where k.user_id = public._spieler(p_user)), '[]'),
-    'trupps', coalesce((select jsonb_agg(jsonb_build_object('id', t.id, 'fertig', t.fertig,
+    'trupps', coalesce((select jsonb_agg(jsonb_build_object('id', t.id, 'fertig', t.fertig, 'nr', t.nr, 'flug_ende', t.flug_ende,
         'unterwegs', exists (select 1 from public.expeditionen e where e.trupp_id = t.id and not e.abgeschlossen))
         order by t.id) from public.trupps t where t.user_id = public._spieler(p_user)), '[]'),
-    'reisen', coalesce((select jsonb_agg(jsonb_build_object('id', e.id, 'x', e.x, 'y', e.y, 'start', e.start, 'ende', e.ende,
+    'reisen', coalesce((select jsonb_agg(jsonb_build_object('id', e.id, 'nr', e.nr, 'x', e.x, 'y', e.y, 'start', e.start, 'ende', e.ende,
           'trupp_id', e.trupp_id, 'ankunft', public._reise_ankunft(e.start, e.x, e.y), 'entscheidung', e.entscheidung,
           -- Höhle erst zeigen, wenn der Trupp angekommen ist (der Seed bleibt auf dem Server)
           'hoehle', st.spielzeit + 1e-9 >= public._reise_ankunft(e.start, e.x, e.y)
-                    and public._kontinent_hoehle(public._kontinent_seed(p_user), e.x, e.y) is not null)
+                    and public._kontinent_hoehle(public._kontinent_seed(p_user, e.nr), e.x, e.y) is not null)
         order by e.ende) from public.expeditionen e, public.spielstaende st
         where e.user_id = public._spieler(p_user) and not e.abgeschlossen
           and st.user_id = public._expeditionsort(public._spieler(p_user))), '[]'),
     'berichte', coalesce((select jsonb_agg(b) from (
-        select jsonb_build_object('id', e.id, 'x', e.x, 'y', e.y, 'ende', e.ende, 'ergebnis', e.ergebnis, 'bericht', e.bericht) b
+        select jsonb_build_object('id', e.id, 'nr', e.nr, 'x', e.x, 'y', e.y, 'ende', e.ende, 'ergebnis', e.ergebnis, 'bericht', e.bericht) b
         from public.expeditionen e where e.user_id = public._spieler(p_user) and e.abgeschlossen order by e.ende desc, e.id desc limit 5) x), '[]'))
 $$;
 
@@ -59,12 +59,13 @@ CREATE FUNCTION public._expeditionen_abschliessen(p_user uuid, p_zeit double pre
     LANGUAGE plpgsql
     SET search_path TO ''
     AS $$
-declare e record; s text := public._kontinent_seed(p_user); gel text; h jsonb; txt text;
+declare e record; s text; gel text; h jsonb; txt text;
 begin
   -- Reisen laufen in der Zeit der Siedlung mit dem Expeditionszentrum
   if p_user <> public._expeditionsort(public._spieler(p_user)) then return; end if;
   for e in select * from public.expeditionen where user_id = public._spieler(p_user) and not abgeschlossen and ende <= p_zeit + 1e-9
            order by ende, id loop
+    s := public._kontinent_seed(p_user, e.nr);
     gel := public._kontinent_gelaende(s, e.x, e.y);
     h := public._kontinent_hoehle(s, e.x, e.y);
     if e.ergebnis = 'verloren' then
@@ -73,7 +74,7 @@ begin
         then 'Der Trupp ist bei der Untersuchung der Höhle verschüttet worden. Das Feld bleibt im Nebel.'
         else 'Der Trupp ist nicht zurückgekehrt (Bodeneinbruch). Das Feld bleibt im Nebel.' end;
     else
-      insert into public.kontinent_erkundet (user_id, x, y) values (public._spieler(p_user), e.x, e.y) on conflict do nothing;
+      insert into public.kontinent_erkundet (user_id, nr, x, y) values (public._spieler(p_user), e.nr, e.x, e.y) on conflict do nothing;
       txt := case when e.ergebnis = 'spaet' then 'Der Trupp wurde aufgehalten und kam später zurück. ' else '' end
              || 'Feld erkundet: ' || gel || '.';
       if h is not null and e.entscheidung = 'untersuchen' then
@@ -105,28 +106,30 @@ CREATE FUNCTION public._k1_ringe(p_ort uuid) RETURNS integer
     then least(public._forschung_stufe(p_ort, 'K1'), 2) else 0 end
 $$;
 
-CREATE FUNCTION public._kontinent_bekannt(p_user uuid, p_x integer, p_y integer) RETURNS boolean
+CREATE FUNCTION public._kontinent_bekannt(p_user uuid, p_x integer, p_y integer, p_nr integer DEFAULT 0) RETURNS boolean
     LANGUAGE sql STABLE
     SET search_path TO ''
     AS $$
-  select public._feld_abstand(p_x, p_y) <= (public._kontinent_regel('bekannt_radius'))::text::int
-      or exists (select 1 from public.kontinent_erkundet k where k.user_id = public._spieler(p_user) and k.x = p_x and k.y = p_y)
+  -- Zu Hause (nr 0) kennt man die Umgebung von Anfang an, auf anderen Kontinenten erst ab der Landung
+  select (p_nr = 0 and public._feld_abstand(p_x, p_y) <= (public._kontinent_regel('bekannt_radius'))::text::int)
+      or exists (select 1 from public.kontinent_erkundet k where k.user_id = public._spieler(p_user) and k.nr = p_nr and k.x = p_x and k.y = p_y)
 $$;
 
-CREATE FUNCTION public._kontinent_felder(p_spieler uuid) RETURNS text[]
+CREATE FUNCTION public._kontinent_felder(p_spieler uuid, p_nr integer DEFAULT 0) RETURNS text[]
     LANGUAGE sql STABLE
     SET search_path TO ''
     AS $$
   select array(select distinct k from (
-    select unnest(public._kontinent_form(public._kontinent_seed(p_spieler),
-      (select o.generator_version from public.orte o where o.user_id = public._spieler(p_spieler)))) k
-    union all select e.x || ',' || e.y from public.kontinent_erkundet e where e.user_id = public._spieler(p_spieler)
-    union all select s.x || ',' || s.y from public.siedlungen s where s.user_id = public._spieler(p_spieler)
-    union all select k.x || ',' || k.y from public.kapseln k where k.user_id = public._spieler(p_spieler) and k.x is not null
-    union all select x.x || ',' || x.y from public.expeditionen x where x.user_id = public._spieler(p_spieler) and not x.abgeschlossen) z)
+    select unnest(public._kontinent_form(public._kontinent_seed(p_spieler, p_nr),
+      case when p_nr = 0 then (select o.generator_version from public.orte o where o.user_id = public._spieler(p_spieler)) else 2 end,
+      (public._planet_regel('felder')->>public._planet_groesse(p_spieler, p_nr))::int)) k
+    union all select e.x || ',' || e.y from public.kontinent_erkundet e where e.user_id = public._spieler(p_spieler) and e.nr = p_nr
+    union all select s.x || ',' || s.y from public.siedlungen s where s.user_id = public._spieler(p_spieler) and s.nr = p_nr
+    union all select k.x || ',' || k.y from public.kapseln k where k.user_id = public._spieler(p_spieler) and k.nr = p_nr and k.x is not null
+    union all select x.x || ',' || x.y from public.expeditionen x where x.user_id = public._spieler(p_spieler) and x.nr = p_nr and not x.abgeschlossen) z)
 $$;
 
-CREATE FUNCTION public._kontinent_form(p_seed text, p_version integer) RETURNS text[]
+CREATE FUNCTION public._kontinent_form(p_seed text, p_version integer, p_felder integer DEFAULT NULL::integer) RETURNS text[]
     LANGUAGE plpgsql STABLE
     SET search_path TO ''
     AS $$
@@ -145,7 +148,7 @@ begin
   str := (public._kontinent_regel('form_streckung_min'))::text::float8 + public._zufall(p_seed, 'form_streckung', 0, 0)
          * ((public._kontinent_regel('form_streckung_max'))::text::float8 - (public._kontinent_regel('form_streckung_min'))::text::float8);
   -- Ellipse mit der Fläche von etwa form_felder Feldern (ein Feld = 3·√3/2 Flächeneinheiten)
-  s := sqrt((public._kontinent_regel('form_felder'))::text::float8 * 3 * sqrt(3) / 2 / pi());
+  s := sqrt(coalesce(p_felder, (public._kontinent_regel('form_felder'))::text::int)::float8 * 3 * sqrt(3) / 2 / pi());
   a := s * sqrt(str); b := s / sqrt(str);
   for x in -rad..rad loop
     for y in -rad..rad loop
@@ -203,14 +206,18 @@ CREATE FUNCTION public._kontinent_hoehle(p_seed text, p_x integer, p_y integer) 
   end
 $$;
 
-CREATE FUNCTION public._kontinent_lage(p_seed text, p_x integer, p_y integer) RETURNS text
+CREATE FUNCTION public._kontinent_lage(p_seed text, p_x integer, p_y integer, p_zone text DEFAULT NULL::text) RETURNS text
     LANGUAGE sql STABLE
     SET search_path TO ''
     AS $$
   select case when (p_x <> 0 or p_y <> 0)
       and public._zufall(p_seed, 'lage', p_x, p_y) < (public._kontinent_regel('lage_anteil'))::text::float8
-    then public._kontinent_regel('lage_rohstoffe')->>floor(public._zufall(p_seed, 'lage_rohstoff', p_x, p_y)
-           * jsonb_array_length(public._kontinent_regel('lage_rohstoffe')))::int end
+    then r.liste->>floor(public._zufall(p_seed, 'lage_rohstoff', p_x, p_y) * jsonb_array_length(r.liste))::int end
+  from (select case when jsonb_array_length(public._planet_regel('zonen_staerken')->p_zone) > 0
+               and public._zufall(p_seed, 'lage_staerke', p_x, p_y) < (public._planet_regel('staerke_anteil'))::text::float8
+             -- Klimazone: ihre starken Rohstoffe liegen hier öfter (nur auf entdeckten Kontinenten, p_zone ist sonst leer)
+             then public._planet_regel('zonen_staerken')->p_zone
+             else public._kontinent_regel('lage_rohstoffe') end as liste) r
 $$;
 
 CREATE FUNCTION public._kontinent_regel(p_name text) RETURNS jsonb
@@ -220,11 +227,13 @@ CREATE FUNCTION public._kontinent_regel(p_name text) RETURNS jsonb
   select wert from public.regeln where bereich = 'kontinent' and name = p_name
 $$;
 
-CREATE FUNCTION public._kontinent_seed(p_user uuid) RETURNS text
+CREATE FUNCTION public._kontinent_seed(p_user uuid, p_nr integer DEFAULT 0) RETURNS text
     LANGUAGE sql STABLE
     SET search_path TO ''
     AS $$
-  select public._seed_ableiten(o.seed, 'kontinent', 0, 0) from public.orte o where o.user_id = public._spieler(p_user)
+  -- nr 0 = Startkontinent, die anderen Kontinente leiten sich vom Planeten ab
+  select case when p_nr = 0 then public._seed_ableiten(o.seed, 'kontinent', 0, 0)
+    else public._seed_ableiten(public._planet_seed(p_user), 'kontinent', p_nr) end from public.orte o where o.user_id = public._spieler(p_user)
 $$;
 
 CREATE FUNCTION public._reise(p_x integer, p_y integer) RETURNS jsonb
@@ -266,7 +275,7 @@ CREATE FUNCTION public._zentrum_stufe(p_user uuid) RETURNS integer
   select coalesce(max(stufe), 0) from public.gebaeude where user_id = any(public._siedlungen(public._spieler(p_user))) and typ = 'expeditionszentrum'
 $$;
 
-CREATE FUNCTION public.spiel_expedition(p_x integer, p_y integer) RETURNS jsonb
+CREATE FUNCTION public.spiel_expedition(p_x integer, p_y integer, p_nr integer DEFAULT 0) RETURNS jsonb
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO ''
     AS $$
@@ -275,19 +284,21 @@ declare u uuid := public._expeditionsort(public._spieler(public._ort())); st rec
 begin
   perform public._aktualisieren(u);
   select * into st from public.spielstaende where user_id = u for update;
-  if not ((p_x || ',' || p_y) = any(public._kontinent_felder(u))) then raise exception 'Dieses Feld gibt es nicht.'; end if;
-  if public._kontinent_bekannt(u, p_x, p_y) then raise exception 'Dieses Feld ist schon erkundet.'; end if;
+  if not public._planet_entdeckt(u, p_nr) then raise exception 'Dieser Kontinent ist noch nicht entdeckt.'; end if;
+  if not ((p_x || ',' || p_y) = any(public._kontinent_felder(u, p_nr))) then raise exception 'Dieses Feld gibt es nicht.'; end if;
+  if public._kontinent_bekannt(u, p_x, p_y, p_nr) then raise exception 'Dieses Feld ist schon erkundet.'; end if;
   if not exists (select 1 from (values (1,0),(-1,0),(0,1),(0,-1),(1,-1),(-1,1)) d(dx, dy)
-                 where public._kontinent_bekannt(u, p_x + d.dx, p_y + d.dy)) then
+                 where public._kontinent_bekannt(u, p_x + d.dx, p_y + d.dy, p_nr)) then
     raise exception 'Trupps erreichen nur Felder, die an erkundetes Gebiet grenzen.';
   end if;
-  if exists (select 1 from public.expeditionen where user_id = public._spieler(u) and x = p_x and y = p_y and not abgeschlossen) then
+  if exists (select 1 from public.expeditionen where user_id = public._spieler(u) and nr = p_nr and x = p_x and y = p_y and not abgeschlossen) then
     raise exception 'Zu diesem Feld ist schon ein Trupp unterwegs.';
   end if;
   select t.id into tid from public.trupps t where t.user_id = public._spieler(u) and t.fertig <= st.spielzeit + 1e-9
+    and t.nr = p_nr and t.flug_ende is null
     and not exists (select 1 from public.expeditionen e where e.trupp_id = t.id and not e.abgeschlossen)
     order by t.id limit 1;
-  if tid is null then raise exception 'Kein Trupp bereit.'; end if;
+  if tid is null then raise exception '%', case when p_nr = 0 then 'Kein Trupp bereit.' else 'Auf diesem Kontinent ist kein Trupp bereit.' end; end if;
   -- ❓ Der Trupp startet nur, wenn genug Arbeitskräfte frei sind
   frei := (public._bilanz(u, st.vorrat)->'frei'->>'arbeiter')::float8;
   if frei + 1e-9 < (rs->>'arbeiter')::float8 then
@@ -298,8 +309,8 @@ begin
   z := random();
   erg := case when z < (rs->>'verlust')::float8 then 'verloren'
               when z < (rs->>'verlust')::float8 + (rs->>'spaet')::float8 then 'spaet' else 'gut' end;
-  insert into public.expeditionen (user_id, trupp_id, x, y, start, ende, ergebnis, kosten)
-    values (public._spieler(u), tid, p_x, p_y, st.spielzeit,
+  insert into public.expeditionen (user_id, trupp_id, nr, x, y, start, ende, ergebnis, kosten)
+    values (public._spieler(u), tid, p_nr, p_x, p_y, st.spielzeit,
             st.spielzeit + (rs->>'dauer')::float8
               * case when erg = 'spaet' then (public._kontinent_regel('spaet_faktor'))::text::float8 else 1 end,
             erg, rs->'kosten');
@@ -319,7 +330,7 @@ begin
   if not found then raise exception 'Diese Reise gibt es nicht mehr.'; end if;
   if e.entscheidung is not null then raise exception 'Das ist schon entschieden.'; end if;
   if st.spielzeit + 1e-9 < public._reise_ankunft(e.start, e.x, e.y)
-     or public._kontinent_hoehle(public._kontinent_seed(u), e.x, e.y) is null then
+     or public._kontinent_hoehle(public._kontinent_seed(u, e.nr), e.x, e.y) is null then
     raise exception 'Hier gibt es keine Höhle.';
   end if;
   if p_untersuchen then
@@ -335,32 +346,37 @@ begin
   return public._stand(public._ort());
 end $$;
 
-CREATE FUNCTION public.spiel_kontinent() RETURNS jsonb
+CREATE FUNCTION public.spiel_kontinent(p_nr integer DEFAULT 0) RETURNS jsonb
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO ''
     AS $$
-declare u uuid := auth.uid();  /* Spieler: der Kontinent gehört ihm */ s text; rad int := (public._kontinent_regel('form_radius'))::text::int; fe text[];
+declare u uuid := auth.uid();  /* Spieler: der Kontinent gehört ihm */ s text; rad int := (public._kontinent_regel('form_radius'))::text::int; fe text[]; zo text;
 begin
   perform public._alle_aktualisieren(u);
   insert into public.orte (user_id) values (u) on conflict (user_id) do nothing;
-  s := public._kontinent_seed(u);
-  fe := public._kontinent_felder(u);
+  if not public._planet_entdeckt(u, p_nr) then raise exception 'Dieser Kontinent ist noch nicht entdeckt.'; end if;
+  s := public._kontinent_seed(u, p_nr);
+  fe := public._kontinent_felder(u, p_nr);
+  zo := public._planet_zone(u, p_nr);
   return jsonb_build_object(
-    'radius', rad,
+    'radius', rad, 'nr', p_nr, 'zone', coalesce(zo, public._planet_regel('start_zone')->>0), 'groesse', public._planet_groesse(u, p_nr),
+    'kapazitaet', public._planet_kapazitaet(u, p_nr),
+    'siedlungen', (select count(*) from unnest(public._siedlungen(u)) o where public._ort_nr(o) = p_nr),
+    'kacheln', public._kacheln_genutzt(u, p_nr),
     'felder', (select jsonb_agg(jsonb_build_object('x', a.x, 'y', b.y, 'bekannt', k.bekannt,
                  'gelaende', case when k.bekannt then public._kontinent_gelaende(s, a.x, b.y) end,
                  'siedlung', (select coalesce((select si.name from public.siedlungen si where si.id = o), 'Hauptsiedlung')
-                   from unnest(public._siedlungen(u)) o where public._ort_lage(o) = array[a.x, b.y] limit 1),
-                 'ort', (select o from unnest(public._siedlungen(u)) o where public._ort_lage(o) = array[a.x, b.y] limit 1),
-                 'platz', k.bekannt and public._gruenden_sperre(u, a.x, b.y) is null,
-                 'reich', case when k.bekannt then public._kontinent_lage(s, a.x, b.y) end,
+                   from unnest(public._siedlungen(u)) o where public._ort_nr(o) = p_nr and public._ort_lage(o) = array[a.x, b.y] limit 1),
+                 'ort', (select o from unnest(public._siedlungen(u)) o where public._ort_nr(o) = p_nr and public._ort_lage(o) = array[a.x, b.y] limit 1),
+                 'platz', k.bekannt and public._gruenden_sperre(u, a.x, b.y, p_nr) is null,
+                 'reich', case when k.bekannt then public._kontinent_lage(s, a.x, b.y, zo) end,
                  -- erreichbar: im Nebel und grenzt an ein bekanntes Feld
                  'reise', case when not k.bekannt and exists (
                      select 1 from (values (1,0),(-1,0),(0,1),(0,-1),(1,-1),(-1,1)) d(dx, dy)
-                     where public._kontinent_bekannt(u, a.x + d.dx, b.y + d.dy)) then public._reise(a.x, b.y) end)
+                     where public._kontinent_bekannt(u, a.x + d.dx, b.y + d.dy, p_nr)) then public._reise(a.x, b.y) end)
                  order by a.x, b.y)
                from generate_series(-rad, rad) a(x), generate_series(-rad, rad) b(y)
-               cross join lateral (select public._kontinent_bekannt(u, a.x, b.y) as bekannt) k
+               cross join lateral (select public._kontinent_bekannt(u, a.x, b.y, p_nr) as bekannt) k
                where (a.x || ',' || b.y) = any(fe)));
 end $$;
 
@@ -397,21 +413,21 @@ REVOKE ALL ON FUNCTION public._expeditionsort(p_spieler uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._k1_ringe(p_ort uuid) FROM PUBLIC;
 
-REVOKE ALL ON FUNCTION public._kontinent_bekannt(p_user uuid, p_x integer, p_y integer) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public._kontinent_bekannt(p_user uuid, p_x integer, p_y integer, p_nr integer) FROM PUBLIC;
 
-REVOKE ALL ON FUNCTION public._kontinent_felder(p_spieler uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public._kontinent_felder(p_spieler uuid, p_nr integer) FROM PUBLIC;
 
-REVOKE ALL ON FUNCTION public._kontinent_form(p_seed text, p_version integer) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public._kontinent_form(p_seed text, p_version integer, p_felder integer) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._kontinent_gelaende(p_seed text, p_x integer, p_y integer) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._kontinent_hoehle(p_seed text, p_x integer, p_y integer) FROM PUBLIC;
 
-REVOKE ALL ON FUNCTION public._kontinent_lage(p_seed text, p_x integer, p_y integer) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public._kontinent_lage(p_seed text, p_x integer, p_y integer, p_zone text) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._kontinent_regel(p_name text) FROM PUBLIC;
 
-REVOKE ALL ON FUNCTION public._kontinent_seed(p_user uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public._kontinent_seed(p_user uuid, p_nr integer) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._reise(p_x integer, p_y integer) FROM PUBLIC;
 
@@ -421,10 +437,12 @@ REVOKE ALL ON FUNCTION public._stand_kontinent(p_user uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._zentrum_stufe(p_user uuid) FROM PUBLIC;
 
-GRANT ALL ON FUNCTION public.spiel_expedition(p_x integer, p_y integer) TO authenticated;
+REVOKE ALL ON FUNCTION public.spiel_expedition(p_x integer, p_y integer, p_nr integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.spiel_expedition(p_x integer, p_y integer, p_nr integer) TO authenticated;
 
 GRANT ALL ON FUNCTION public.spiel_hoehle(p_reise bigint, p_untersuchen boolean) TO authenticated;
 
-GRANT ALL ON FUNCTION public.spiel_kontinent() TO authenticated;
+REVOKE ALL ON FUNCTION public.spiel_kontinent(p_nr integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.spiel_kontinent(p_nr integer) TO authenticated;
 
 GRANT ALL ON FUNCTION public.spiel_trupp_ausbilden() TO authenticated;

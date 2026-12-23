@@ -12,7 +12,7 @@ const AUSSEHEN = {
   stahlwerk: ['Stahl', '#7d8ea3'], betonmischwerk: ['Beton', '#a39e93'], glashuette: ['Glas', '#8fd3e8'],
   gasfoerderung: ['Gas', '#9bc47a'], gaskraftwerk: ['Gaskraftw.', '#e0a24a'], gastank: ['Tank', '#6f9c5a'],
   oelbohrturm: ['Öl', '#3d3a35'], seltene_erden_mine: ['S. Erden', '#c98fd6'], kunststoffwerk: ['Plastik', '#e8e3d0'],
-  siliziumschmelze: ['Silizium', '#6c7fa8'], raffinerie: ['Raffin.', '#d98a4a'], solaranlage: ['Solar', '#2f5fa8'], geothermie: ['Geoth.', '#d0583a']
+  siliziumschmelze: ['Silizium', '#6c7fa8'], raffinerie: ['Raffin.', '#d98a4a'], startrampe: ['Rampe', '#c7ccd8'], solaranlage: ['Solar', '#2f5fa8'], geothermie: ['Geoth.', '#d0583a']
 };
 
 // Farbe der Vorkommen-Markierung

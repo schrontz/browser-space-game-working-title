@@ -28,6 +28,7 @@ TABELLEN = {
     "siedlungen": "siedlungen", "spieler_wahl": "siedlungen", "kapseln": "siedlungen",
     "transporte": "logistik", "routen": "logistik",
     "netz": "netz",
+    "satelliten": "planeten", "planet_funde": "planeten",
 }
 
 # Funktionen: erste passende Regel gewinnt
@@ -37,13 +38,13 @@ FUNKTIONEN = [
     (r"^_(aktualisieren|alle_aktualisieren|bilanz|fortschreiben|stand|regel|naechstes_ereignis|ereignisse_abschliessen|abzuege|auftraege|auftraege_pausieren|modifikatoren|bilanz_info|faktor|kontext|stand_module|werte|kosten|bauzeit|bezahlen|gutschreiben"
      r"|ort|spieler|feld_abstand|umkreis)$|^spiel_(laden|neustart|zeitfaktor)$", "kern"),
     (r"^_umwelt$", "umwelt"),
-    (r"^_planet_|^spiel_planet$", "planeten"),
+    (r"^_(planet_|planeten_|rampe_|raumfahrt_|faehre_|satellit_)|^spiel_(planet|satellit|faehre)$", "planeten"),
     (r"^_(zufall|seed_ableiten|vorkommen_verteilen|gehalt|kacheln_bei)$", "welt"),
     (r"^_(netz.*)$|^spiel_netz_", "netz"),
     (r"^_(forschung.*|labor_stufe)$|^spiel_forsch", "forschung"),
     (r"^_(erkundung.*|kachel_bekannt)$|^spiel_erkund", "erkundung"),
     (r"^_(logistik.*|transport.*)$|^spiel_(liefern|route.*)$", "logistik"),
-    (r"^_(siedlungen|kapsel.*|gruenden_sperre|kacheln_genutzt|ort_lage|ort_reich|schwerpunkt.*|siedlungsplatz)$"
+    (r"^_(siedlungen|kapsel.*|gruenden_sperre|kacheln_genutzt|ort_lage|ort_nr|ort_reich|schwerpunkt.*|siedlungsplatz)$"
      r"|^spiel_(kapsel_.*|siedlung_waehlen|schwerpunkt)$", "siedlungen"),
     (r"^_(kontinent.*|k1_ringe|reise.*|expedition.*|zentrum_stufe)$|^spiel_(expedition|hoehle|kontinent|trupp_ausbilden)$",
      "kontinent"),

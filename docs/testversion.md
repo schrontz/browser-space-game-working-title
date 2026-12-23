@@ -257,18 +257,30 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     - Knopf „Planet“ oben: drehbare Kugel (ziehen = drehen, Mausrad oder zwei Finger = zoomen, Pfeiltasten gehen auch).
       Ein Klick auf den eigenen Kontinent öffnet die Kontinentkarte. Rechts steht der Steckbrief des Planeten.
     - Der Planet hat 5 Kontinente. Lage, Zone und Größe kommen aus dem Seed, der Startkontinent liegt in der gemäßigten
-      Zone. Sichtbar ist nur der Startkontinent, die anderen vier liegen unter Wolken, bis es den Satelliten gibt (Schritt 3).
+      Zone. Sichtbar ist nur der Startkontinent, die anderen vier liegen unter Wolken, bis der Satellit sie aufdeckt (Punkt 39).
     - Der Umriss auf dem Globus ist derselbe wie auf der Kontinentkarte. Erkundete Felder zeigen ihr Gelände.
     - ❓ Annahmen von Claude: Breitengrade der Zonen, Größe der Kontinente auf der Kugel (27, 22 oder 17 Grad), jede Zone
       kommt mindestens einmal vor. Alles steht in der Tabelle `regeln`, Bereich `planet`.
-    - Die Stärken der Zonen bei den Rohstoffen wirken noch nicht, sie kommen mit den Siedlungen auf neuen Kontinenten.
+    - Die Stärken der Zonen bei den Rohstoffen wirken auf neuen Kontinenten (Punkt 39).
 38. **Raumfahrtlabor, Raffinerie und Treibstoff** (Go von Lutz, 23.12.2026, Konzept `docs/planet.md`, Schritt 2). Migration `20261223182854_planet_raumfahrt.sql`.
     - Raumfahrtlabor: ab Arche Stufe 5, Kosten wie die anderen Labore, nur einmal. Es bringt wie jedes Labor Forschungspunkte
       und einen Platz mehr in der Warteliste.
     - Sechs Forschungen im Forschungsbaum. Treibstofftechnik (braucht Gastechnik) schaltet die Raffinerie frei. Die übrigen
-      fünf kann man schon erforschen, sie wirken aber erst mit Startrampe, Satellit und Landefähre (Schritte 3 und 4).
-      Im Baum steht dort „Wirkung kommt später“.
+      fünf wirken auf Startrampe, Satellit und Landefähre (Punkt 39).
     - Raffinerie: macht aus 100 Gas 50 Treibstoff pro Stunde, 500 Ferrit, 300 Gestein, 100 Stahl, −60 Energie, 6 Arbeiter,
       Umwelt +5 ❓. Treibstoff lagert wie Gas und Öl nur im Gastank (500 je Rohstoff auf Stufe 1).
     - Ist der Tank voll, verbraucht die Raffinerie weiter Gas, wie alle anderen Fabriken bei vollem Lager auch. Dann die
       Leistung senken.
+39. **Satellit, Landefähre und neue Kontinente** (Go von Lutz, 23.12.2026, Konzept `docs/planet.md`, Schritte 3 bis 5). Migration `20261223193823_planet_erkunden.sql`.
+    - Startrampe: nach Raketentechnik, Baumenü „Infrastruktur“, „Raumfahrt“. Nur einmal, 1.000 Ferrit, 1.000 Beton, 500 Stahl,
+      −80 Energie, 10 Arbeiter. Jede Stufe macht Satellit und Fähre 10 % schneller.
+    - Satellit: in der Ansicht „Planet“ bauen (500 Stahl, 300 Silizium, 200 Plastik, 500 Treibstoff, 4 Std.). Er startet von
+      selbst und deckt den Planeten in 48 Std. von Süd nach Nord auf. Die Wolken verschwinden, die Kontinente erscheinen
+      nacheinander.
+    - Landefähre: auf der Karte eines entdeckten Kontinents losschicken (1.000 Stahl, 300 Silizium, 300 Plastik,
+      1.000 Treibstoff, 2 Std.). Sie bringt einen bereiten Trupp hin, der dort bleibt und von der Mitte aus erkundet. Eine
+      fertige Siedlerkapsel fliegt mit einer eigenen Fähre zu einem erkundeten Platz.
+    - Bezahlt wird aus dem Lager der Siedlung mit der Startrampe.
+    - Siedlungen: insgesamt 4 und 1 je entdecktem Kontinent, dazu die Höchstzahl und der Kachelvorrat je Kontinent.
+      Ab der zweiten Siedlung gibt es oben eine Liste zum Wechseln.
+    - Reiche Lagen folgen auf neuen Kontinenten der Klimazone. Transporter fahren nicht übers Meer.

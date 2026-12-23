@@ -15,7 +15,8 @@ const KATEGORIEN = [
     { name: 'Wohnen und Versorgung', typen: ['wohngebaeude', 'treibhaus'] },
     { name: 'Lager', typen: ['lager', 'gastank'] },
     { name: 'Strom', typen: ['umspannwerk'] },
-    { name: 'Erkundung', typen: ['expeditionszentrum'] }
+    { name: 'Erkundung', typen: ['expeditionszentrum'] },
+    { name: 'Raumfahrt', typen: ['startrampe'] }
   ] },
   { name: 'Forschung', unter: [
     { name: 'Labore', typen: ['wirtschaftslabor', 'kolonielabor', 'energielabor', 'umweltlabor', 'raumfahrtlabor'] }
@@ -33,7 +34,7 @@ function pruefeBau(b, vk) {
   if (b.freischaltung && !stand.gebaeude.some((g) => g.name === b.freischaltung.name && g.stufe >= b.freischaltung.stufe)) {
     pr.fehlt.unshift(`Noch gesperrt: Braucht ${b.freischaltung.name} Stufe ${b.freischaltung.stufe}.`);
   }
-  if (b.einmalig_gebaut) pr.fehlt.unshift('Dieses Labor gibt es schon. Du kannst es ausbauen.');
+  if (b.einmalig_gebaut) pr.fehlt.unshift('Dieses Gebäude gibt es nur einmal, und du hast es schon. Du kannst es ausbauen.');
   return pr;
 }
 

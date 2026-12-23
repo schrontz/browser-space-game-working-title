@@ -8,14 +8,14 @@ function zeichneTransporte() {
   // Nicht neu zeichnen, während jemand im Formular tippt
   if (el.contains(document.activeElement) && document.activeElement.matches('input, select')) return;
   const lo = stand.logistik || { stufe: 0, unterwegs: [], routen: [] }, jetzt = spielzeitJetzt();
-  const ziele = (stand.siedlungen || []).filter((x) => x.id !== stand.siedlung);
+  const ziele = (stand.siedlungen || []).filter((x) => x.id !== stand.siedlung && ortNr(x.id) === ortNr(stand.siedlung));
   const raus = lo.unterwegs.filter((t) => t.von === stand.siedlung), rein = lo.unterwegs.filter((t) => t.nach === stand.siedlung && t.von !== stand.siedlung);
   const ladung = (l) => Object.entries(l).map(([k, v]) => `${zahl(v)} ${esc(k)}`).join(', ');
   const zielAuswahl = (name) => `<select name="${name}">${ziele.map((z) => `<option value="${z.id}">${esc(z.name)}</option>`).join('')}</select>`;
   const rohAuswahl = (name) => `<select name="${name}">${rohstoffe().map((x) => `<option>${esc(x)}</option>`).join('')}</select>`;
   let html = '<div class="fenster"><div class="kopfzeile"><h2>Transporte</h2><button class="zweit klein" data-transporte-zu="1">Schließen</button></div>' +
     `<p class="leise">${esc(siedlungsName())} · Fahrzeit ${dauer(lo.fahrt_feld / stand.zeitfaktor)} pro Feld · unterwegs bindet ein Transporter ${lo.arbeiter} Arbeiter und ${lo.energie} Energie. Er fährt danach leer zurück.</p>`;
-  if (!ziele.length) html += '<p>Transporte gibt es erst ab der zweiten Siedlung (Siedlerkapsel auf dem Kontinent).</p>';
+  if (!ziele.length) html += '<p>Transporte gibt es erst ab der zweiten Siedlung auf demselben Kontinent. Übers Meer fahren Transporter nicht.</p>';
   else if (lo.stufe < 1) html += '<p>Diese Siedlung braucht ein Logistikzentrum (Forschung Siedlerkapsel), um Rohstoffe zu verschicken.</p>';
   else {
     const belegt = raus.length;

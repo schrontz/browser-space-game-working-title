@@ -115,18 +115,21 @@
       d[o] = farbe[0] * hell; d[o + 1] = farbe[1] * hell; d[o + 2] = farbe[2] * hell; d[o + 3] = 255;
     });
   }
-  function maleWolken(kontinente, z) {
+  function maleWolken(kontinente, z, wolkenfreiBis) {
     return malen(1024, (p, breite, d, o) => {
       const n = z(p[0] * 3 + 50, p[1] * 5, p[2] * 3, 5);
       let zu = 1;
       kontinente.forEach((k) => { zu = Math.min(zu, weich(k.radius + RAND_KLAR, k.radius + RAND_WOLKEN, winkelZu(k, p) + (n - 0.5) * 14)); });
+      // Vom Satelliten abgetastet: von Süden her frei bis zu dieser Breite
+      if (wolkenfreiBis >= 90) zu = 0;
+      else if (wolkenfreiBis > -90) zu = Math.min(zu, weich(wolkenfreiBis - 6, wolkenfreiBis, breite + (n - 0.5) * 6));
       const hell = 150 + 100 * weich(0.25, 0.75, n);
       d[o] = hell * 0.93; d[o + 1] = hell * 0.96; d[o + 2] = hell; d[o + 3] = 255 * zu * (0.93 + 0.07 * n);
     });
   }
 
   function erstelle(container, beiWahl) {
-    let THREE = null, daten = null, kontinente = [], gemalt = null;
+    let THREE = null, daten = null, kontinente = [], gemalt = null, ausgerichtet = null;
     let szene, kamera, renderer, kugel, wolken, licht, strahl, schildEbene, schilder = [];
     let neuZeichnen = true;
     const ansicht = { laenge: 0, breite: 15, zoom: 1 };
@@ -196,17 +199,17 @@
     function zoomen(f) { ansicht.zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, ansicht.zoom * f)); kameraSetzen(); }
 
     // ---------- Daten ----------
-    // daten: { bild, farben, kontinente: [{ nr, name, farbe, breite, laenge, radius, felder, siedlungen }] }
+    // daten: { bild, farben, wolkenfreiBis, satellit, kontinente: [{ nr, name, farbe, breite, laenge, radius, felder, siedlungen }] }
     function zeichne(neu) {
-      const erstes = !daten || daten.bild !== neu.bild;
       daten = neu;
       if (!THREE) return;
+      const erstes = ausgerichtet !== neu.bild;   // neuer Planet: einmal den Startkontinent nach vorn drehen
       const kennung = JSON.stringify(neu);
       if (kennung === gemalt) return;
       gemalt = kennung;
       kontinente = neu.kontinente.map(vorbereiten);
       const z = rauschen(neu.bild | 0);
-      [[kugel, maleOberflaeche(neu, kontinente, z)], [wolken, maleWolken(kontinente, z)]].forEach(([m, bild]) => {
+      [[kugel, maleOberflaeche(neu, kontinente, z)], [wolken, maleWolken(kontinente, z, neu.wolkenfreiBis)]].forEach(([m, bild]) => {
         if (m.material.map) m.material.map.dispose();
         m.material.map = new THREE.CanvasTexture(bild);
         m.material.map.colorSpace = THREE.SRGBColorSpace;
@@ -220,9 +223,11 @@
         schild(k.name, 'schild', punkt(Math.max(-88, k.breite - k.radius - 3), k.laenge));
         (k.siedlungen || []).forEach(([x, y]) => schild('🏠', 'k-symbol', feldPunkt(k, x, y)));
       });
+      // Der Satellit steht dort, wo er gerade abtastet, über der Länge des Startkontinents
+      if (neu.satellit != null) schild('🛰️', 'k-symbol', punkt(neu.satellit, (kontinente.find((k) => k.start) || { laenge: 0 }).laenge + 30));
       // Beim ersten Mal den Startkontinent nach vorn drehen
       const start = kontinente.find((k) => k.start);
-      if (erstes && start) { ansicht.laenge = start.laenge; ansicht.breite = start.breite * 0.6; ansicht.zoom = 1; }
+      if (erstes && start) { ansicht.laenge = start.laenge; ansicht.breite = start.breite * 0.6; ansicht.zoom = 1; ausgerichtet = neu.bild; }
       kameraSetzen();
     }
     function schild(text, klasse, ort) {

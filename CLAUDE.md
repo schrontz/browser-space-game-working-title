@@ -22,7 +22,7 @@ Abstimmung läuft per Videocall oder Chat – Entscheidungen von dort landen in 
 - **Alle Aufgaben, Ideen und Bugs sind GitHub Issues** – nicht in `docs/stand.md` doppelt führen. Dort stehen nur Issue-Nummern (z. B. „#4 Grundgerüst“).
 - Neue Aufgabe? Issue mit passender Vorlage anlegen (Feature, Bug, Idee) und Labels setzen: Art (`feature`, `bug`, `idee`, `doku`), Bereich (`gameplay`, `grafik`, `technik`), ggf. Priorität (`prio: hoch`, `prio: später`).
 - Vor dem Start einer Aufgabe: das Issue sich selbst zuweisen und auf dem Kanban-Board nach „In Arbeit“ schieben.
-- Pull Requests verweisen auf ihr Issue mit „Schließt #NR“ in der Beschreibung – dann schließt GitHub das Issue beim Merge automatisch.
+- Pull Requests verweisen auf ihr Issue mit „Closes #NR“ in der Beschreibung – dann schließt GitHub das Issue beim Merge automatisch. Das Wort muss Englisch sein (`Closes`, `Fixes` oder `Resolves`); „Schließt #NR“ erkennt GitHub nicht. Mehrere Issues: „Closes #4, closes #7“.
 - Ideen (Label `idee`) sind noch nicht entschieden. Nicht umsetzen, bevor sie im Call besprochen und zu einem Feature gemacht wurden.
 
 ### Arbeitsweise mit Board und Issues

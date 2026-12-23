@@ -43,6 +43,14 @@ begin
   end loop;
 end $$;
 
+CREATE FUNCTION public._ereignis_gebaeude(p_user uuid, p_zeit double precision, p_bilanz jsonb) RETURNS double precision
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Gebäude: nächster fertiger Bauauftrag
+  select min(bau_ende) from public.bauauftraege where user_id = p_user and bau_ende is not null
+$$;
+
 CREATE FUNCTION public._freigeschaltet(p_user uuid, p_typ text) RETURNS boolean
     LANGUAGE sql STABLE
     SET search_path TO ''
@@ -275,6 +283,8 @@ end $$;
 REVOKE ALL ON FUNCTION public._auftraege_abschliessen(p_user uuid, p_zeit double precision) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._auftraege_starten(p_user uuid, p_zeit double precision) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._ereignis_gebaeude(p_user uuid, p_zeit double precision, p_bilanz jsonb) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._freigeschaltet(p_user uuid, p_typ text) FROM PUBLIC;
 

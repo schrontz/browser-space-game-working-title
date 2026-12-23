@@ -11,7 +11,7 @@ Wer arbeitet gerade woran? (Verhindert, dass zwei Claudes dieselben Dateien anfa
 
 | Wer | Was | Branch | Betroffene Dateien |
 |-----|-----|--------|--------------------|
-| Jan (Claude) | #48 Umbau der Spiellogik in Module, Schritt 3: Spielwerte in die Tabelle regeln (Schritte 1 und 2 sind gemergt). Bis Schritt 4 fertig ist, bitte keine Datenbank-Funktionen ändern (Absprache Jan und Lutz, 23.12.2026) | `claude/project-thread-jm07jf` | `supabase/module/`, `tests/`, `werkzeuge/`, `.github/workflows/pruefstand.yml`, `CLAUDE.md` |
+| Jan (Claude) | #48 Umbau der Spiellogik in Module, Schritt 4: Kern und Andockstellen (Schritte 1–3 sind gemergt, Schritt 3 ist in Supabase eingespielt). Bis Schritt 4 fertig ist, bitte keine Datenbank-Funktionen ändern (Absprache Jan und Lutz, 23.12.2026) | `claude/project-thread-jm07jf` | `supabase/module/`, `tests/`, `werkzeuge/`, `.github/workflows/pruefstand.yml`, `CLAUDE.md` |
 
 ## Als Nächstes
 

@@ -24,6 +24,20 @@ Jedes Modul hat bis zu drei Dateien: `tabellen.sql`, `daten.sql` (Grunddaten), `
 Alle Spielwerte stehen in der Tabelle `regeln` (angelegt in `kern/tabellen.sql`). Die Zeilen liegen in der
 `daten.sql` des Moduls, zu dem sie gehören, z. B. die Umweltwerte in `umwelt/daten.sql`.
 
+## Andockstellen: wie ein Modul mit dem Kern spricht
+
+Der Kern (`_bilanz`, `_fortschreiben`, `_stand`) kennt die Module nicht im Einzelnen. Jedes Modul meldet ihm
+seine Beiträge über Funktionen mit festem Namen `_<art>_<modul>`, und im Kern gibt es je Art eine kurze
+Sammel-Funktion, in der jedes Modul eine Zeile hat. Ein neues Modul schreibt seine Funktionen und ergänzt
+diese eine Zeile; der Kern selbst bleibt unverändert. Fertig sind bisher:
+
+| Art | Funktion im Modul | Sammel-Funktion im Kern | Wofür |
+| --- | --- | --- | --- |
+| Ereignisse | `_ereignis_<modul>(ort, zeit, bilanz)` gibt den Zeitpunkt des nächsten Ereignisses zurück (oder null) | `_naechstes_ereignis` | Die Zeitrechnung hält dort an, damit z. B. ein fertiges Gebäude ab genau diesem Moment produziert. |
+| Abschluss | Funktion, die fällige Ereignisse erledigt (z. B. `_auftraege_abschliessen`) | `_ereignisse_abschliessen` | Wird nach jedem Zeitabschnitt aufgerufen. Die Reihenfolge der Zeilen zählt. |
+
+Weitere Andockstellen (Abzüge, Aufträge, Modifikatoren, Anzeige) folgen in den nächsten Schritten von #48.
+
 ## Eine Funktion oder Tabelle ändern
 
 1. Die Änderung in der passenden Modul-Datei machen.

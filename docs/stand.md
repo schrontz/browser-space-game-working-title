@@ -40,6 +40,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 
 ## Erledigt
 
+- 23.12.2026 Entwurf Planeten-Steckbrief (`docs/planeten-steckbrief.md`): gemeinsame Beschreibung aller Planeten als Schnittstelle zwischen Planeten-Ebene und Sonnensystem. Noch nicht entschieden, Fragen an Jan und Lutz stehen am Ende der Datei.
 - 23.12.2026 Umbau #48 fertig: Prüfstand, Modul-Ordner `supabase/module/`, Tabelle `regeln`, Kern mit Andockstellen, Werkzeug `werkzeuge/migration_erzeugen.py`, Browser in `src/kern/` und `src/module/`, Doku `docs/architektur.md` (PRs 60–70, Datenbank in Supabase eingespielt)
 - 22.12.2026 Testversion: Stromtrassen und Wege (Strom nötig, Wege als Bonus, auch über Lager, Umspannwerk). Wird erst zusammen mit der Supabase-Migration live.
 - 22.12.2026 Testversion: Kontinent isometrisch mit eigener Form aus dem Seed, Forschungsbaum kompakter (Rückmeldung von Lutz nach dem ersten Test)

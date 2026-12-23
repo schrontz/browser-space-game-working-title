@@ -11,7 +11,8 @@ DB=pruefstand
 ERGEBNIS=tests/pruefstand/ergebnis.json
 
 dropdb --if-exists "$DB"
-createdb "$DB"
+# Feste Sortierung (Collation C), damit lokale Rechner und GitHub Texte gleich sortieren
+createdb --template=template0 --locale=C --encoding=UTF8 "$DB"
 psql_db() { psql -d "$DB" -q -v ON_ERROR_STOP=1 "$@" > /dev/null; }
 
 psql_db -f tests/pruefstand/supabase_nachbau.sql

@@ -234,3 +234,22 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     bis zum äußersten möglichen Feld (8 Felder) auf 4 %, auf 4 Felder Entfernung sind es knapp 3 %.
 35. **Forschungsbaum kompakter**: In den Kästen stehen nur noch Name, Stand und der Knopf. Beschreibung, Kosten, Dauer,
     Bedarf und Voraussetzungen erscheinen im Hinweis am Mauszeiger, am Handy beim Antippen des Kastens.
+36. **Stromtrassen und Wege** (Konzept docs/trassen-wege.md aus PR 58, Go von Lutz nach Absprache mit Jan, 22.12.2026):
+    Gebäude arbeiten nur, wo Strom ankommt. Die Arche versorgt ihre Nachbarfelder, eine Trasse auf versorgtem Gebiet ihr
+    Feld und die Nachbarn. Ohne Strom steht ein Gebäude still, auch Kraftwerke, Wohngebäude und Lager (im Lager geht
+    nichts verloren). Wege belegen eine freie Kachel. Hängen sie über andere Wege an der Arche oder an einem Lager
+    (Wunsch von Lutz), arbeiten Produktionsgebäude und Labore daneben besser. Bedienung: Knopf „Stromtrassen und Wege“,
+    Anfang und Ende antippen, das Spiel schlägt die günstigste Strecke vor. Gebaut wird sofort, Abriss gibt die Hälfte
+    zurück. Umspannwerk (Go von Lutz, 22.12.2026): Trassen wirken nur bis 5 Felder um die Arche oder um ein
+    angeschlossenes Umspannwerk. Das Umspannwerk belegt eine Kachel, braucht selbst eine Trasse, versorgt seine Nachbarn
+    und reicht je Stufe ein Feld weiter; Umspannwerke dürfen aneinanderhängen. Bestehende Spielstände haben kostenlos
+    Trassen bis zu jedem Gebäude bekommen, wo nötig auch ein Umspannwerk (Stufe 1). Alle ❓ von Claude:
+    - Ab Spielbeginn nötig (Regel `strom_ab_arche_stufe` = 1; höher gesetzt, braucht man Trassen erst ab dieser Arche-Stufe).
+    - Kosten: Trasse 20 Ferrit + 10 Quarzit, Hochspannung + 10 Stahl (2 Felder weit), Weg 30 Gestein (+10 %),
+      Straße + 20 Beton (+15 %), Magnetbahn + 20 Stahl + 10 Seltene Erden (+20 %). Der beste Weg daneben zählt.
+    - Neue Forschungen: Hochspannung (Energielabor, braucht Metallurgie), Straßenbau (Wirtschaftslabor, braucht Baustoffe),
+      Magnetbahn (Wirtschaftslabor, braucht Straßenbau und Tiefbohrung).
+    - Der Bonus gilt für alles, was Rohstoffe erzeugt, und für Forschungspunkte, nicht für Energie.
+    - Ein Lager zählt für Wege nur, wenn es fertig ist und Strom hat. Der Gastank zählt nicht.
+    - Umspannwerk: 400 Ferrit, 200 Quarzit, 100 Stahl, höchstens Stufe 5 (9 Felder), keine Energie, keine Arbeiter,
+      keine Forschung nötig.

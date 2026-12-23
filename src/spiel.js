@@ -15,7 +15,7 @@
     treibhaus: ['Treibh.', '#4f9a55'], kohlekraftwerk: ['Kraftw.', '#c46a2f'], windrad: ['Wind', '#d9d36a'],
     wohngebaeude: ['Wohnen', '#d78fb0'], lager: ['Lager', '#7a6a4f'],
     wirtschaftslabor: ['W-Labor', '#e2c15a'], kolonielabor: ['K-Labor', '#8fd18a'], energielabor: ['E-Labor', '#f08a4b'], umweltlabor: ['U-Labor', '#5ec98f'],
-    expeditionszentrum: ['Exped.', '#c9a86a'],
+    expeditionszentrum: ['Exped.', '#c9a86a'], umspannwerk: ['Umspann.', '#f5c542'],
     stahlwerk: ['Stahl', '#7d8ea3'], betonmischwerk: ['Beton', '#a39e93'], glashuette: ['Glas', '#8fd3e8'],
     gasfoerderung: ['Gas', '#9bc47a'], gaskraftwerk: ['Gaskraftw.', '#e0a24a'], gastank: ['Tank', '#6f9c5a'],
     oelbohrturm: ['Öl', '#3d3a35'], seltene_erden_mine: ['S. Erden', '#c98fd6'], kunststoffwerk: ['Plastik', '#e8e3d0'],
@@ -37,6 +37,7 @@
     { name: 'Infrastruktur', unter: [
       { name: 'Wohnen und Versorgung', typen: ['wohngebaeude', 'treibhaus'] },
       { name: 'Lager', typen: ['lager', 'gastank'] },
+      { name: 'Strom', typen: ['umspannwerk'] },
       { name: 'Erkundung', typen: ['expeditionszentrum'] }
     ] },
     { name: 'Forschung', unter: [
@@ -109,6 +110,7 @@
   // ---------- Karte ----------
   // Die isometrische 3D-Karte steckt in src/karte.js. Hier nur: Daten übergeben, Klicks annehmen.
   const karte = window.IsoKarte.erstelle($('karte'), (kachel) => {
+    if (netzModus) { netzKlick(kachel); return; }
     if (umzug) {
       const id = umzug.id; umzug = null;
       if (kachel) { rufe('spiel_umziehen', { p_gebaeude: id, p_q: kachel.q, p_r: kachel.r }); gewaehlt = kachel; return; }
@@ -119,8 +121,199 @@
   function zeichneKarte() {
     karte.zeichne({
       ringe: stand.ringe, gebaeude: stand.gebaeude, auftraege: stand.auftraege, vorkommen: stand.vorkommen,
-      gewaehlt, aussehen: AUSSEHEN, rohFarbe: ROH_FARBE, beschriftung: beschriftung()
+      gewaehlt: netzModus ? null : gewaehlt, aussehen: AUSSEHEN, rohFarbe: ROH_FARBE, beschriftung: beschriftung(),
+      netz: stand.netz, netzAnsicht: !!netzModus, ohneStrom: stand.bilanz.ohne_strom || [],
+      pfad: netzModus ? (netzModus.pfad || (netzModus.start ? [netzModus.start] : [])) : []
     });
+  }
+
+  // ---------- Stromtrassen und Wege ----------
+  // Gerechnet wird in der Datenbank (_netz). Hier nur dieselbe Rechnung für Vorschau und Warnungen.
+  let netzModus = null;   // { art: 'trasse' | 'weg', stufe, start: {q, r}, pfad: [{q, r}] }
+  const NACHBARN = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
+  const nz = () => stand.netz || { aktiv: false, felder: [], strom: [], trassen_verbunden: [], wege_verbunden: [], bonus: {}, trasse: [], weg: [] };
+  const NETZ_ART = { trasse: 'Stromtrasse', weg: 'Weg' };
+  function netzFelder() {
+    const m = {};
+    nz().felder.forEach((f) => (m[f.q + ',' + f.r] = { ...f }));
+    return m;
+  }
+  const archePos = () => stand.gebaeude.find((g) => g.typ === 'arche') || { q: 0, r: 0 };
+  function umkreis(q, r, d) {
+    const a = [];
+    for (let dq = -d; dq <= d; dq++) for (let dr = -d; dr <= d; dr++) {
+      if ((Math.abs(dq) + Math.abs(dr) + Math.abs(dq + dr)) / 2 <= d) a.push((q + dq) + ',' + (r + dr));
+    }
+    return a;
+  }
+  // Wo kommt Strom an, welche Trassen hängen an der Arche? Trassen wirken nur bis quelle_reichweite um die Arche
+  // oder um ein angeschlossenes Umspannwerk.
+  const uwReichweite = (stufe) => nz().quelle_reichweite + nz().umspannwerk_plus_stufe * (stufe - 1);
+  function stromBerechnen(felder) {
+    const a = archePos(), strom = new Set(umkreis(a.q, a.r, 1)), vt = new Set(), uw = new Set();
+    const quellen = [{ q: a.q, r: a.r, w: nz().quelle_reichweite }];
+    for (let neu = true; neu;) {
+      neu = false;
+      stand.gebaeude.filter((g) => g.typ === 'umspannwerk' && g.stufe >= 1).forEach((g) => {
+        const k = g.q + ',' + g.r;
+        if (strom.has(k) && !uw.has(k)) {
+          uw.add(k); neu = true;
+          umkreis(g.q, g.r, 1).forEach((x) => strom.add(x));
+          quellen.push({ q: g.q, r: g.r, w: uwReichweite(g.stufe) });
+        }
+      });
+      Object.entries(felder).forEach(([k, f]) => {
+        if (f.trasse > 0 && strom.has(k) && !vt.has(k) && quellen.some((x) => hexAbstand(f, x) <= x.w)) {
+          vt.add(k); neu = true;
+          umkreis(f.q, f.r, nz().trasse[f.trasse - 1].reichweite).forEach((x) => strom.add(x));
+        }
+      });
+    }
+    return { strom, vt };
+  }
+  // Welche Wege hängen (über andere Wege) an der Arche oder an einem Lager mit Strom?
+  function wegeBerechnen(felder) {
+    const a = archePos(), vw = new Set(), strom = new Set(nz().strom);
+    const lager = stand.gebaeude.filter((g) => g.typ === 'lager' && g.stufe >= 1 && (!nz().aktiv || strom.has(g.q + ',' + g.r)));
+    for (let neu = true; neu;) {
+      neu = false;
+      Object.entries(felder).forEach(([k, f]) => {
+        if (f.weg > 0 && !vw.has(k) && (hexAbstand(f, a) === 1 || lager.some((l) => hexAbstand(f, l) === 1) || umkreis(f.q, f.r, 1).some((x) => vw.has(x)))) { vw.add(k); neu = true; }
+      });
+    }
+    return vw;
+  }
+  // Kosten einer Kachel von Stufe "von" auf Stufe "bis"
+  function netzKosten(art, von, bis) {
+    const k = {};
+    for (let i = von; i < bis; i++) Object.entries(nz()[art][i].kosten).forEach(([r, m]) => (k[r] = (k[r] || 0) + m));
+    return k;
+  }
+  // Günstigste Strecke: Kacheln, auf denen schon genug liegt, kosten nichts. Wege gehen nicht über Gebäude.
+  function streckeFinden(start, ziel) {
+    const m = netzModus, felder = netzFelder();
+    const besetzt = new Set(stand.gebaeude.map((g) => g.q + ',' + g.r));
+    const geht = (k) => m.art === 'trasse' || !besetzt.has(k);
+    const preis = (k) => ((felder[k] || {})[m.art] || 0) >= m.stufe ? 0 : 1;
+    const sk = start.q + ',' + start.r, zk = ziel.q + ',' + ziel.r;
+    if (!geht(sk) || !geht(zk)) return [];
+    const dist = { [sk]: preis(sk) }, vor = {}, offen = [[dist[sk], 0, sk]];
+    let nr = 0;
+    while (offen.length) {
+      offen.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const [d, , k] = offen.shift();
+      if (d > dist[k]) continue;
+      if (k === zk) break;
+      const [q, r] = k.split(',').map(Number);
+      NACHBARN.forEach(([dq, dr]) => {
+        const q2 = q + dq, r2 = r + dr, k2 = q2 + ',' + r2;
+        if (hexAbstand({ q: 0, r: 0 }, { q: q2, r: r2 }) > stand.ringe || !geht(k2)) return;
+        const d2 = d + preis(k2) + 0.001;   // bei gleichen Kosten die kürzere Strecke
+        if (dist[k2] === undefined || d2 < dist[k2]) { dist[k2] = d2; vor[k2] = k; offen.push([d2, ++nr, k2]); }
+      });
+    }
+    if (dist[zk] === undefined) return [];
+    const pfad = [];
+    for (let k = zk; ; k = vor[k]) { const [q, r] = k.split(',').map(Number); pfad.unshift({ q, r }); if (k === sk) break; }
+    return pfad;
+  }
+  function netzKlick(kachel) {
+    if (!kachel) return;
+    const m = netzModus;
+    if (!m.start || m.pfad) { m.start = kachel; m.ziel = null; m.pfad = null; } else { m.ziel = kachel; m.pfad = streckeFinden(m.start, kachel); }
+    zeichneKarte(); zeichnePanel();
+  }
+  // Gebäude, die ohne diese Trasse keinen Strom mehr hätten
+  function stromVerlust(q, r) {
+    if (!nz().aktiv) return [];
+    const felder = netzFelder();
+    felder[q + ',' + r] = { ...felder[q + ',' + r], trasse: 0 };
+    const vorher = new Set(nz().strom), nachher = stromBerechnen(felder).strom;
+    return stand.gebaeude.filter((g) => g.typ !== 'arche' && vorher.has(g.q + ',' + g.r) && !nachher.has(g.q + ',' + g.r)).map((g) => g.name);
+  }
+  const mengenText = (namen) => [...new Set(namen)].map((n) => { const z = namen.filter((x) => x === n).length; return z > 1 ? `${z}× ${n}` : n; }).join(', ');
+  function netzPanel() {
+    const n = nz(), m = netzModus;
+    let html = '<h2>Stromtrassen und Wege</h2>' +
+      '<p class="leise">Gebäude arbeiten nur, wo Strom ankommt (gelbe Kacheln). Die Arche versorgt ihre Nachbarfelder, ' +
+      'eine Trasse ihr eigenes Feld und die Nachbarn. Trassen dürfen über Gebäude und Wege laufen.</p>' +
+      `<p class="leise">Trassen wirken höchstens ${nz().quelle_reichweite} Felder um die Arche. Wer weiter draußen baut, braucht ein Umspannwerk (in der Bauliste unter Infrastruktur, Strom).</p>` +
+      '<p class="leise">Wege brauchen eine freie Kachel. Hängen sie über andere Wege an der Arche oder an einem Lager, arbeiten Produktionsgebäude und Labore direkt daneben besser.</p>';
+    if (!n.aktiv) html += `<p class="leise">Trassen braucht man erst ab Arche-Stufe ${n.ab_arche_stufe}. Bis dahin kommt der Strom überall an.</p>`;
+    html += '<div class="umschalter netz-art">' + [['trasse', 1], ['trasse', 2], ['weg', 1], ['weg', 2], ['weg', 3]].map(([art, st]) => {
+      const x = n[art][st - 1];
+      const gesperrt = x.frei ? '' : ` aria-disabled="true" data-gesperrt="1" data-hinweis="${esc('Noch gesperrt: Braucht die Forschung ' + x.forschung_name + '.')}" data-hinweis-art="fehlt"`;
+      return `<button data-netz-art="${art}" data-netz-stufe="${st}" class="${m.art === art && m.stufe === st ? 'an' : ''}"${gesperrt}>${esc(x.name)}</button>`;
+    }).join('') + '</div>';
+    const x = n[m.art][m.stufe - 1];
+    html += `<p class="leise">${esc(x.name)}: ${esc(kostenText(netzKosten(m.art, 0, m.stufe)))} je Kachel · ` +
+      (m.art === 'trasse' ? `Strom ${x.reichweite === 1 ? '1 Feld' : x.reichweite + ' Felder'} weit` : `+${Math.round(x.bonus * 100)} % für die Nachbarn`) +
+      ' · wird sofort gebaut</p>';
+    if (!m.start) html += '<p>Tippe auf den Anfang der Strecke.</p>';
+    else if (!m.pfad) html += '<p>Tippe auf das Ende der Strecke. Für eine einzelne Kachel tippe sie noch einmal an.</p>';
+    else if (!m.pfad.length) html += '<p class="minus">Dahin geht keine Strecke. Wege brauchen freie Kacheln und gehen nicht über Gebäude.</p>';
+    else {
+      const felder = netzFelder(), k = {};
+      let neu = 0;
+      m.pfad.forEach((p) => {
+        const schl = p.q + ',' + p.r, alt = (felder[schl] || {})[m.art] || 0;
+        if (alt < m.stufe) {
+          neu++;
+          Object.entries(netzKosten(m.art, alt, m.stufe)).forEach(([r, z]) => (k[r] = (k[r] || 0) + z));
+          felder[schl] = { q: p.q, r: p.r, trasse: 0, weg: 0, ...felder[schl], [m.art]: m.stufe };
+        }
+      });
+      const pr = { fehlt: [], warnung: [] };
+      if (!neu) pr.fehlt.push('Auf dieser Strecke liegt schon alles.');
+      Object.entries(k).forEach(([r, z]) => { const da = vorratJetzt(r); if (da < z) pr.fehlt.push(`Es fehlen ${zahl(Math.ceil(z - da))} ${r}.`); });
+      if (m.art === 'trasse') {
+        const vt = stromBerechnen(felder).vt;
+        if (m.pfad.some((p) => !vt.has(p.q + ',' + p.r))) pr.warnung.push(`Ein Teil der Strecke hängt nicht an der Arche oder liegt weiter als ${nz().quelle_reichweite} Felder von Arche und Umspannwerken: Dort kommt kein Strom an.`);
+      } else {
+        const vw = wegeBerechnen(felder);
+        if (m.pfad.some((p) => !vw.has(p.q + ',' + p.r))) pr.warnung.push('Der Weg hängt nicht an der Arche oder einem Lager: Er bringt noch keinen Bonus.');
+      }
+      html += `<p>${m.pfad.length === 1 ? '1 Kachel' : m.pfad.length + ' Kacheln'}, davon ${neu} neu. Kosten: ${esc(kostenText(k) || 'nichts')}</p>` +
+        pr.warnung.map((w) => `<p class="minus">${esc(w)}</p>`).join('') +
+        `<button data-netz-bauen="1"${knopfAttr(pr)}>Bauen</button> <button class="zweit" data-netz-neu="1">Andere Strecke</button>`;
+    }
+    return html + '<p><button class="zweit" data-netz-ende="1">Fertig</button></p>';
+  }
+  // Trasse und Weg auf einer gewählten Kachel: Wirkung, Ausbau, Abriss
+  function netzKachelHtml(q, r) {
+    const schl = q + ',' + r, f = netzFelder()[schl], n = nz();
+    if (!f) return '';
+    const erst = stand.abriss_erstattung;
+    const zurueck = (art, st) => {
+      const k = netzKosten(art, 0, st);
+      Object.keys(k).forEach((x) => (k[x] = Math.round(k[x] * erst)));
+      return kostenText(k);
+    };
+    const ausbau = (art, st) => {
+      const x = n[art][st];
+      if (!x) return '';
+      const pr = { fehlt: [], warnung: [] }, k = netzKosten(art, st, st + 1);
+      if (!x.frei) pr.fehlt.push('Noch gesperrt: Braucht die Forschung ' + x.forschung_name + '.');
+      Object.entries(k).forEach(([rr, z]) => { const da = vorratJetzt(rr); if (da < z) pr.fehlt.push(`Es fehlen ${zahl(Math.ceil(z - da))} ${rr}.`); });
+      return `<button data-netz-ausbau="${art}" data-netz-stufe="${st + 1}"${knopfAttr(pr)}>Zu ${esc(x.name)} ausbauen (${esc(kostenText(k))})</button> `;
+    };
+    let html = '';
+    if (f.trasse) {
+      const x = n.trasse[f.trasse - 1], an = n.trassen_verbunden.includes(schl), verlust = stromVerlust(q, r);
+      html += `<h3>${esc(x.name)}</h3><p class="leise">` + (an
+        ? `Versorgt ${x.reichweite > 1 ? 'alle Kacheln bis 2 Felder weit' : 'diese Kachel und ihre Nachbarn'} mit Strom.`
+        : `Hängt nicht an der Arche oder liegt zu weit von Arche und Umspannwerken (höchstens ${nz().quelle_reichweite} Felder): Über diese Trasse kommt kein Strom.`) + '</p>' + ausbau('trasse', f.trasse) +
+        `<button class="zweit" data-netz-abriss="trasse">Abreißen (${esc(zurueck('trasse', f.trasse))} zurück)</button>` +
+        (verlust.length ? `<p class="minus">Dann haben keinen Strom mehr: ${esc(mengenText(verlust))}.</p>` : '');
+    }
+    if (f.weg) {
+      const x = n.weg[f.weg - 1], an = n.wege_verbunden.includes(schl);
+      html += `<h3>${esc(x.name)}</h3><p class="leise">` + (an
+        ? `Hängt an der Arche oder einem Lager: Produktionsgebäude und Labore direkt daneben arbeiten ${Math.round(x.bonus * 100)} % besser.`
+        : 'Hängt nicht an der Arche oder einem Lager: Lege Wege bis dorthin, dann gibt es den Bonus.') + '</p>' + ausbau('weg', f.weg) +
+        `<button class="zweit" data-netz-abriss="weg">Abreißen (${esc(zurueck('weg', f.weg))} zurück)</button>`;
+    }
+    return html;
   }
 
   // ---------- Seitenleiste ----------
@@ -373,15 +566,22 @@
   function zeichnePanel() {
     const p = $('panel');
     if (ansicht === 'kontinent') { p.innerHTML = kontinentPanel(); return; }
+    if (netzModus) { p.innerHTML = netzPanel(); return; }
     let html = '';
+    const netzKnopf = '<p><button class="zweit" data-netz-auf="1">Stromtrassen und Wege</button></p>';
     if (!gewaehlt) {
       html = `<h2>${esc(siedlungsName())}</h2>` + '<p class="leise">Tippe auf eine Kachel, um dort zu bauen oder ein Gebäude anzusehen. Farbige Punkte sind reiche Vorkommen. Jede Kachel hat einen eigenen Rohstoffgehalt: Minen fördern dort mehr oder weniger.</p>' +
-        schwerpunktHtml();
+        ((stand.bilanz.ohne_strom || []).length ? `<p class="minus">${stand.bilanz.ohne_strom.length === 1 ? '1 Gebäude hat' : stand.bilanz.ohne_strom.length + ' Gebäude haben'} keinen Strom und ${stand.bilanz.ohne_strom.length === 1 ? 'steht' : 'stehen'} still.</p>` : '') +
+        netzKnopf + schwerpunktHtml();
     } else {
       const g = stand.gebaeude.find((x) => x.q === gewaehlt.q && x.r === gewaehlt.r);
       const vk = vorkommenAuf(gewaehlt.q, gewaehlt.r);
-      if (!g) {
-        html = '<h2>Freie Kachel</h2>' + vorkommenText(vk) + gehaltText(gewaehlt.q, gewaehlt.r) +
+      const nf = netzFelder()[gewaehlt.q + ',' + gewaehlt.r];
+      if (!g && nf && nf.weg) {
+        html = `<h2>${esc(nz().weg[nf.weg - 1].name)}</h2>` + vorkommenText(vk) + '<p class="leise">Auf einem Weg steht kein Gebäude.</p>' +
+          netzKachelHtml(gewaehlt.q, gewaehlt.r) + netzKnopf;
+      } else if (!g) {
+        html = '<h2>Freie Kachel</h2>' + vorkommenText(vk) + netzKachelHtml(gewaehlt.q, gewaehlt.r) + gehaltText(gewaehlt.q, gewaehlt.r) +
           (listeVoll() ? '<p class="leise">Die Bauliste ist voll.</p>' : '<p class="leise">Was soll hier entstehen?</p>') +
           baulisteReiter() +
           '<div class="bauliste">' + baulisteAuswahl().map((b) => {
@@ -390,16 +590,22 @@
               `<strong>${esc(b.name)}${roh && g ? ' ' + gehaltMarke(g[roh]) : ''}</strong>` +
               `<small>${esc(kostenText(b.kosten))} · ${dauer(b.bauzeit / stand.zeitfaktor)}</small>` +
               `<small>${esc(kurzWirkung(mitGehalt(b.werte, b.braucht_vorkommen, gewaehlt.q, gewaehlt.r), b.typ))}</small></button>`;
-          }).join('') + '</div>';
+          }).join('') + '</div>' + netzKnopf;
       } else {
         html = `<h2>${esc(g.name)}</h2>` + vorkommenText(vk);
         const roh = foerdert(g.werte || (g.naechste && g.naechste.werte), g.braucht_vorkommen), gk = gehaltAuf(g.q, g.r);
         if (g.stufe > 0) {
           const leistung = stand.bilanz.leistung[g.id];
+          const ohneStrom = (stand.bilanz.ohne_strom || []).includes(g.id);
           const zeigtLeistung = leistung !== undefined && (g.werte.arbeiter || g.werte.energie < 0);
-          html += `<p class="leise">Stufe ${g.stufe}` + (zeigtLeistung || (g.leistung ?? 100) < 100 ? ` · läuft mit ${Math.round((leistung ?? 1) * (g.leistung ?? 100))} %` : '') + '</p>';
+          html += `<p class="leise">Stufe ${g.stufe}` + (ohneStrom ? '' : zeigtLeistung || (g.leistung ?? 100) < 100 ? ` · läuft mit ${Math.round((leistung ?? 1) * (g.leistung ?? 100))} %` : '') + '</p>';
+          if (ohneStrom) html += '<p class="minus">Kein Strom: Das Gebäude steht still. Leg eine Stromtrasse bis hierher (Knopf „Stromtrassen und Wege“ unten).</p>';
+          const wb = nz().bonus[g.q + ',' + g.r];
+          if (wb && (LABORE.includes(g.typ) || Object.keys(g.werte.erzeugt || {}).length)) html += `<p class="plus">Weg daneben: +${Math.round(wb * 100)} % ${LABORE.includes(g.typ) ? 'Forschung' : 'Produktion'}.</p>`;
           html += werteListe(mitGehalt(g.werte, g.braucht_vorkommen, g.q, g.r), g.typ, g.stufe);
           if (LABORE.includes(g.typ)) html += '<button class="zweit" data-forschung-auf="1">Forschung öffnen</button>';
+          if (g.typ === 'umspannwerk') html += `<p class="leise">Trassen wirken bis ${uwReichweite(g.stufe)} Felder um das Umspannwerk. Es braucht selbst Strom über eine Trasse` +
+            (ohneStrom ? '.</p>' : ' und ist angeschlossen.</p>') + (g.naechste ? `<p class="leise">Stufe ${g.naechste.stufe}: ${uwReichweite(g.naechste.stufe)} Felder.</p>` : '');
           if (g.typ === 'wohngebaeude' && stand.gebaeude.some((n) => n.typ === 'kohlekraftwerk' && n.stufe >= 1 && hexAbstand(n, g) === 1)) {
             html += '<p class="minus">Steht neben einem Kohlekraftwerk: 20 % weniger Bewohner.</p>';
           }
@@ -435,6 +641,7 @@
             ? `<p>Tippe jetzt auf eine freie Kachel${g.braucht_vorkommen ? ' mit ' + esc(g.braucht_vorkommen) + '-Feld' : ''}.</p><button class="zweit" data-umzug-ab="1">Umzug abbrechen</button>`
             : `<p class="leise">Kostet ${esc(kostenText(g.umzug))}.</p><button class="zweit" data-umzug="${g.id}"${knopfAttr(pr)}>Umziehen</button>`);
         }
+        html += netzKachelHtml(g.q, g.r) + netzKnopf;
         if (g.abriss) {
           html += `<h3>Abreißen</h3><p class="leise">Du bekommst ${esc(kostenText(g.abriss))} zurück.</p>` +
             `<button class="zweit" data-abreissen="${g.id}"${knopfAttr({ fehlt: stand.auftraege.some((a) => a.gebaeude_id === g.id) ? ['Erst die Bauaufträge für dieses Gebäude abbrechen.'] : [], warnung: [] })}>Abreißen</button>`;
@@ -446,6 +653,7 @@
   function kurzWirkung(w, typ) {
     const e = Object.entries(w.erzeugt || {}).map(([r, m]) => `+${zahl1(m)} ${r}/Std.`);
     if (LABORE.includes(typ)) e.push('+10 Forschungspunkte/Std.');
+    if (typ === 'umspannwerk' && stand.netz) e.push(`Trassen bis ${stand.netz.quelle_reichweite} Felder weit`);
     if (w.energie > 0) e.push(`+${zahl(w.energie)} Energie`);
     if (w.bewohner) e.push(`${zahl1(w.bewohner)} Bewohner`);
     if (w.lagerplatz) e.push(`+${zahl(w.lagerplatz)} Lager`);
@@ -490,6 +698,26 @@
     if (b.dataset.prio) {
       const g = stand.gebaeude.find((x) => x.q === gewaehlt.q && x.r === gewaehlt.r);
       if (g) rufe('spiel_prioritaet', { p_gebaeude: g.id, p_prioritaet: +b.dataset.prio });
+    }
+    if (b.dataset.netzAuf) { netzModus = { art: 'trasse', stufe: 1, start: gewaehlt, ziel: null, pfad: null }; zeichneKarte(); zeichnePanel(); }
+    if (b.dataset.netzEnde) { netzModus = null; zeichneKarte(); zeichnePanel(); }
+    if (b.dataset.netzArt) {
+      // Die gewählte Strecke bleibt: für die neue Art neu suchen
+      netzModus = { ...netzModus, art: b.dataset.netzArt, stufe: +b.dataset.netzStufe };
+      if (netzModus.ziel) netzModus.pfad = streckeFinden(netzModus.start, netzModus.ziel);
+      zeichneKarte(); zeichnePanel();
+    }
+    if (b.dataset.netzNeu) { netzModus.start = null; netzModus.ziel = null; netzModus.pfad = null; zeichneKarte(); zeichnePanel(); }
+    if (b.dataset.netzBauen) {
+      const m = netzModus;
+      rufe('spiel_netz_bauen', { p_art: m.art, p_stufe: m.stufe, p_felder: m.pfad }).then(() => {
+        if (netzModus) { netzModus.start = null; netzModus.ziel = null; netzModus.pfad = null; zeichneKarte(); zeichnePanel(); }
+      });
+    }
+    if (b.dataset.netzAusbau) rufe('spiel_netz_bauen', { p_art: b.dataset.netzAusbau, p_stufe: +b.dataset.netzStufe, p_felder: [gewaehlt] });
+    if (b.dataset.netzAbriss) {
+      if (b.dataset.sicher) rufe('spiel_netz_abreissen', { p_art: b.dataset.netzAbriss, p_q: gewaehlt.q, p_r: gewaehlt.r });
+      else { b.dataset.sicher = '1'; b.textContent = 'Wirklich abreißen? Nochmal tippen'; }
     }
     if (b.dataset.abreissen) {
       if (b.dataset.sicher) { rufe('spiel_abreissen', { p_gebaeude: +b.dataset.abreissen }); }
@@ -637,7 +865,7 @@
   const siedlungsName = () => ((stand.siedlungen || []).find((x) => x.id === stand.siedlung) || {}).name || 'Siedlung';
   // Zu einer Siedlung wechseln (vom Kontinent aus)
   async function zurSiedlung(ort) {
-    if (ort && ort !== stand.siedlung) { gewaehlt = null; await rufe('spiel_siedlung_waehlen', { p_ort: ort }); }
+    if (ort && ort !== stand.siedlung) { gewaehlt = null; netzModus = null; await rufe('spiel_siedlung_waehlen', { p_ort: ort }); }
     schliesseKontinent();
   }
 
@@ -702,7 +930,7 @@
       if (!error) { data.berichte = ((stand.expedition || {}).berichte || []).map((x) => x.id).join(',') + '|' + (stand.siedlungen || []).length; kontinent = data; zeichneKontinent(); zeichnePanel(); }
       return;
     }
-    ansicht = 'kontinent'; kFeld = null;
+    ansicht = 'kontinent'; kFeld = null; netzModus = null;
     $('kontinent').hidden = false; $('karte').hidden = true; $('auftraege').hidden = true;
     $('btn-kontinent').textContent = 'Siedlung';
     zeichnePanel();

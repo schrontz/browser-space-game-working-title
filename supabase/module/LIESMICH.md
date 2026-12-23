@@ -9,7 +9,7 @@ Die Migrationen in `supabase/migrations/` bleiben das Protokoll, mit dem Änderu
 | `gebaeude` | Gebäudetypen, Bauen, Ausbauen, Abreißen, Umziehen, Bauliste, Priorität, Leistung |
 | `welt` | Orte mit Seed, Zufall aus dem Seed, Vorkommen, Rohstoffgehalt |
 | `forschung` | Forschungstypen, Labore, Forschungsaufträge |
-| `umwelt` | bisher nur Spielwerte (die Umwelt-Rechnung steckt noch in der Bilanz im Kern) |
+| `umwelt` | Umweltbelastung, ihre Boni und Einbußen, Nachbarschaft |
 | `erkundung` | Kacheln der Siedlung erkunden |
 | `kontinent` | Kontinent aus dem Seed, Expeditionszentrum, Trupps, Reisen, Höhlen |
 | `siedlungen` | Weitere Siedlungen, Siedlerkapseln, Lage, Schwerpunkte |
@@ -38,8 +38,10 @@ diese eine Zeile; der Kern selbst bleibt unverändert. Fertig sind bisher:
 | Abzüge | `_abzug_<modul>(ort)` gibt `{modul, arbeiter, energie}` zurück | `_abzuege` | Fest gebundene Arbeiter und Energie (z. B. Trupps oder Transporter unterwegs). Gehen vor allen Gebäuden ab. |
 | Aufträge | `_auftrag_<modul>(ort)` gibt die laufenden Aufträge mit `id`, `start` und `bedarf` zurück | `_auftraege` | Aufträge wie Forschung oder Erkundung bekommen Arbeiter und Energie, die die Gebäude übrig lassen, in Startreihenfolge. Reicht es nicht, pausieren sie. |
 | Pause | `_pause_<modul>(ids, dauer)` verschiebt pausierte Aufträge | `_auftraege_pausieren` | Die Zeit pausierter Aufträge läuft nicht weiter. |
+| Modifikatoren | `_mod_<modul>(ort)` gibt Zeilen `gebaeude_id, wert, rohstoff, faktor` zurück (Erklärung im Kopf von `supabase/migrations/20261223130000_andockstelle_modifikatoren.sql`) | `_modifikatoren` | Boni und Einbußen auf einzelne Gebäude oder alle: Produktion, Verbrauch, Energie, Arbeiter, Bewohner, Lager, Forschung. Faktor 0 auf `alle` heißt: Das Gebäude steht still. |
+| Info | `_info_<modul>(ort)` gibt zusätzliche Felder für die Bilanz zurück (z. B. `{"umwelt": …}`) | `_bilanz_info` | Damit der Browser sieht, warum ein Faktor gilt. |
 
-Weitere Andockstellen (Modifikatoren, Anzeige) folgen in den nächsten Schritten von #48.
+Die Andockstelle Anzeige (`_stand_<modul>`) folgt im nächsten Schritt von #48.
 
 ## Eine Funktion oder Tabelle ändern
 

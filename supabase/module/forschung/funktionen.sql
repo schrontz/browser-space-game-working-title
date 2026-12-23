@@ -205,6 +205,26 @@ CREATE FUNCTION public._labor_stufe(p_user uuid, p_labor text) RETURNS integer
   select coalesce((select max(stufe) from public.gebaeude where user_id = p_user and typ = p_labor), 0)
 $$;
 
+CREATE FUNCTION public._mod_forschung(p_ort uuid) RETURNS TABLE(gebaeude_id bigint, wert text, rohstoff text, faktor double precision)
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- W1 Bergbau: Grundrohstoffe +5 % je Stufe; E2: Energiebedarf −5 % je Stufe (auch für Aufträge);
+  -- K2: Wohngebäude +5 % Bewohner je Stufe; K3: Treibhaus +5 % Nahrung und −5 % Wasser je Stufe
+  with f as (select (public._regel('forschung_bonus'))::text::float8 as fb,
+                    public._forschung_stufe(p_ort, 'W1') as w1, public._forschung_stufe(p_ort, 'E2') as e2,
+                    public._forschung_stufe(p_ort, 'K2') as k2, public._forschung_stufe(p_ort, 'K3') as k3)
+  select null::bigint, 'erzeugt', roh, 1 + fb * w1
+    from f, jsonb_array_elements_text(public._regel('vorkommen_rohstoffe')) roh where w1 > 0
+  union all select null, 'energie_minus', null, greatest(0, 1 - fb * e2) from f where e2 > 0
+  union all select g.id, 'bewohner', null, 1 + fb * k2 from f, public.gebaeude g
+    where k2 > 0 and g.user_id = p_ort and g.stufe >= 1 and g.typ = 'wohngebaeude'
+  union all select g.id, 'erzeugt', 'Nahrung', 1 + fb * k3 from f, public.gebaeude g
+    where k3 > 0 and g.user_id = p_ort and g.stufe >= 1 and g.typ = 'treibhaus'
+  union all select g.id, 'verbraucht', 'Wasser', greatest(0, 1 - fb * k3) from f, public.gebaeude g
+    where k3 > 0 and g.user_id = p_ort and g.stufe >= 1 and g.typ = 'treibhaus'
+$$;
+
 CREATE FUNCTION public._pause_forschung(p_ids bigint[], p_dauer double precision) RETURNS void
     LANGUAGE sql
     SET search_path TO ''
@@ -301,6 +321,8 @@ REVOKE ALL ON FUNCTION public._forschung_vorrat_max(p_user uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public._forschungsort(p_spieler uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._labor_stufe(p_user uuid, p_labor text) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._mod_forschung(p_ort uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._pause_forschung(p_ids bigint[], p_dauer double precision) FROM PUBLIC;
 

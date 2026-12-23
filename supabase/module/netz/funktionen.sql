@@ -2,6 +2,21 @@
 -- Aktueller Stand. Bei Änderungen diese Datei anpassen UND eine Migration anlegen;
 -- die Prüfung module_pruefen.sh stellt sicher, dass beides dasselbe ergibt.
 
+CREATE FUNCTION public._mod_netz(p_ort uuid) RETURNS TABLE(gebaeude_id bigint, wert text, rohstoff text, faktor double precision)
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Ohne Strom steht ein Gebäude still (außer der Arche); ein verbundener Weg daneben steigert Produktion und Forschung
+  with n as (select public._netz(p_ort) as j)
+  select g.id, 'alle', null::text, 0::float8 from n, public.gebaeude g
+    where g.user_id = p_ort and g.stufe >= 1 and (n.j->>'aktiv')::boolean and g.typ <> 'arche'
+      and not (n.j->'strom') ? (g.q || ',' || g.r)
+  union all
+  select g.id, w.wert, null, 1 + (n.j->'bonus'->>(g.q || ',' || g.r))::float8
+    from n, public.gebaeude g, (values ('erzeugt'), ('forschung')) w(wert)
+    where g.user_id = p_ort and g.stufe >= 1 and n.j->'bonus' ? (g.q || ',' || g.r)
+$$;
+
 CREATE FUNCTION public._netz(p_user uuid) RETURNS jsonb
     LANGUAGE plpgsql STABLE
     SET search_path TO ''
@@ -171,6 +186,8 @@ begin
   perform public._aktualisieren(u);
   return public._stand(u);
 end $$;
+
+REVOKE ALL ON FUNCTION public._mod_netz(p_ort uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._netz(p_user uuid) FROM PUBLIC;
 

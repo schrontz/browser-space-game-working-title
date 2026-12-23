@@ -9,6 +9,7 @@ Die Migrationen in `supabase/migrations/` bleiben das Protokoll, mit dem Änderu
 | `gebaeude` | Gebäudetypen, Bauen, Ausbauen, Abreißen, Umziehen, Bauliste, Priorität, Leistung |
 | `welt` | Orte mit Seed, Zufall aus dem Seed, Vorkommen, Rohstoffgehalt |
 | `forschung` | Forschungstypen, Labore, Forschungsaufträge |
+| `umwelt` | bisher nur Spielwerte (die Umwelt-Rechnung steckt noch in der Bilanz im Kern) |
 | `erkundung` | Kacheln der Siedlung erkunden |
 | `kontinent` | Kontinent aus dem Seed, Expeditionszentrum, Trupps, Reisen, Höhlen |
 | `siedlungen` | Weitere Siedlungen, Siedlerkapseln, Lage, Schwerpunkte |
@@ -17,6 +18,11 @@ Die Migrationen in `supabase/migrations/` bleiben das Protokoll, mit dem Änderu
 
 Jedes Modul hat bis zu drei Dateien: `tabellen.sql`, `daten.sql` (Grunddaten), `funktionen.sql`.
 `reihenfolge.txt` legt fest, in welcher Reihenfolge sie geladen werden (`werkzeuge/module_laden.sh`).
+
+## Spielwerte
+
+Alle Spielwerte stehen in der Tabelle `regeln` (angelegt in `kern/tabellen.sql`). Die Zeilen liegen in der
+`daten.sql` des Moduls, zu dem sie gehören, z. B. die Umweltwerte in `umwelt/daten.sql`.
 
 ## Eine Funktion oder Tabelle ändern
 

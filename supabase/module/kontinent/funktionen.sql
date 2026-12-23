@@ -107,7 +107,7 @@ CREATE FUNCTION public._kontinent_felder(p_spieler uuid) RETURNS text[]
 $$;
 
 CREATE FUNCTION public._kontinent_form(p_seed text, p_version integer) RETURNS text[]
-    LANGUAGE plpgsql IMMUTABLE
+    LANGUAGE plpgsql STABLE
     SET search_path TO ''
     AS $$
 declare
@@ -154,7 +154,7 @@ begin
 end $$;
 
 CREATE FUNCTION public._kontinent_gelaende(p_seed text, p_x integer, p_y integer) RETURNS text
-    LANGUAGE sql IMMUTABLE
+    LANGUAGE sql STABLE
     SET search_path TO ''
     AS $$
   select case when p_x = 0 and p_y = 0 then 'Ebene' else (
@@ -168,7 +168,7 @@ CREATE FUNCTION public._kontinent_gelaende(p_seed text, p_x integer, p_y integer
 $$;
 
 CREATE FUNCTION public._kontinent_hoehle(p_seed text, p_x integer, p_y integer) RETURNS jsonb
-    LANGUAGE sql IMMUTABLE
+    LANGUAGE sql STABLE
     SET search_path TO ''
     AS $$
   select case when (p_x <> 0 or p_y <> 0)
@@ -184,7 +184,7 @@ CREATE FUNCTION public._kontinent_hoehle(p_seed text, p_x integer, p_y integer) 
 $$;
 
 CREATE FUNCTION public._kontinent_lage(p_seed text, p_x integer, p_y integer) RETURNS text
-    LANGUAGE sql IMMUTABLE
+    LANGUAGE sql STABLE
     SET search_path TO ''
     AS $$
   select case when (p_x <> 0 or p_y <> 0)
@@ -194,71 +194,10 @@ CREATE FUNCTION public._kontinent_lage(p_seed text, p_x integer, p_y integer) RE
 $$;
 
 CREATE FUNCTION public._kontinent_regel(p_name text) RETURNS jsonb
-    LANGUAGE sql IMMUTABLE
+    LANGUAGE sql STABLE
     SET search_path TO ''
     AS $$
-  select case p_name
-    when 'radius' then '4'::jsonb          -- 4 Ringe um die Hauptsiedlung = 61 Felder
-    -- Form (generator_version 2)
-    when 'form_radius' then '8'::jsonb               -- größter Abstand von der Mitte
-    when 'form_felder' then '75'::jsonb              -- ❓ ungefähre Zahl der Felder
-    when 'form_streckung_min' then '1.5'::jsonb      -- ❓ Länge zu Breite
-    when 'form_streckung_max' then '2.5'::jsonb
-    when 'form_kueste' then '1.6'::jsonb             -- wie zerklüftet die Küste ist
-    when 'bekannt_radius' then '1'::jsonb  -- am Anfang bekannt: eigenes Feld und direkte Nachbarn
-    -- Gelände nach geglättetem Zufallswert (0 bis 1), von unten nach oben. ❓ Vorschlag von Claude
-    when 'gelaende' then '[
-      {"name":"See","bis":0.18},
-      {"name":"Ebene","bis":0.45},
-      {"name":"Wald","bis":0.65},
-      {"name":"Hügel","bis":0.82},
-      {"name":"Gebirge","bis":1.01}]'::jsonb
-    -- Trupps
-    when 'trupp_kosten' then '{"Ferrit":300,"Stahl":100}'::jsonb
-    when 'trupp_ausbildung' then '1200'::jsonb        -- 20 Minuten Spielzeit; ❓ einer nach dem anderen
-    when 'trupps_je_stufe' then '1'::jsonb
-    -- Reisen: je Feld Entfernung (hin und zurück zusammen)
-    when 'reise_dauer_feld' then '3600'::jsonb        -- 1 Stunde
-    when 'reise_versorgung_feld' then '{"Nahrung":100,"Wasser":100}'::jsonb
-    when 'reise_arbeiter' then '5'::jsonb             -- fehlen in der Siedlung, solange der Trupp unterwegs ist
-    -- Risiko
-    when 'risiko_spaet' then '0.15'::jsonb            -- kommt später zurück
-    when 'spaet_faktor' then '1.5'::jsonb             -- ❓ dann dauert die Reise 50 % länger
-    when 'risiko_verlust_nah' then '0.02'::jsonb      -- Nachbarfeld
-    when 'risiko_verlust_weit' then '0.04'::jsonb     -- äußerster Ring
-    -- Höhlen
-    when 'hoehle_anteil' then '0.25'::jsonb           -- ❓ etwa jedes vierte Feld (nicht auf See)
-    when 'hoehle_verlust' then '0.08'::jsonb          -- ersetzt das normale Risiko der Reise
-    when 'hoehle_menge_min' then '500'::jsonb
-    when 'hoehle_menge_max' then '1500'::jsonb
-    when 'hoehle_rohstoffe' then '["Ferrit","Quarzit","Gestein","Kohle"]'::jsonb  -- ❓
-    -- Siedlungen
-    when 'siedlungen_max' then '4'::jsonb
-    when 'kacheln_max' then '610'::jsonb              -- alle freigeschalteten Ringe aller Siedlungen zusammen
-    when 'ringe_max' then '10'::jsonb                 -- Arche höchstens 8 Ringe, mit Landvermessung 10
-    when 'kapsel_kosten' then '{"Ferrit":5000,"Gestein":3000,"Stahl":500}'::jsonb  -- jede weitere das Doppelte
-    when 'kapsel_bauzeit' then '14400'::jsonb         -- 4 Stunden; ❓ eine nach der anderen
-    when 'kapsel_reise_feld' then '3600'::jsonb       -- 1 Stunde pro Feld
-    -- Transporte
-    when 'transport_ladung' then '1000'::jsonb        -- Stufe 1, +32 % je Stufe
-    when 'transport_fahrt_feld' then '1800'::jsonb    -- 30 Minuten pro Feld
-    when 'transport_arbeiter' then '10'::jsonb        -- unterwegs gebunden (Lutz)
-    when 'transport_energie' then '20'::jsonb         -- ❓ unterwegs gebunden
-    -- Schwerpunkte
-    when 'schwerpunkte' then '{
-      "Bergbau": ["ferritmine","quarzitbohrer","steinbruch","kohlemine","gasfoerderung","oelbohrturm","seltene_erden_mine"],
-      "Industrie": ["stahlwerk","betonmischwerk","glashuette","kunststoffwerk","siliziumschmelze"],
-      "Landwirtschaft": ["treibhaus","wasserpumpe"]}'::jsonb   -- ❓ Zuordnung der Gebäude
-    when 'schwerpunkt_bonus' then '0.2'::jsonb
-    when 'schwerpunkt_ringe_max' then '5'::jsonb
-    when 'schwerpunkt_wechsel_kosten' then '{"Ferrit":5000,"Stahl":500}'::jsonb
-    when 'schwerpunkt_wechsel_zeit' then '43200'::jsonb   -- 12 Stunden ohne Bonus
-    -- Reiche Lagen
-    when 'lage_anteil' then '0.2'::jsonb               -- ❓ etwa jedes fünfte Feld
-    when 'lage_rohstoffe' then '["Öl","Gas","Seltene Erden"]'::jsonb
-    when 'lage_bonus' then '0.5'::jsonb                -- ❓ +50 % Förderung dieses Rohstoffs
-    when 'siedlungsplatz_anteil' then '0.5'::jsonb    -- ❓ etwa jedes zweite Feld mit Ebene, Wald oder Hügel
-  end
+  select wert from public.regeln where bereich = 'kontinent' and name = p_name
 $$;
 
 CREATE FUNCTION public._kontinent_seed(p_user uuid) RETURNS text
@@ -269,7 +208,7 @@ CREATE FUNCTION public._kontinent_seed(p_user uuid) RETURNS text
 $$;
 
 CREATE FUNCTION public._reise(p_x integer, p_y integer) RETURNS jsonb
-    LANGUAGE sql IMMUTABLE
+    LANGUAGE sql STABLE
     SET search_path TO ''
     AS $$
   select jsonb_build_object(
@@ -286,7 +225,7 @@ CREATE FUNCTION public._reise(p_x integer, p_y integer) RETURNS jsonb
 $$;
 
 CREATE FUNCTION public._reise_ankunft(p_start double precision, p_x integer, p_y integer) RETURNS double precision
-    LANGUAGE sql IMMUTABLE
+    LANGUAGE sql STABLE
     SET search_path TO ''
     AS $$ select p_start + (public._reise(p_x, p_y)->>'dauer')::float8 / 2 $$;
 

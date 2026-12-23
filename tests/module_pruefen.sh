@@ -41,6 +41,8 @@ union all
 select 'Grunddaten gebaeude_typen', md5(coalesce(string_agg(t::text, ',' order by t.id), '')) from public.gebaeude_typen t
 union all
 select 'Grunddaten forschung_typen', md5(coalesce(string_agg(t::text, ',' order by t.id), '')) from public.forschung_typen t
+union all
+select 'Spielwert ' || bereich || '.' || name, md5(t::text) from public.regeln t
 order by 1"
 
 psql -d aus_migrationen -tA -F ' ' -c "$FINGERABDRUCK" > /tmp/fingerabdruck_migrationen.txt

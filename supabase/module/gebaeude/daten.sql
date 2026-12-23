@@ -32,3 +32,10 @@ INSERT INTO public.gebaeude_typen (id, name, reihenfolge, baubar, kosten, erzeug
 INSERT INTO public.gebaeude_typen (id, name, reihenfolge, baubar, kosten, erzeugt, verbraucht, energie, arbeiter, bewohner, lagerplatz, hoechststufe, kosten_ab_stufe, gasplatz, freischaltung, braucht_vorkommen, zusatzkosten, zusatz_ab_stufe, forschung, einmalig, umwelt) VALUES ('expeditionszentrum', 'Expeditionszentrum', 27, true, '{"Stahl": 50, "Ferrit": 600, "Gestein": 300, "Quarzit": 200}', '{}', '{}', -40, 4, 0, 0, 5, 1, 0, NULL, NULL, NULL, 4, 'K7', true, 0);
 INSERT INTO public.gebaeude_typen (id, name, reihenfolge, baubar, kosten, erzeugt, verbraucht, energie, arbeiter, bewohner, lagerplatz, hoechststufe, kosten_ab_stufe, gasplatz, freischaltung, braucht_vorkommen, zusatzkosten, zusatz_ab_stufe, forschung, einmalig, umwelt) VALUES ('logistikzentrum', 'Logistikzentrum', 28, true, '{"Stahl": 100, "Ferrit": 500, "Gestein": 300}', '{}', '{}', -30, 4, 0, 0, 10, 1, 0, NULL, NULL, NULL, 4, 'K5', false, 0);
 INSERT INTO public.gebaeude_typen (id, name, reihenfolge, baubar, kosten, erzeugt, verbraucht, energie, arbeiter, bewohner, lagerplatz, hoechststufe, kosten_ab_stufe, gasplatz, freischaltung, braucht_vorkommen, zusatzkosten, zusatz_ab_stufe, forschung, einmalig, umwelt) VALUES ('umspannwerk', 'Umspannwerk', 29, true, '{"Stahl": 100, "Ferrit": 400, "Quarzit": 200}', '{}', '{}', 0, 0, 0, 0, 5, 1, 0, NULL, NULL, NULL, 4, NULL, false, 0);
+
+-- Spielwerte (Tabelle regeln)
+INSERT INTO public.regeln (bereich, name, modul, wert, beschreibung) VALUES ('spiel', 'auftraege_gleichzeitig', 'gebaeude', '2', NULL);
+INSERT INTO public.regeln (bereich, name, modul, wert, beschreibung) VALUES ('spiel', 'auftraege_warteplaetze', 'gebaeude', '5', NULL);
+INSERT INTO public.regeln (bereich, name, modul, wert, beschreibung) VALUES ('spiel', 'abriss_erstattung', 'gebaeude', '0.5', NULL);
+INSERT INTO public.regeln (bereich, name, modul, wert, beschreibung) VALUES ('spiel', 'umzug_kosten', 'gebaeude', '0.25', NULL);
+INSERT INTO public.regeln (bereich, name, modul, wert, beschreibung) VALUES ('spiel', 'leistung_stufen', 'gebaeude', '[0, 25, 50, 75, 100]', NULL);

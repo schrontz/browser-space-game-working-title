@@ -30,7 +30,8 @@ INSERT INTO public.forschung_typen (id, name, labor, reihenfolge, baumstufe, hoe
 INSERT INTO public.forschung_typen (id, name, labor, reihenfolge, baumstufe, hoechststufe, voraussetzungen, beschreibung, wirkung_aktiv) VALUES ('W8', 'Straßenbau', 'wirtschaftslabor', 8, 2, 1, '{W3}', 'Wege zu Straßen ausbauen: +15 % statt +10 %', true);
 INSERT INTO public.forschung_typen (id, name, labor, reihenfolge, baumstufe, hoechststufe, voraussetzungen, beschreibung, wirkung_aktiv) VALUES ('W9', 'Magnetbahn', 'wirtschaftslabor', 9, 3, 1, '{W8,W4}', 'Straßen zu Magnetbahnen ausbauen: +20 %', true);
 
-
---
--- PostgreSQL database dump complete
---
+-- Spielwerte (Tabelle regeln)
+INSERT INTO public.regeln (bereich, name, modul, wert, beschreibung) VALUES ('spiel', 'forschung_baumstufen', 'forschung', '[{"dauer": 1800, "kosten": {"Ferrit": 300, "Quarzit": 200}, "punkte": 100}, {"dauer": 7200, "kosten": {"Stahl": 200, "Ferrit": 1000, "Quarzit": 600}, "punkte": 400}, {"dauer": 28800, "kosten": {"Stahl": 200, "Ferrit": 1000, "Plastik": 200, "Quarzit": 600, "Silizium": 200}, "punkte": 1500}, {"dauer": 86400, "kosten": {"Stahl": 200, "Ferrit": 1000, "Plastik": 200, "Quarzit": 600, "Silizium": 200, "Seltene Erden": 200}, "punkte": 5000}]', 'Forschung: Kosten und Dauer (Labor Stufe 1) je Stufe im Baum');
+INSERT INTO public.regeln (bereich, name, modul, wert, beschreibung) VALUES ('spiel', 'forschung_bonus', 'forschung', '0.05', 'je Stufe von W1, E2, K2, K3');
+INSERT INTO public.regeln (bereich, name, modul, wert, beschreibung) VALUES ('spiel', 'forschung_bedarf', 'forschung', '[{"energie": 20, "arbeiter": 5}, {"energie": 40, "arbeiter": 10}, {"energie": 80, "arbeiter": 20}, {"energie": 160, "arbeiter": 40}]', 'Forschung und Erkundung brauchen Arbeiter und Energie, solange sie laufen (Lutz, 22.12.2026)');
+INSERT INTO public.regeln (bereich, name, modul, wert, beschreibung) VALUES ('spiel', 'forschung_bedarf_stufen', 'forschung', '[1, 3, 6, 10]', 'Forschungen mit Stufen: Stufe n zählt wie die Baum-Stufe mit Laborstufe n');

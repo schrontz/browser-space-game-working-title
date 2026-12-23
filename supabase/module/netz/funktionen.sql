@@ -76,7 +76,7 @@ begin
 end $$;
 
 CREATE FUNCTION public._netz_kosten(p_art text, p_von integer, p_bis integer) RETURNS jsonb
-    LANGUAGE sql IMMUTABLE
+    LANGUAGE sql STABLE
     SET search_path TO ''
     AS $$
   select coalesce(jsonb_object_agg(key, menge), '{}') from (
@@ -86,24 +86,10 @@ CREATE FUNCTION public._netz_kosten(p_art text, p_von integer, p_bis integer) RE
 $$;
 
 CREATE FUNCTION public._netz_regel(p_name text) RETURNS jsonb
-    LANGUAGE sql IMMUTABLE
+    LANGUAGE sql STABLE
     SET search_path TO ''
     AS $$
-  select case p_name
-    when 'strom_ab_arche_stufe' then '1'::jsonb   -- ❓ 1 = ab Spielbeginn; z. B. 3 = erst ab Arche-Stufe 3
-    when 'arche_reichweite' then '1'::jsonb       -- die Arche (und jedes Umspannwerk) versorgt ihre direkten Nachbarn
-    when 'quelle_reichweite' then '5'::jsonb      -- Trassen funktionieren bis so weit um Arche oder Umspannwerk
-    when 'umspannwerk_plus_stufe' then '1'::jsonb -- ab Stufe 2 je Stufe ein Feld weiter
-    -- Kosten je Stufe kommen zu den Kosten der Stufen davor dazu
-    when 'trasse' then '[
-      {"stufe":1,"name":"Stromtrasse","kosten":{"Ferrit":20,"Quarzit":10},"reichweite":1,"forschung":null},
-      {"stufe":2,"name":"Hochspannung","kosten":{"Stahl":10},"reichweite":2,"forschung":"E7"}]'::jsonb
-    when 'weg' then '[
-      {"stufe":1,"name":"Weg","kosten":{"Gestein":30},"bonus":0.10,"forschung":null},
-      {"stufe":2,"name":"Straße","kosten":{"Beton":20},"bonus":0.15,"forschung":"W8"},
-      {"stufe":3,"name":"Magnetbahn","kosten":{"Stahl":20,"Seltene Erden":10},"bonus":0.20,"forschung":"W9"}]'::jsonb
-    when 'felder_max' then '100'::jsonb           -- höchstens so viele Kacheln auf einmal bauen
-  end
+  select wert from public.regeln where bereich = 'netz' and name = p_name
 $$;
 
 CREATE FUNCTION public._netz_stand(p_user uuid) RETURNS jsonb

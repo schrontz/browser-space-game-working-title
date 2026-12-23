@@ -414,56 +414,10 @@ CREATE FUNCTION public._ort() RETURNS uuid
 $$;
 
 CREATE FUNCTION public._regel(p_name text) RETURNS jsonb
-    LANGUAGE sql IMMUTABLE
+    LANGUAGE sql STABLE
     SET search_path TO ''
     AS $$
-  select case p_name
-    when 'rohstoffe'  then '["Ferrit","Gestein","Quarzit","Wasser","Kohle","Nahrung","Stahl","Beton","Glas","Gas","Öl","Seltene Erden","Plastik","Silizium"]'::jsonb
-    when 'startvorrat' then '{"Ferrit":4400,"Gestein":2600,"Quarzit":1000,"Wasser":200,"Kohle":0,"Nahrung":200,"Stahl":0,"Beton":0,"Glas":0,"Gas":0,"Öl":0,"Seltene Erden":0,"Plastik":0,"Silizium":0}'::jsonb
-    when 'vorkommen_rohstoffe' then '["Ferrit","Quarzit","Gestein","Kohle","Wasser","Gas","Öl","Seltene Erden"]'::jsonb
-    when 'vorkommen_start' then '2'::jsonb        -- je Rohstoff in den ersten 3 Ringen
-    when 'vorkommen_pro_ring' then '1'::jsonb     -- je Rohstoff in jedem neuen Ring
-    when 'vorkommen_bonus' then '1.5'::jsonb      -- passendes Gebäude fördert +50 %
-    when 'auftraege_gleichzeitig' then '2'::jsonb
-    when 'auftraege_warteplaetze' then '5'::jsonb
-    when 'abriss_erstattung' then '0.5'::jsonb
-    when 'vorkommen_selten' then '["Öl","Seltene Erden"]'::jsonb   -- seltener: halb so viele Felder (mindestens 1)
-    when 'tank_rohstoffe' then '["Gas","Öl"]'::jsonb                -- lagern im Tank statt im Lager
-    when 'verbrauch_pro_bewohner' then '{"Nahrung":8,"Wasser":10}'::jsonb  -- pro Stunde
-    when 'umzug_kosten' then '0.25'::jsonb
-    when 'gehalt_rohstoffe' then '["Ferrit","Quarzit","Gestein","Kohle","Wasser"]'::jsonb
-    -- Gehalt jeder Kachel: kaum/wenig/normal per Zufall (Anteil in %), reich = Vorkommen-Feld
-    when 'gehalt_stufen' then '[{"name":"kaum","faktor":0.25,"anteil":20},{"name":"wenig","faktor":0.6,"anteil":30},{"name":"normal","faktor":1,"anteil":40},{"name":"reich","faktor":1.5}]'::jsonb
-    -- Forschung: Kosten und Dauer (Labor Stufe 1) je Stufe im Baum
-    when 'forschung_baumstufen' then '[
-      {"punkte":100,"dauer":1800,"kosten":{"Ferrit":300,"Quarzit":200}},
-      {"punkte":400,"dauer":7200,"kosten":{"Ferrit":1000,"Quarzit":600,"Stahl":200}},
-      {"punkte":1500,"dauer":28800,"kosten":{"Ferrit":1000,"Quarzit":600,"Stahl":200,"Silizium":200,"Plastik":200}},
-      {"punkte":5000,"dauer":86400,"kosten":{"Ferrit":1000,"Quarzit":600,"Stahl":200,"Silizium":200,"Plastik":200,"Seltene Erden":200}}]'::jsonb
-    when 'forschung_bonus' then '0.05'::jsonb      -- je Stufe von W1, E2, K2, K3
-    -- Umwelt: Selbstreinigung der Natur pro Stunde und Belastungsstufen (ab Wert)
-    when 'umwelt_natur' then '10'::jsonb
-    when 'umwelt_stufen' then '[
-      {"name":"sauber","ab":0,"bonus":0.10,"arbeit":0,"ertrag":0},
-      {"name":"belastet","ab":10,"bonus":0,"arbeit":0,"ertrag":0},
-      {"name":"verschmutzt","ab":30,"bonus":0,"arbeit":0.10,"ertrag":0.20},
-      {"name":"kritisch","ab":60,"bonus":0,"arbeit":0.25,"ertrag":0.50}]'::jsonb
-    when 'umwelt_ertrag_gebaeude' then '["treibhaus","wasserpumpe"]'::jsonb  -- leiden unter Verschmutzung
-    -- Kacheln erkunden
-    when 'erkundung_bekannt_bis' then '4'::jsonb
-    when 'erkundung_kosten' then '{"Ferrit":50}'::jsonb
-    when 'erkundung_punkte' then '10'::jsonb
-    when 'erkundung_dauer_start' then '300'::jsonb   -- Spielsekunden in Ring 5
-    when 'erkundung_dauer_ring' then '120'::jsonb    -- je weiterem Ring
-    when 'erkundung_warteplaetze' then '5'::jsonb    -- wartende Erkundungen (Annahme)
-    -- Forschung und Erkundung brauchen Arbeiter und Energie, solange sie laufen (Lutz, 22.12.2026)
-    when 'forschung_bedarf' then '[{"arbeiter":5,"energie":20},{"arbeiter":10,"energie":40},{"arbeiter":20,"energie":80},{"arbeiter":40,"energie":160}]'::jsonb
-    when 'forschung_bedarf_stufen' then '[1,3,6,10]'::jsonb   -- Forschungen mit Stufen: Stufe n zählt wie die Baum-Stufe mit Laborstufe n
-    when 'erkundung_bedarf' then '{"arbeiter":3,"energie":10}'::jsonb
-    when 'erkundung_kosten_faktor' then '1.2'::jsonb  -- je Ring hinter Ring 5: 20 % teurer
-    when 'leistung_stufen' then '[0,25,50,75,100]'::jsonb
-    when 'umwelt_nachbar' then '{"quelle":"kohlekraftwerk","ziel":"wohngebaeude","malus":0.2}'::jsonb
-  end
+  select wert from public.regeln where bereich = 'spiel' and name = p_name
 $$;
 
 CREATE FUNCTION public._spieler(p_ort uuid) RETURNS uuid

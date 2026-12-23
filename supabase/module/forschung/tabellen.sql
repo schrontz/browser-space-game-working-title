@@ -80,8 +80,3 @@ ALTER TABLE public.forschungen ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.forschungsauftraege ENABLE ROW LEVEL SECURITY;
 
 GRANT SELECT ON TABLE public.forschung_typen TO authenticated;
-
-
---
--- PostgreSQL database dump complete
---

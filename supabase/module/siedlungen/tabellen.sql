@@ -10,7 +10,8 @@ CREATE TABLE public.kapseln (
     x integer,
     y integer,
     start double precision,
-    ende double precision
+    ende double precision,
+    nr integer DEFAULT 0 NOT NULL
 );
 
 ALTER TABLE public.kapseln ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
@@ -27,7 +28,8 @@ CREATE TABLE public.siedlungen (
     user_id uuid NOT NULL,
     x integer NOT NULL,
     y integer NOT NULL,
-    name text NOT NULL
+    name text NOT NULL,
+    nr integer DEFAULT 0 NOT NULL
 );
 
 CREATE TABLE public.spieler_wahl (
@@ -42,7 +44,7 @@ ALTER TABLE ONLY public.siedlungen
     ADD CONSTRAINT siedlungen_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY public.siedlungen
-    ADD CONSTRAINT siedlungen_user_id_x_y_key UNIQUE (user_id, x, y);
+    ADD CONSTRAINT siedlungen_user_id_nr_x_y_key UNIQUE (user_id, nr, x, y);
 
 ALTER TABLE ONLY public.spieler_wahl
     ADD CONSTRAINT spieler_wahl_pkey PRIMARY KEY (user_id);

@@ -185,6 +185,40 @@ select pruefstand.bauen('gastank');
 select pruefstand.warten(3600);
 select pruefstand.warten(36000);
 
+-- Raumfahrt (Planet Schritte 3 bis 5): Startrampe, Satellit, Landefähre, Siedlung auf einem anderen Kontinent
+select pruefstand.forschung('W5', 1);
+select pruefstand.forschung('R2', 1);
+select pruefstand.forschung('R3', 1);
+select pruefstand.forschung('R5', 2);
+select pruefstand.geben('{"Ferrit": 60000, "Gestein": 40000, "Beton": 2000, "Stahl": 8000, "Silizium": 2000, "Plastik": 2000, "Treibstoff": 4000, "Nahrung": 900000, "Wasser": 900000}');
+select pruefstand.tun('satellit ohne rampe', 'public.spiel_satellit()');
+select pruefstand.bauen('startrampe');
+select pruefstand.warten(3600);
+update public.gebaeude set stufe = 2 where user_id = public._ort() and typ in ('startrampe', 'expeditionszentrum');
+update public.gebaeude set stufe = 14 where id in (pruefstand.gid('wohngebaeude'), pruefstand.gid('windrad'));
+select pruefstand.tun('satellit', 'public.spiel_satellit()');
+select pruefstand.tun('satellit (zweiter)', 'public.spiel_satellit()');
+select pruefstand.tun('trupp ausbilden', 'public.spiel_trupp_ausbilden()');
+select pruefstand.tun('fähre ohne forschung', 'public.spiel_faehre(1)');
+select pruefstand.forschung('R4', 1);
+select pruefstand.forschung('R6', 1);
+select pruefstand.warten(86400);
+select pruefstand.tun('planet (halb aufgedeckt)', 'public.spiel_planet()', true);
+select pruefstand.warten(86400);
+select pruefstand.tun('planet', 'public.spiel_planet()', true);
+select pruefstand.tun('fähre', 'public.spiel_faehre(1)');
+select pruefstand.warten(7200);
+select pruefstand.tun('kontinent 1', 'public.spiel_kontinent(1)', true);
+select pruefstand.tun('expedition auf kontinent 1', format('public.spiel_expedition(%s)', coalesce(pruefstand.expeditionsziel_auf(1), '0, 0, 1')));
+select pruefstand.tun('kapsel bauen', 'public.spiel_kapsel_bauen()');
+select pruefstand.warten(14400);
+select pruefstand.tun('kapsel senden auf kontinent 1', 'public.spiel_kapsel_senden(0, 0, 1)');
+select pruefstand.warten(7200);
+select pruefstand.tun('kontinent 1', 'public.spiel_kontinent(1)', true);
+select pruefstand.tun('liefern über das meer', format('public.spiel_liefern(%L, ''Ferrit'', 10)', (select id from public.siedlungen where user_id = auth.uid() and nr = 1)));
+select pruefstand.tun('siedlung wählen', format('public.spiel_siedlung_waehlen(%L)', (select id from public.siedlungen where user_id = auth.uid() and nr = 1)));
+select pruefstand.warten(3600);
+
 -- Ergebnis als JSON ausgeben
 \pset tuples_only on
 \pset format unaligned

@@ -6,8 +6,21 @@ const siedlungsName = () => ((stand.siedlungen || []).find((x) => x.id === stand
 // Zu einer Siedlung wechseln (vom Kontinent aus)
 async function zurSiedlung(ort) {
   if (ort && ort !== stand.siedlung) { gewaehlt = null; netzModus = null; await rufe('spiel_siedlung_waehlen', { p_ort: ort }); }
-  schliesseKontinent();
+  if (ansicht === 'planet') schliessePlanet(); else schliesseKontinent();
 }
+
+// Kontinent einer Siedlung (0 = Startkontinent)
+const ortNr = (id) => ((stand.siedlungen || []).find((x) => x.id === id) || {}).nr || 0;
+// Siedlungsliste in der Kopfzeile: ab der zweiten Siedlung, nach Kontinenten geordnet
+function zeichneSiedlungswahl() {
+  const el = $('siedlungswahl'), liste = stand.siedlungen || [];
+  el.hidden = liste.length < 2;
+  if (el.hidden || document.activeElement === el) return;
+  const nrn = [...new Set(liste.map((x) => x.nr || 0))].sort((a, b) => a - b);
+  el.innerHTML = nrn.map((nr) => `<optgroup label="${esc(kontinentName(nr))}">` + liste.filter((x) => (x.nr || 0) === nr)
+    .map((x) => `<option value="${x.id}" ${x.id === stand.siedlung ? 'selected' : ''}>${esc(x.name)}</option>`).join('') + '</optgroup>').join('');
+}
+$('siedlungswahl').addEventListener('change', (e) => { const ort = e.target.value; e.target.blur(); zurSiedlung(ort); });
 
 // ---------- Transporte zwischen Siedlungen (eigener Menüpunkt) ----------
 
@@ -42,6 +55,7 @@ modul({
     zurSiedlung: (b) => zurSiedlung(b.dataset.zurSiedlung),
     schwerpunkt: (b) => rufe('spiel_schwerpunkt', { p_art: b.dataset.schwerpunkt })
   },
+  zeichnen: zeichneSiedlungswahl,
   faellig: () => (stand.schwerpunkt || {}).ab > stand.spielzeit && stand.schwerpunkt.ab <= spielzeitJetzt(),
   ticken: () => {
     if (stand.schwerpunkt) document.querySelectorAll('[data-sprest]').forEach((el) => (el.textContent = 'Umstellung · noch ' + dauer((stand.schwerpunkt.ab - spielzeitJetzt()) / stand.zeitfaktor)));

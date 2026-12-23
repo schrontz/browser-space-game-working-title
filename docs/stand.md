@@ -3,7 +3,7 @@
 > Die wichtigste Datei für jede neue Session. Am Ende jeder Session aktualisieren.
 > Kurz halten: Stichpunkte, keine Romane. Erledigtes wandert nach einer Weile ins Archiv unten.
 
-**Zuletzt aktualisiert:** 23.12.2026 von Lutz' Claude (Raumfahrtlabor und Treibstoff)
+**Zuletzt aktualisiert:** 23.12.2026 von Lutz' Claude (Planet Schritte 3 bis 5)
 
 ## In Arbeit
 
@@ -41,7 +41,8 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 
 ## Erledigt
 
-- 23.12.2026 Testversion: Planet Schritt 2, Raumfahrtlabor mit sechs Forschungen, Raffinerie und Treibstoff (`docs/planet.md`). Wird erst zusammen mit der Supabase-Migration live. Schritt 3 (Startrampe, Satellit) erst nach Lutz' Go.
+- 23.12.2026 Testversion: Planet Schritte 3 bis 5, Startrampe, Satellit, Landefähre, Siedlungen auf neuen Kontinenten, Siedlungsliste (`docs/planet.md`). Wird erst zusammen mit der Supabase-Migration live. Lutz testet alles zusammen.
+- 23.12.2026 Testversion: Planet Schritt 2, Raumfahrtlabor mit sechs Forschungen, Raffinerie und Treibstoff (`docs/planet.md`). Ist live.
 - 23.12.2026 Testversion: Planet Schritt 1, drehbarer Globus mit Steckbrief und 5 Kontinenten aus dem Seed (`docs/planet.md`). Ist live.
 - 23.12.2026 Entwurf Planeten-Steckbrief (`docs/planeten-steckbrief.md`): gemeinsame Beschreibung aller Planeten als Schnittstelle zwischen Planeten-Ebene und Sonnensystem. Noch nicht entschieden, Fragen an Jan und Lutz stehen am Ende der Datei.
 - 23.12.2026 Umbau #48 fertig: Prüfstand, Modul-Ordner `supabase/module/`, Tabelle `regeln`, Kern mit Andockstellen, Werkzeug `werkzeuge/migration_erzeugen.py`, Browser in `src/kern/` und `src/module/`, Doku `docs/architektur.md` (PRs 60–70, Datenbank in Supabase eingespielt)

@@ -312,6 +312,7 @@ CREATE FUNCTION public._ereignisse_abschliessen(p_user uuid, p_zeit double preci
     AS $$
   -- Kern: alle fälligen Ereignisse bis p_zeit abschließen. Neues Modul: eine Zeile ergänzen (Reihenfolge zählt).
 begin
+  perform public._planeten_abschliessen(p_user, p_zeit);  -- zuerst: Der Satellit rechnet mit der bisherigen Stufe der Fernerkundung
   perform public._auftraege_abschliessen(p_user, p_zeit);
   perform public._forschung_abschliessen(p_user, p_zeit);
   perform public._erkundung_abschliessen(p_user, p_zeit);
@@ -457,7 +458,8 @@ CREATE FUNCTION public._naechstes_ereignis(p_user uuid, p_zeit double precision,
     public._ereignis_erkundung(p_user, p_zeit, p_bilanz),
     public._ereignis_kontinent(p_user, p_zeit, p_bilanz),
     public._ereignis_siedlungen(p_user, p_zeit, p_bilanz),
-    public._ereignis_logistik(p_user, p_zeit, p_bilanz))
+    public._ereignis_logistik(p_user, p_zeit, p_bilanz),
+    public._ereignis_planeten(p_user, p_zeit, p_bilanz))
 $$;
 
 CREATE FUNCTION public._ort() RETURNS uuid
@@ -513,6 +515,7 @@ CREATE FUNCTION public._stand_module(p_user uuid) RETURNS jsonb
     || public._stand_siedlungen(p_user)
     || public._stand_logistik(p_user)
     || public._stand_netz(p_user)
+    || public._stand_planeten(p_user)
 $$;
 
 CREATE FUNCTION public._umkreis(p_q integer, p_r integer, p_d integer) RETURNS text[]

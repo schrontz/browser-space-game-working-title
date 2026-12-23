@@ -89,7 +89,8 @@ CREATE FUNCTION public._ring_pruefen(p_ort uuid, p_neue_ringe integer) RETURNS v
 declare alt int := public._ringe_geplant(p_ort); frei int;
 begin
   if p_neue_ringe <= alt then return; end if;
-  frei := (public._kontinent_regel('kacheln_max'))::text::int - public._kacheln_genutzt(public._spieler(p_ort));
+  frei := (public._planet_kapazitaet(public._spieler(p_ort), public._ort_nr(p_ort))->>'kacheln')::int
+    - public._kacheln_genutzt(public._spieler(p_ort), public._ort_nr(p_ort));
   if public._kacheln_bei(p_neue_ringe) - public._kacheln_bei(alt) > frei then
     raise exception 'Der Kachelvorrat des Kontinents reicht nicht (noch % Kacheln frei, % nötig).',
       frei, public._kacheln_bei(p_neue_ringe) - public._kacheln_bei(alt);

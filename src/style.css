@@ -180,6 +180,7 @@ button.mini { min-height: 26px; padding: 2px 8px; font-size: 12px; }
 .k-hoehle button { margin-top: 6px; }
 .t-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 12px; }
 .t-form select, .t-form input { padding: 6px; border-radius: 6px; border: 1px solid var(--rand); background: var(--bg); color: inherit; }
+.steuerung select { padding: 5px 8px; border-radius: 8px; border: 1px solid var(--rand); background: var(--bg); color: inherit; font: inherit; max-width: 11em; }
 .t-form input[name="menge"] { width: 7em; }
 .warnung { color: var(--warn, #e2725b); }
 /* Stromtrassen und Wege */

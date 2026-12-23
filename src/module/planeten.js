@@ -8,7 +8,12 @@ const ZONEN_FARBE = { tropisch: '#3f8a45', trocken: '#c9a25c', 'gemäßigt': '#7
 const PLANET_FARBEN = { meer: '#24508a', kueste: '#3f7fb0', eis: '#e6eef5', gelaende: GELAENDE_FARBE };
 
 // Ändert sich das, hat sich auf dem Planeten etwas getan (Trupp zurück, neue Siedlung)
-const planetKennung = () => ((stand.expedition || {}).berichte || []).map((x) => x.id).join(',') + '|' + (stand.siedlungen || []).length;
+// oder der Satellit ist ein Stück weiter (Schritte von 2 %, damit die Kugel nicht ständig neu gemalt wird)
+const planetKennung = () => kontinentKennung() + '|' + (sat() ? sat().gestartet + ':' + Math.floor(sat().fortschritt * 50) : '');
+const rf = () => stand.raumfahrt || {};
+const sat = () => rf().satellit;
+// Fortschritt jetzt, aus dem letzten Stand hochgerechnet
+const satFortschritt = () => (sat() && sat().gestartet ? Math.min(1, sat().fortschritt + (spielzeitJetzt() - stand.spielzeit) / rf().satellit_dauer) : 0);
 async function ladePlanet() {
   const kennung = planetKennung(), zeit = stand.spielzeit;
   const { data, error } = await db.rpc('spiel_planet');
@@ -35,31 +40,54 @@ function schliessePlanet() {
   $('karte').hidden = false; $('auftraege').hidden = false;
   zeichneAlles();
 }
-const kontinentName = (k) => (k.start ? 'Dein Kontinent' : 'Kontinent ' + (k.nr + 1));
 function zeichnePlanet() {
   if (!planet) return;
   if (!globus) globus = window.Globus.erstelle($('planet'), oeffneVomGlobus);
   globus.zeichne({
     bild: planet.bild, farben: PLANET_FARBEN,
+    wolkenfreiBis: planet.wolkenfrei_bis == null ? -90 : planet.wolkenfrei_bis, satellit: planet.satellit_breite,
     kontinente: planet.kontinente.map((k) => ({
-      nr: k.nr, start: k.start, name: kontinentName(k), farbe: ZONEN_FARBE[k.zone] || '#7d9a62',
+      nr: k.nr, start: k.start, name: kontinentName(k.nr), farbe: ZONEN_FARBE[k.zone] || '#7d9a62',
       breite: k.breite, laenge: k.laenge, radius: k.radius, felder: k.felder, siedlungen: k.siedlungen
     }))
   });
 }
-// Bisher hat nur der Startkontinent eine eigene Karte
-function oeffneVomGlobus(nr) {
-  const k = planet.kontinente.find((x) => x.nr === nr);
-  if (k && k.start) oeffneKontinent();
+function oeffneVomGlobus(nr) { oeffneKontinent(nr); }
+// Landefähre für einen Trupp: Knopf und Kosten, oder was noch fehlt
+function faehreHtml(nr) {
+  const r = rf(), jetzt = spielzeitJetzt(), trupps = (stand.expedition || {}).trupps || [];
+  const unterwegs = trupps.filter((t) => t.nr === nr && t.flug_ende);
+  const bereit = trupps.some((t) => !t.nr && !t.unterwegs && !t.flug_ende && t.fertig <= jetzt);
+  const grund = !r.faehre_frei ? 'Braucht die Forschung Landefähre (Raumfahrtlabor).' : !r.rampe ? 'Braucht eine Startrampe.'
+    : !bereit ? 'Auf deinem Startkontinent ist kein Trupp bereit.' : '';
+  return unterwegs.map((t) => `<p class="leise" data-kflug="${t.id}">Eine Landefähre ist unterwegs · Landung in ${dauer((t.flug_ende - jetzt) / stand.zeitfaktor)}</p>`).join('') +
+    `<button data-faehre="${nr}" ${grund ? 'disabled' : ''}>Trupp mit Landefähre schicken</button>` +
+    `<p class="leise">${grund || `${kostenText(r.faehre_kosten)} · ${dauer(r.faehre_dauer / stand.zeitfaktor)} bis zur Landung. Der Trupp bleibt dort.`}</p>`;
 }
+function satellitHtml() {
+  const r = rf(), s = sat();
+  if (r.rampe === undefined) return '';
+  if (s && !s.gestartet) return `<h3>Satellit</h3><p class="leise">Im Bau · startet in <span data-satbau="1">${dauer((s.fertig - spielzeitJetzt()) / stand.zeitfaktor)}</span></p>`;
+  if (s && satFortschritt() < 1) {
+    return `<h3>Satellit</h3><p class="leise">Tastet den Planeten von Süd nach Nord ab: <span data-satrest="1">${satText()}</span></p>` +
+      `<div class="balken"><i data-satbalken="1" style="width:${(satFortschritt() * 100).toFixed(1)}%"></i></div>`;
+  }
+  if (s) return '<h3>Satellit</h3><p class="leise">Der ganze Planet ist aufgedeckt.</p>';
+  const grund = !r.satellit_frei ? 'Braucht die Forschung Satellitentechnik (Raumfahrtlabor).' : !r.rampe ? 'Braucht eine Startrampe.' : '';
+  return `<h3>Satellit</h3><p class="leise">Deckt den Planeten in ${dauer(r.satellit_dauer / stand.zeitfaktor)} auf. Einer genügt.</p>` +
+    `<button data-satellit="1" ${grund ? 'disabled' : ''}>Satellit bauen und starten</button>` +
+    `<p class="leise">${kostenText(r.satellit_kosten)} · Bauzeit ${dauer(r.satellit_bauzeit / stand.zeitfaktor)}${grund ? '<br>' + grund : ''}</p>`;
+}
+const satText = () => `${Math.floor(satFortschritt() * 100)} % · noch ${dauer((1 - satFortschritt()) * rf().satellit_dauer / stand.zeitfaktor)}`;
 function planetPanel() {
   if (!planet) return '<h2>Planet</h2><p class="leise">Wird geladen …</p>';
   const s = planet.steckbrief, offen = planet.anzahl - planet.kontinente.length;
   return `<h2>Planet</h2><p class="leise">${planet.kontinente.length} von ${planet.anzahl} Kontinenten bekannt.` +
     (offen > 0 ? ` ${offen === 1 ? 'Einer liegt' : offen + ' liegen'} noch unter Wolken.` : '') + '</p>' +
     '<p class="leise">Ziehen dreht den Planeten, Mausrad oder zwei Finger zoomen. Tippe auf einen Kontinent, um seine Karte zu öffnen.</p>' +
-    planet.kontinente.map((k) => `<h3>${kontinentName(k)}</h3><p class="leise">Zone: ${esc(k.zone)} · ${k.felder.filter((f) => f.gelaende).length} von ${k.felder.length} Feldern bekannt</p>` +
-      (k.start ? '<button data-planet-kontinent="1">Karte öffnen</button>' : '')).join('') +
+    satellitHtml() + planet.kontinente.map((k) => `<h3>${kontinentName(k.nr)}</h3><p class="leise">Zone: ${esc(k.zone)} · ${k.felder.filter((f) => f.gelaende).length} von ${k.felder.length} Feldern bekannt` +
+      (k.siedlungen && k.siedlungen.length ? ` · ${k.siedlungen.length === 1 ? '1 Siedlung' : k.siedlungen.length + ' Siedlungen'}` : '') + '</p>' +
+      `<button data-planet-kontinent="${k.nr}">Karte öffnen</button>`).join('') +
     '<h3>Steckbrief</h3><ul class="werte">' + [
       ['Typ', esc(s.typ)], ['Temperatur', `${zahl1(s.temperatur)} °C im Mittel`], ['Luft', `${esc(s.luft)}, ${zahl1(s.druck)} bar`],
       ['Wasser', `${zahl1(s.wasser)} % der Oberfläche`], ['Schwerkraft', `${zahl1(s.schwerkraft)} (Erde = 1)`],
@@ -75,6 +103,17 @@ $('btn-planet').addEventListener('click', () => (ansicht === 'planet' ? schliess
 
 modul({
   name: 'planeten',
-  knoepfe: { planetKontinent: () => oeffneKontinent() },
-  zeichnen: planetAktualisieren
+  knoepfe: {
+    planetKontinent: (b) => oeffneKontinent(+b.dataset.planetKontinent),
+    satellit: () => rufe('spiel_satellit'),
+    faehre: (b) => rufe('spiel_faehre', { p_nr: +b.dataset.faehre })
+  },
+  zeichnen: planetAktualisieren,
+  faellig: () => !!sat() && !sat().gestartet && sat().fertig <= spielzeitJetzt(),
+  ticken: () => {
+    if (!sat() || ansicht !== 'planet') return;
+    document.querySelectorAll('[data-satbau]').forEach((el) => (el.textContent = dauer((sat().fertig - spielzeitJetzt()) / stand.zeitfaktor)));
+    document.querySelectorAll('[data-satrest]').forEach((el) => (el.textContent = satText()));
+    document.querySelectorAll('[data-satbalken]').forEach((el) => (el.style.width = (satFortschritt() * 100).toFixed(1) + '%'));
+  }
 });

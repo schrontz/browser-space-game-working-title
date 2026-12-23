@@ -73,7 +73,7 @@ Dabei beachten:
 - **Speichern nur, was Spieler verändern.** Was sich aus dem Seed ausrechnen lässt, möglichst nicht zusätzlich speichern (die Tabelle `vorkommen` ist die bestehende Ausnahme).
 - **Bestehende Welten nicht verschieben.** Ändert sich eine Berechnung, bekommt sie eine neue `generator_version`, und alte Orte rechnen mit ihrer alten weiter.
 - **Der Seed bleibt auf dem Server.** Nicht an den Browser schicken, sonst lassen sich unerkundete Kacheln ausrechnen.
-- **Datenbank-Funktionen immer aus der jüngsten Migration kopieren**, in der sie vorkommen. Git meldet es nicht, wenn eine neue Migration eine ältere Fassung zurückbringt. `_vorkommen_verteilen` und `_gehalt` stehen aktuell in der Seed-Migration.
+- **Aktueller Stand jeder Datenbank-Funktion steht in `supabase/module/<thema>/`** (Anleitung: `supabase/module/LIESMICH.md`). Bei einer Änderung die Modul-Datei anpassen und die geänderte Funktion von dort in die neue Migration kopieren, nicht aus einer älteren Migration. `tests/module_pruefen.sh` (läuft bei jedem PR) meldet, wenn beides nicht zusammenpasst.
 - **Noch offen, bitte erst mit Jan und Lutz klären:** wie Planeten und Kontinente aussehen, ein gemeinsames Universum oder mehrere Runden, mehrere Siedlungen pro Spieler.
 
 ### Ordnerstruktur

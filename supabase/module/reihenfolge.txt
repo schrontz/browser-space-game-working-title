@@ -1,0 +1,9 @@
+kern
+gebaeude
+welt
+forschung
+erkundung
+kontinent
+siedlungen
+logistik
+netz

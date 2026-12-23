@@ -26,5 +26,9 @@ jobs:
       PGPASSWORD: postgres
     steps:
       - uses: actions/checkout@v4
-      - name: Spielablauf durchspielen und vergleichen
+      - name: Modul-Dateien und Migrationen vergleichen
+        run: tests/module_pruefen.sh
+      - name: Spielablauf durchspielen und vergleichen (aus den Migrationen)
         run: tests/pruefstand/pruefen.sh
+      - name: Spielablauf durchspielen und vergleichen (aus den Modul-Dateien)
+        run: tests/pruefstand/pruefen.sh --aus-modulen

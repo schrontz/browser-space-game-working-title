@@ -58,6 +58,8 @@ Abstimmung läuft per Videocall oder Chat – Entscheidungen von dort landen in 
 - **Starten zum Testen:** [z. B. `index.html` im Browser öffnen – noch festlegen]
 - **Cache:** Bei jeder Änderung an Dateien in `src/` die Versionsnummer `?v=…` in `index.html` hochzählen (alle Stellen gleich). Sonst sehen Spieler bis zu 10 Minuten lang eine Mischung aus alten und neuen Dateien.
 
+- **Prüfstand:** `tests/pruefstand/` spielt bei jedem Pull Request einen festen Spielablauf durch und vergleicht alle Zahlen mit `soll.json` (Anleitung: `tests/pruefstand/LIESMICH.md`). Ändert ein PR absichtlich Zahlen, Sollwerte mit `--soll-neu` neu schreiben und im PR begründen. Während des Umbaus nach #48 muss er unverändert grün bleiben.
+
 ### Weltgestaltung per Seed
 
 Alles, was zur Welt gehört (Vorkommen, Gehalt, später Gelände, Kontinente, Planeten, Sonnensysteme), wird aus einem **Seed** berechnet: gleicher Seed = immer dieselbe Welt (Wunsch von Jan, 22.12.2026, Hintergrund in Issue #49). Die Bausteine liegen in `supabase/migrations/20261222100000_welt_seed.sql`:

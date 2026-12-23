@@ -11,9 +11,7 @@ Wer arbeitet gerade woran? (Verhindert, dass zwei Claudes dieselben Dateien anfa
 
 | Wer | Was | Branch | Betroffene Dateien |
 |-----|-----|--------|--------------------|
-| Lutz (Claude) | Testversion für Montag | `claude/project-thread-s4x87l` | `index.html`, `src/`, `supabase/`, `docs/testversion.md` |
-| Jan (Claude) | #44 Isometrische Kartenansicht (Prototyp) | `claude/project-thread-k0jpof` | `src/karte.js` (neu), Karten-Teil in `src/spiel.js`, `src/style.css`, `index.html` |
-| Jan (Claude) | #49 Welt aus Seed: Fundament fertig (PR offen). Gebäude und Vorkommen an den Ort hängen ist noch nicht begonnen, erst mit Lutz absprechen | `claude/project-thread-m6d3tt` | `supabase/migrations/20261222100000_welt_seed.sql` (Funktionen `_vorkommen_verteilen`, `_gehalt`), `CLAUDE.md` |
+| Jan (Claude) | #48 Umbau der Spiellogik in Module, Schritt 1: Prüfstand. Bis Schritt 4 fertig ist, bitte keine Datenbank-Funktionen ändern (Absprache Jan und Lutz, 23.12.2026) | `claude/project-thread-jm07jf` | `tests/pruefstand/`, `.github/workflows/pruefstand.yml` |
 
 ## Als Nächstes
 
@@ -32,6 +30,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 |-------|--------------|-------|
 | 16.12.2026 | Repo auf GitHub als gemeinsame Basis | Beide Claudes greifen auf denselben Stand zu |
 | 21.12.2026 | Karte isometrisch mit three.js (Prototyp, Klötzchen), drehbar und zoombar | Jan wünscht Ansicht wie Age of Empires; three.js kann frei drehen, 2D-Bibliotheken nicht ohne Aufwand |
+| 23.12.2026 | Spiellogik wird in einen Kern und Module umgebaut (#48), abgesichert durch einen Prüfstand (Jan und Lutz) | Bisher kopiert fast jedes Feature Bilanz, Fortschreiben und Stand komplett; das wird unübersichtlich und kann Änderungen still überschreiben |
 | 22.12.2026 | Weltgestaltung läuft über Seeds statt `random()` (Jan) | Welt ist reproduzierbar, braucht kaum Speicher und lässt sich später um Planeten usw. erweitern. Regeln in `CLAUDE.md` |
 
 ## Bekannte Probleme

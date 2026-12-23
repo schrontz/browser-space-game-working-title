@@ -109,7 +109,7 @@ CREATE FUNCTION public._siedlungen(p_spieler uuid) RETURNS uuid[]
 $$;
 
 CREATE FUNCTION public._siedlungsplatz(p_seed text, p_x integer, p_y integer) RETURNS boolean
-    LANGUAGE sql IMMUTABLE
+    LANGUAGE sql STABLE
     SET search_path TO ''
     AS $$
   select (p_x <> 0 or p_y <> 0)

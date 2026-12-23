@@ -2,6 +2,7 @@ kern
 gebaeude
 welt
 forschung
+umwelt
 erkundung
 kontinent
 siedlungen

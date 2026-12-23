@@ -27,7 +27,7 @@ CREATE FUNCTION public._erkundung_dauer(p_user uuid, p_q integer, p_r integer) R
 $$;
 
 CREATE FUNCTION public._erkundung_kosten(p_q integer, p_r integer) RETURNS jsonb
-    LANGUAGE sql IMMUTABLE
+    LANGUAGE sql STABLE
     SET search_path TO ''
     AS $$
   select jsonb_build_object(

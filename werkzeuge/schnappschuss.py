@@ -4,7 +4,8 @@ Einmalig für den Umbau (#48, Schritt 2) gedacht und zum Nachvollziehen im Repo:
 Migrationen gebaut, mit pg_dump ausgelesen und jedes Objekt (Tabelle, Funktion, Regel …) dem Modul zugeordnet,
 zu dem es gehört. Aufruf (Datenbank aus allen Migrationen gebaut):
   pg_dump -s -n public --no-owner > schema.sql
-  pg_dump --data-only -t public.gebaeude_typen -t public.forschung_typen --column-inserts --no-owner > daten.sql
+  pg_dump --data-only -t public.gebaeude_typen -t public.forschung_typen -t public.regeln --column-inserts \
+    --no-owner > daten.sql
   python3 werkzeuge/schnappschuss.py schema.sql daten.sql
 """
 import re
@@ -15,10 +16,10 @@ from pathlib import Path
 ZIEL = Path("supabase/module")
 
 # Reihenfolge = Ladereihenfolge (Fremdschlüssel zeigen nur auf frühere Module)
-MODULE = ["kern", "gebaeude", "welt", "forschung", "erkundung", "kontinent", "siedlungen", "logistik", "netz"]
+MODULE = ["kern", "gebaeude", "welt", "forschung", "umwelt", "erkundung", "kontinent", "siedlungen", "logistik", "netz"]
 
 TABELLEN = {
-    "spielstaende": "kern",
+    "spielstaende": "kern", "regeln": "kern",
     "gebaeude_typen": "gebaeude", "gebaeude": "gebaeude", "bauauftraege": "gebaeude",
     "orte": "welt", "vorkommen": "welt",
     "forschung_typen": "forschung", "forschungen": "forschung", "forschungsauftraege": "forschung",
@@ -68,10 +69,10 @@ def bloecke(text):
         j = i + 2
         inhalt = []
         while j < len(zeilen) and not (zeilen[j] == "--" and j + 1 < len(zeilen) and KOPF.match(zeilen[j + 1])):
-            if not zeilen[j].startswith("\\"):
+            if not zeilen[j].startswith("\\") and "PostgreSQL database dump complete" not in zeilen[j]:
                 inhalt.append(zeilen[j])
             j += 1
-        yield m["name"], m["typ"], "\n".join(inhalt).strip()
+        yield m["name"], m["typ"], "\n".join(inhalt).strip().rstrip("-").strip()
         i = j
 
 
@@ -96,7 +97,16 @@ def main():
     for quelle in sys.argv[1:]:
         for name, typ, sql in bloecke(Path(quelle).read_text(encoding="utf-8")):
             modul, art = zuordnen(name, typ, sql)
-            if modul:
+            if typ == "TABLE DATA" and name == "regeln":
+                # Spielwerte: jede Zeile in das Modul, das in der Spalte modul steht
+                regeln = defaultdict(list)
+                for zeile in sql.splitlines():
+                    m = re.search(r"VALUES \('[^']*', '[^']*', '([^']*)'", zeile)
+                    if m:
+                        regeln[m.group(1)].append(zeile)
+                for regel_modul, z in regeln.items():
+                    dateien[(regel_modul, "daten")].append("-- Spielwerte (Tabelle regeln)\n" + "\n".join(z))
+            elif modul:
                 dateien[(modul, art)].append(sql)
 
     titel = {"tabellen": "Tabellen, Schlüssel, Indizes und Zugriffsregeln",

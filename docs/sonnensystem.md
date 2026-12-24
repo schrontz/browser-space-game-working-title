@@ -41,11 +41,33 @@ entfernte schwer zu finden sind. Die Anzahlen oben sind deshalb Spielwerte mit u
 
 ### In welchem System startet man?
 
-❓ Der Seed würfelt für jeden Spieler eine **orange, gelbe oder gelbweiße** Sonne. Rote Zwerge gibt es nicht am Start,
+Die Spieler starten unter **verschiedenen Sonnen** (Lutz, 24.12.2026, mit Jan abzustimmen). ❓ Der Seed würfelt dafür
+eine orange, gelbe oder gelbweiße Sonne. Rote Zwerge gibt es nicht am Start,
 weil der Steckbrief dort ein Strahlungsproblem vorsieht.
 
 Fair bleibt es trotzdem: Die Heimat liegt immer genau dort, wo sie so viel Licht bekommt wie die Erde. Alle
 Heimatwerte bleiben 1, und am heutigen Spiel ändert sich keine Zahl.
+
+### Wie viele Sonnensysteme darf es geben?
+
+Lutz möchte eine **Obergrenze**: Geht das Spiel online und melden sich viele Spieler an, soll es nicht plötzlich zu viele
+Sonnensysteme geben. Ist die Grenze erreicht, kommen neue Spieler zum Beispiel in schon bewohnte Systeme.
+**Das ist eine offene Frage für Jan und Lutz**, auch weil bisher jeder Spieler ein eigenes Startsystem haben sollte.
+
+Speicherplatz ist dabei kaum das Problem, weil sich ein System aus seinem Seed berechnen lässt. Wichtiger ist, dass das
+Universum nicht leer wirkt und Spieler einander finden.
+
+❓ Möglichkeiten, die sich auch kombinieren lassen:
+
+| Möglichkeit | Dafür | Dagegen |
+|---|---|---|
+| **Obergrenze, danach teilen** (Lutz) | Jeder startet zuerst für sich, später wird es belebter | Frühe und späte Spieler starten verschieden |
+| **Sektoren öffnen:** Erst wenn ein Sektor voll ist, öffnet der nächste | Nachbarn sind nah, das Universum wächst mit | Die Gesamtzahl wächst weiter |
+| **Inaktive freigeben:** Systeme lange inaktiver Spieler werden wieder frei | Keine verlassenen Systeme | Wer zurückkommt, hat seinen Platz verloren |
+| **Von Anfang an teilen:** mehrere Spieler je System | Gleich für alle, sofort Nachbarn | Kein eigenes Startsystem mehr |
+
+❓ Wenn sich Spieler ein System teilen, können ihre Heimatplaneten auf derselben Bahn liegen, nur weit voneinander
+entfernt. Dann bekommen alle gleich viel Licht, und der Start bleibt fair. In echt ist das theoretisch möglich.
 
 ## Schritt 2: Die Umlaufbahnen
 
@@ -119,13 +141,41 @@ Mit 14 Tagen pro Heimatjahr folgt die Umlaufzeit direkt aus dem Abstand: **14 Ta
   Jahre sind fairer und einfacher, und die Verhältnisse innerhalb eines Systems bleiben echt.
 - Bei Roten Zwergen wären echte Jahre viel kürzer. Ob wir das später zeigen, bleibt offen.
 
-**Vorschläge zu Jans drei offenen Fragen** ❓:
+**Zu Jans drei offenen Fragen:**
 
-1. **14 Tage:** passt gut. Innere Planeten sieht man von Tag zu Tag wandern, den Mars-Nachbarn von Woche zu Woche.
-2. **Umläufe länger als ein echtes Jahr:** erlauben. Etwa die Hälfte der gewürfelten Systeme hat so einen Planeten.
-   Er steht dann fast still, so wie Neptun für uns. Wer das nicht möchte, setzt die Grenze auf 9 statt 30
-   Heimatabstände, dann fällt die Randzone weg.
-3. **Startstellung:** bei jedem Spieler anders, aus dem Seed.
+1. **14 Tage pro Heimatjahr:** passt für Lutz (24.12.2026).
+2. **Umläufe länger als ein echtes Jahr:** für Lutz in Ordnung, solange sie keine Probleme oder Extreme verursachen.
+   Nachgerechnet im nächsten Abschnitt.
+3. **Startstellung:** noch offen. Gemeint ist, wo die Planeten auf ihren Bahnen stehen, wenn ein Spieler anfängt.
+   ❓ Vorschlag: bei jedem Spieler anders, aus dem Seed.
+
+### Machen lange Umläufe Probleme?
+
+**Auf dem Planeten selbst: nein.** Licht, Temperatur und Solarstrom hängen vom Abstand ab, nicht von der Umlaufzeit.
+Die Bahnen sind Kreise, also bleiben die Werte immer gleich. Bauzeiten und Förderung laufen überall normal weiter.
+Jahreszeiten gibt es in diesem Entwurf nicht.
+
+**Zwischen Heimat und Planet: nein.** Die Heimat überholt die langsamen Planeten etwa alle 14 bis 15 Tage:
+
+| Planet wie | Ein Umlauf | Entfernung zur Heimat | Am nächsten alle |
+|---|---|---|---|
+| Mars | 26 Tage | 0,5 bis 2,5 | 30 Tage |
+| Jupiter | 5,5 Monate | 4,2 bis 6,2 | 15 Tage |
+| Saturn | gut 1 Jahr | 8,5 bis 10,5 | 14,5 Tage |
+| Neptun | gut 6 Jahre | 29 bis 31 | 14 Tage |
+
+Je weiter außen, desto weniger ändert sich die Entfernung. Beim Mars macht die Stellung fast das Fünffache aus, bei
+Neptun nur 7 %.
+
+**Zwei Dinge für das Gespräch über Raumfahrt:**
+
+- Nicht die Umlaufzeit ist extrem, sondern die **Entfernung**: Neptun ist fast 60-mal so weit weg wie der Mars, wenn
+  dieser am nächsten steht.
+- Zwei äußere Planeten können **jahrelang** weit auseinanderstehen. Bei Uranus und Neptun dauert es über 6 Jahre, bis sie
+  sich wieder nahekommen. Das zählt nur, wenn man direkt zwischen ihnen fliegt.
+
+❓ Sollte das stören, setzt man die äußerste Bahn von 30 auf 9 Heimatabstände. Dann dauert kein Umlauf länger als etwa ein
+Jahr, aber die Randzone fällt weg.
 
 ## Besonderheiten für später
 
@@ -162,7 +212,9 @@ Claude hat die Regeln mit 20.000 zufälligen Systemen je Sonne durchgerechnet:
 
 **Für Jan und Lutz:**
 
-- [ ] Passen die vier Sonnen, und starten Spieler unter verschiedenen Sonnen?
+- [ ] Jan: Passen die vier Sonnen und der Start unter verschiedenen Sonnen? Lutz findet beides gut.
+- [ ] Obergrenze für Sonnensysteme: Wie viele, und was passiert danach?
+- [ ] Stehen die Planeten am Anfang bei jedem Spieler anders?
 - [ ] Passen Anzahl der Planeten und Mindestbedingungen für Startsysteme?
 - [ ] Eisriesen als kleine Gasriesen, oder als zehnter Typ?
 - [ ] Zählen Monde mit? Vorschlag: vorerst nicht, sie kommen mit dem Gasriesen dazu (wie im Steckbrief).

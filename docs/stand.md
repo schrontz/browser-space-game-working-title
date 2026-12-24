@@ -3,7 +3,7 @@
 > Die wichtigste Datei für jede neue Session. Am Ende jeder Session aktualisieren.
 > Kurz halten: Stichpunkte, keine Romane. Erledigtes wandert nach einer Weile ins Archiv unten.
 
-**Zuletzt aktualisiert:** 24.12.2026 von Lutz' Claude (Bodentexturen für Kacheln, Kontinent und Planet)
+**Zuletzt aktualisiert:** 24.12.2026 von Lutz' Claude (Entwurf Sonnensystem)
 
 ## In Arbeit
 
@@ -41,6 +41,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 
 ## Erledigt
 
+- 24.12.2026 Entwurf Sonnensystem (`docs/sonnensystem.md`): Sonnentypen, Zonen, Planetentypen und Umlaufzeiten. Noch nicht entschieden, Fragen an Jan und Lutz stehen am Ende der Datei.
 - 24.12.2026 Testversion: Grafik schneller gemacht (Wechsel zwischen Siedlung, Kontinent und Planet, Neuzeichnen) und Ersatzbild gegen die dunkle Planetenkugel (Rückmeldung von Lutz). Nur Browser, keine Migration.
 - 24.12.2026 Testversion: Vorkommen am Boden sichtbar, in der Siedlung und auf dem Kontinent (Wunsch von Lutz, `docs/testversion.md` Punkt 43). Nur Browser, keine Migration.
 - 24.12.2026 Testversion: Bodentexturen für Kacheln, Kontinent und Planet, unerkundete Felder im Schatten (Go von Lutz, nach Jans Entwurf, `docs/testversion.md` Punkt 42). Nur Browser, keine Migration.

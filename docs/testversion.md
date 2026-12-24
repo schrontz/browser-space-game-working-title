@@ -294,3 +294,18 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     - Gesperrte Gebäude im Baumenü bleiben wie bisher ausgegraut sichtbar.
     - Oben in der Leiste stehen nur Rohstoffe, die schon in der Produktion sind (Wunsch von Lutz, 24.12.2026). ❓ Außerdem
       alles, wovon man etwas besitzt, und was ein fertiges Gebäude oder die Bewohner verbrauchen, damit man einen Mangel sieht.
+41. **Wege und Trassen im neuen Aussehen** (Wunsch und Go von Lutz, 24.12.2026, Stil nach Jans Vorlage „Planetenoberflächen“). Nur Browser,
+    keine Migration, keine Spielregel und keine Kosten geändert. Code: `src/netzbau.js`.
+    - Weg = Platten mit Bodenlichtern, Straße = Fahrbahn mit Lichtkanten, Magnetbahn = leuchtende Schiene mit Spulenbögen. Wege verbinden
+      sich mit Nachbarwegen und bekommen eine Zufahrt zu Gebäuden daneben. Hochspannung hat höhere Masten und zwei Leitungen.
+    - Trassen sind bewusst klein und gedämpft (Wunsch von Lutz, 24.12.2026) und leuchten nur im Modus „Stromtrassen und Wege“ voll. Liegen sie
+      flächig nebeneinander, wird jeder Mast nur einmal angeschlossen gezeichnet statt mit allen Nachbarn. Das ist nur Optik.
+    - Licht an = angeschlossen, Licht aus = nicht angeschlossen (Wege ohne Bonus, Trassen ohne Strom).
+    - Das Aussehen folgt aus Steckbrief und Klimazone: arktisch mit Heizstreifen, Füßen und Isolierscheiben, trocken sandfarben mit
+      Sonnensegeln, tropisch grünlich und angehoben. Der Startkontinent ist gemäßigt.
+    - Schon vorbereitet, im Spiel erst mit anderen Planeten zu sehen: Röhren über den Wegen ohne atembare Luft, geschützte Leitungen
+      bei Hitze und hohem Druck, Schwimmkörper auf Ozeanwelten, Schwebetechnik auf Gasriesen.
+    - ❓ Annahmen von Claude: alle Farben und Bauteile, und um wie viel Grad sich die Zonen fürs Aussehen unterscheiden
+      (tropisch +13, trocken +17, arktisch −35).
+    - Vorschau aller Varianten ohne Anmeldung: `werkzeuge/vorschau-netz.html`
+      (https://schrontz.github.io/browser-space-game-working-title/werkzeuge/vorschau-netz.html).

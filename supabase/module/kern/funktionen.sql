@@ -516,6 +516,7 @@ CREATE FUNCTION public._stand_module(p_user uuid) RETURNS jsonb
     || public._stand_logistik(p_user)
     || public._stand_netz(p_user)
     || public._stand_planeten(p_user)
+    || public._stand_sonnensystem(p_user)
 $$;
 
 CREATE FUNCTION public._umkreis(p_q integer, p_r integer, p_d integer) RETURNS text[]

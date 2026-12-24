@@ -1,4 +1,4 @@
-// Modul ansichten: Neue Spieler sehen am Anfang nur ihre Siedlung. Forschung, Umwelt, Kontinent, Planet und
+// Modul ansichten: Neue Spieler sehen am Anfang nur ihre Siedlung. Forschung, Umwelt, Kontinent, Planet, Sonnensystem und
 // Transporte erscheinen erst, wenn man etwas damit anfangen kann, jeweils mit einem Hinweis „Neu: …“.
 // Das ist reine Anzeige: Was man bauen und tun darf, prüft weiterhin die Datenbank.
 'use strict';
@@ -38,6 +38,11 @@ const ANSICHTEN = {
     name: 'Planet', knopf: 'btn-planet', text: 'Du kannst jetzt ein Raumfahrtlabor bauen. Schau dir deinen Planeten an.',
     offen: () => gebaeudeErreicht('raumfahrtlabor'),
     zeigen: () => oeffnePlanet(), schliessen: () => schliessePlanet()
+  },
+  sonnensystem: {
+    name: 'Sonnensystem', knopf: 'btn-sonnensystem', text: 'Dein Satellit ist in der Umlaufbahn. Von dort siehst du die Sonne und die anderen Planeten.',
+    offen: () => !!(stand.sonnensystem || {}).sichtbar,
+    zeigen: () => oeffneSystem(), schliessen: () => schliesseSystem()
   },
   transporte: {
     name: 'Transporte', knopf: 'btn-transporte', text: 'Du hast zwei Siedlungen auf einem Kontinent und kannst Rohstoffe zwischen ihnen verschicken.',

@@ -23,7 +23,7 @@ async function oeffneKontinent(nr = 0) {
   if (nr !== kNr) kontinent = null;
   kNr = nr;
   ansicht = 'kontinent'; kFeld = null; netzModus = null;
-  verstecktPlanet();
+  verstecktPlanet(); verstecktSystem();
   $('kontinent').hidden = false; $('karte').hidden = true; $('auftraege').hidden = true;
   $('btn-kontinent').textContent = 'Siedlung';
   zeichnePanel();

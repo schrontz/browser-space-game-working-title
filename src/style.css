@@ -222,3 +222,10 @@ button.mini { min-height: 26px; padding: 2px 8px; font-size: 12px; }
 /* Stromtrassen und Wege */
 .schild.ohne-strom b, .schild.ohne-strom small { color: var(--rot); }
 .umschalter.netz-art { flex-wrap: wrap; }
+
+/* Sonnensystem: Namen unter den Planeten und Liste in der Seitenleiste */
+.system-schild { background: #0b1020a6; padding: 1px 5px; }
+.system-schild.heimat b { color: #8fdca8; }
+.system-schild.gewaehlt { outline: 1px solid var(--akzent); }
+.system-liste { display: grid; gap: 6px; }
+.system-liste button { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; text-align: left; }

@@ -1,6 +1,7 @@
-# Das Sonnensystem (Entwurf)
+# Das Sonnensystem
 
-> Stand 24.12.2026. Lutz' Vorschlag, mit Jan abzustimmen. **Noch nichts davon ist entschieden oder gebaut.**
+> Stand 24.12.2026. **Gebaut nach dem Go von Lutz (24.12.2026), aber nur zum Ansehen.** Raumfahrt und das Besiedeln
+> anderer Planeten sind nicht enthalten. Alle Werte lassen sich weiter ändern, siehe „Technik in Kürze“.
 > Ohne Markierung = von Lutz so gewünscht. Mit ❓ = Annahme von Claude, noch nicht besprochen.
 > Baut auf Jans Planeten-Steckbrief (`docs/planeten-steckbrief.md`) und auf Jans Zeitkonzept auf (14 Tage pro
 > Heimatjahr, ebenfalls noch ein Vorschlag). Gehört zu #39 (Welt und Weltraum) und #49 (Welt per Seed).
@@ -119,7 +120,11 @@ wirklich dieser Typ herauskommt.
 
 ## Umlaufzeiten nach Jans Zeitkonzept
 
-Mit 14 Tagen pro Heimatjahr folgt die Umlaufzeit direkt aus dem Abstand: **14 Tage × Abstand^1,5** (Keplers Gesetz).
+Kein Umlauf soll länger als 1 bis 3 Monate echte Zeit dauern (Wunsch von Lutz, 24.12.2026). Lutz ist
+mit dieser Lösung einverstanden, Jans Meinung fehlt noch. Es sind zwei Formeln, die beim doppelten Heimatabstand nahtlos ineinander übergehen:
+
+- **Bis zum doppelten Heimatabstand** gilt Jans Formel unverändert: **14 Tage × Abstand^1,5** (Keplers Gesetz).
+- **Weiter außen** wächst die Umlaufzeit langsamer: **39,6 Tage × (Abstand ÷ 2)^0,3**.
 
 | Abstand | Beispiel bei uns | Ein Umlauf in echter Zeit |
 |---|---|---|
@@ -128,36 +133,45 @@ Mit 14 Tagen pro Heimatjahr folgt die Umlaufzeit direkt aus dem Abstand: **14 Ta
 | 0,72 | Venus | 8,6 Tage |
 | 1 | Heimat | 14 Tage |
 | 1,52 | Mars | 26 Tage |
-| 5,2 | Jupiter | 5,5 Monate |
-| 9,5 | Saturn | gut 1 Jahr |
-| 30 | Neptun | gut 6 Jahre |
+| 2 | Grenze zwischen den Formeln | 40 Tage |
+| 5,2 | Jupiter | 53 Tage |
+| 9,5 | Saturn | 63 Tage |
+| 19,2 | Uranus | 78 Tage |
+| 30 | Neptun, weiteste mögliche Bahn | 89 Tage |
+
+**Was davon echt ist:** Innen stimmen die Verhältnisse genau. Außen bleibt die Reihenfolge echt, jeder Planet weiter
+draußen braucht länger. Die äußeren Planeten sind im Spiel aber viel schneller als in Wirklichkeit: Neptun bräuchte
+nach Keplers Gesetz gut 6 Jahre statt 89 Tage.
+
+**Warum nicht eine einzige flachere Formel?** 14 Tage × Wurzel aus dem Abstand bliebe auch unter 3 Monaten. Dann wären
+Heimat und Mars aber fast gleich schnell und kämen sich nur etwa alle 74 statt alle 30 Tage nahe.
 
 - ❓ **Das Heimatjahr dauert bei jeder Startsonne 14 Tage.** In echt wäre es bei einer kleineren Sonne kürzer. Gleiche
-  Jahre sind fairer und einfacher, und die Verhältnisse innerhalb eines Systems bleiben echt.
+  Jahre sind fairer und einfacher.
 - Bei Roten Zwergen wären echte Jahre viel kürzer. Ob wir das später zeigen, bleibt offen.
 
 **Zu Jans drei offenen Fragen:**
 
 1. **14 Tage pro Heimatjahr:** passt für Lutz (24.12.2026).
-2. **Umläufe länger als ein echtes Jahr:** für Lutz in Ordnung (24.12.2026). Warum sie keine Probleme machen, steht im
-   nächsten Abschnitt.
+2. **Umläufe länger als ein echtes Jahr:** gibt es nicht mehr, der längste dauert 89 Tage (siehe oben).
 3. **Startstellung:** zufällig (Lutz, 24.12.2026). Der Seed würfelt für jeden Spieler, wo die Planeten am Anfang auf
    ihren Bahnen stehen. Das macht am Anfang keinen Unterschied, weil es bis zur Raumfahrt eine Weile dauert.
 
-### Machen lange Umläufe Probleme?
+### Was bedeuten die Umläufe fürs Spiel?
 
-**Auf dem Planeten selbst: nein.** Licht, Temperatur und Solarstrom hängen vom Abstand ab, nicht von der Umlaufzeit.
+**Auf dem Planeten selbst: nichts.** Licht, Temperatur und Solarstrom hängen vom Abstand ab, nicht von der Umlaufzeit.
 Die Bahnen sind Kreise, also bleiben die Werte immer gleich. Bauzeiten und Förderung laufen überall normal weiter.
-Jahreszeiten gibt es in diesem Entwurf nicht.
+Jahreszeiten gibt es nicht.
 
-**Zwischen Heimat und Planet: nein.** Die Heimat überholt die langsamen Planeten etwa alle 14 bis 15 Tage:
+**Zwischen Heimat und Planet:** Die Heimat überholt die äußeren Planeten regelmäßig, in allen möglichen Startsystemen
+spätestens nach 35 Tagen:
 
 | Planet wie | Ein Umlauf | Entfernung zur Heimat | Am nächsten alle |
 |---|---|---|---|
 | Mars | 26 Tage | 0,5 bis 2,5 | 30 Tage |
-| Jupiter | 5,5 Monate | 4,2 bis 6,2 | 15 Tage |
-| Saturn | gut 1 Jahr | 8,5 bis 10,5 | 14,5 Tage |
-| Neptun | gut 6 Jahre | 29 bis 31 | 14 Tage |
+| Jupiter | 53 Tage | 4,2 bis 6,2 | 19 Tage |
+| Saturn | 63 Tage | 8,5 bis 10,5 | 18 Tage |
+| Neptun | 89 Tage | 29 bis 31 | 17 Tage |
 
 Je weiter außen, desto weniger ändert sich die Entfernung. Beim Mars macht die Stellung fast das Fünffache aus, bei
 Neptun nur 7 %.
@@ -166,11 +180,8 @@ Neptun nur 7 %.
 
 - Nicht die Umlaufzeit ist extrem, sondern die **Entfernung**: Neptun ist fast 60-mal so weit weg wie der Mars, wenn
   dieser am nächsten steht.
-- Zwei äußere Planeten können **jahrelang** weit auseinanderstehen. Bei Uranus und Neptun dauert es über 6 Jahre, bis sie
+- Zwei äußere Planeten können **lange** weit auseinanderstehen. Bei Uranus und Neptun dauert es rund 1,7 Jahre, bis sie
   sich wieder nahekommen. Das zählt nur, wenn man direkt zwischen ihnen fliegt.
-
-❓ Sollte das stören, setzt man die äußerste Bahn von 30 auf 9 Heimatabstände. Dann dauert kein Umlauf länger als etwa ein
-Jahr, aber die Randzone fällt weg.
 
 ## Besonderheiten für später
 
@@ -187,21 +198,39 @@ Jahr, aber die Randzone fällt weg.
 
 ## Geprüft
 
-Claude hat die Regeln mit 20.000 zufälligen Systemen je Sonne durchgerechnet:
+Claude hat die Regeln vorab mit 20.000 zufälligen Systemen je Sonne durchgerechnet und danach 1.500 Startsysteme aus der
+fertigen Datenbank geprüft. Alle 1.500 erfüllen die Mindestbedingungen, der längste Umlauf dauert 89,2 Tage.
 
 - Ein Startsystem mit allen Mindestbedingungen ist im Schnitt nach 3 bis 5 Versuchen gefunden, im schlechtesten Fall nach 34.
 - Die gewürfelten Werte ergeben mit Jans Regelliste den gewünschten Typ, mit einer Ausnahme: Sehr heiße Treibhauswelten
-  mit starkem Treibhauseffekt zählen als Lavawelt (über 700 °C). Der Generator muss den Treibhauseffekt dort begrenzen.
+  mit starkem Treibhauseffekt zählen als Lavawelt (über 700 °C). Der Generator begrenzt den Treibhauseffekt dort deshalb auf 690 °C.
 - **Lücke im Steckbrief:** Uranus und Neptun gelten als „Eisriesen“. Mit Material „Eis“ macht die Regelliste daraus eine
-  Eiswelt, auf der man landen könnte. ❓ Vorschlag: Sie bekommen das Material „Gas“ und sind kleine Gasriesen. Dann
+  Eiswelt, auf der man landen könnte. ❓ So gebaut: Sie bekommen das Material „Gas“ und sind kleine Gasriesen. Damit
   bleibt es bei neun Typen.
+
+## So sieht es im Spiel aus
+
+- ❓ Der Knopf „Sonnensystem“ erscheint, sobald der eigene Satellit in der Umlaufbahn ist.
+- Man sieht Sonne, Umlaufbahnen, Lebenszone und alle Planeten dort, wo sie gerade stehen. Die Ansicht lässt sich drehen
+  und zoomen und funktioniert in beiden Grafikstufen.
+- Ein Klick auf einen Planeten zeigt Typ, Zone, Umlaufzeit, Entfernung zur Heimat, die nächste Annäherung und den Steckbrief.
+- „Zeitraffer ansehen“ lässt die Planeten zum Ausprobieren mit 2 Tagen pro Sekunde weiterziehen. Das Spiel selbst läuft
+  dabei normal weiter.
+- Abstände und Größen sind für die Übersicht gestaucht. Die Zahlen daneben sind die echten Spielwerte.
 
 ## Technik in Kürze
 
-- Neues Modul `sonnensystem`. Sonne, Bahnen und Typen kommen aus dem Seed, die Heimat behält ihren heutigen Seed.
-- Bestehende Spielstände bekommen ihr System nachträglich dazu, ihr Planet ändert sich nicht.
-- Alle Zahlen aus diesem Dokument kommen in die Tabelle `regeln`.
-- Das System ist ein eigener Datenbank-Eintrag und gehört nicht fest zu einem Spieler (Vorschlag aus Jans Steckbrief).
+- Modul `sonnensystem` in der Datenbank, im Browser `src/module/sonnensystem.js` und `src/sonnensystem.js`.
+- Sonne, Bahnen und Typen kommen aus einem eigenen Seed. Die Heimat behält ihren heutigen Seed.
+- Bestehende Spielstände bekommen ihr System beim ersten Laden dazu, ihr Planet ändert sich nicht.
+- Das System ist ein eigener Datenbank-Eintrag (`sonnensysteme`), ein Spieler wird ihm nur zugeordnet (`system_spieler`).
+  So können sich später mehrere Spieler ein System teilen. Galaxie, Freigeben und Notbremse sind noch nicht gebaut.
+- Alle Zahlen stehen in der Tabelle `regeln` (Bereich `sonnensystem`).
+
+**Umlaufzeiten ändern:** Die Zeile `umlauf` hat vier Werte. `jahr` ist das Heimatjahr in Sekunden, `grenze` der Abstand,
+ab dem es flacher wird, `innen` und `aussen` sind die beiden Hochzahlen. Das geht jederzeit, die Planeten springen dabei
+nur auf ihrer Bahn weiter. Andere Werte (Sonnen, Zonen, Abstände, Baupläne) würden bestehende Systeme verändern und
+brauchen deshalb eine neue `generator_version`.
 
 ## Offene Fragen
 
@@ -213,11 +242,12 @@ Claude hat die Regeln mit 20.000 zufälligen Systemen je Sonne durchgerechnet:
 - [ ] Passen Anzahl der Planeten und Mindestbedingungen für Startsysteme?
 - [ ] Eisriesen als kleine Gasriesen, oder als zehnter Typ?
 - [ ] Zählen Monde mit? Vorschlag: vorerst nicht, sie kommen mit dem Gasriesen dazu (wie im Steckbrief).
-- [ ] Wie bekommen Planeten ihre Namen?
+- [ ] Wie bekommen Planeten ihre Namen? Bis dahin zählt das Spiel von der Sonne aus („Planet 1“, „Planet 2“ …).
+- [ ] Passen die Umlaufzeiten, also höchstens 3 Monate und die Grenze beim doppelten Heimatabstand?
 
 **Fürs Gespräch über Raumfahrt** (nur gesammelt, nichts vorentschieden):
 
-- [ ] Wie wird das Sonnensystem freigeschaltet? Grundlage ist das Erkunden des eigenen Planeten (Raumfahrtlabor,
+- [ ] Wie geht das Freischalten weiter? Bisher sieht man das ganze System, sobald der Satellit kreist ❓. Grundlage ist das Erkunden des eigenen Planeten (Raumfahrtlabor,
       Startrampe, Satellit).
 - [ ] Was sieht man von Anfang an, und was muss man erst entdecken?
 - [ ] Was fliegt zuerst zu einem anderen Planeten?

@@ -50,24 +50,19 @@ Heimatwerte bleiben 1, und am heutigen Spiel ändert sich keine Zahl.
 
 ### Wie viele Sonnensysteme darf es geben?
 
-Lutz möchte eine **Obergrenze**: Geht das Spiel online und melden sich viele Spieler an, soll es nicht plötzlich zu viele
-Sonnensysteme geben. Ist die Grenze erreicht, kommen neue Spieler zum Beispiel in schon bewohnte Systeme.
-**Das ist eine offene Frage für Jan und Lutz**, auch weil bisher jeder Spieler ein eigenes Startsystem haben sollte.
+Lutz' Vorschlag vom 24.12.2026 (vorerst übernommen nach einer Empfehlung von Claude, mit Jan abzustimmen):
 
-Speicherplatz ist dabei kaum das Problem, weil sich ein System aus seinem Seed berechnen lässt. Wichtiger ist, dass das
-Universum nicht leer wirkt und Spieler einander finden.
+- **Jeder Spieler bekommt sein eigenes System.**
+- **Die Galaxie wächst mit:** Ein neuer Bereich öffnet sich erst, wenn der alte voll ist. So bleiben Nachbarn nah.
+- **Verlassene Systeme werden wieder frei**, wenn ein Spieler lange inaktiv ist.
+- **Eine Obergrenze gibt es nur als Notbremse.** Erst wenn sie erreicht ist, kommen neue Spieler in bewohnte Systeme.
 
-❓ Möglichkeiten, die sich auch kombinieren lassen:
+Speicherplatz ist bei den Systemen kaum das Problem, weil sie sich aus ihrem Seed berechnen lassen. Mehr Last machen
+die Siedlungen der Spieler (siehe „Themen für später“).
 
-| Möglichkeit | Dafür | Dagegen |
-|---|---|---|
-| **Obergrenze, danach teilen** (Lutz) | Jeder startet zuerst für sich, später wird es belebter | Frühe und späte Spieler starten verschieden |
-| **Sektoren öffnen:** Erst wenn ein Sektor voll ist, öffnet der nächste | Nachbarn sind nah, das Universum wächst mit | Die Gesamtzahl wächst weiter |
-| **Inaktive freigeben:** Systeme lange inaktiver Spieler werden wieder frei | Keine verlassenen Systeme | Wer zurückkommt, hat seinen Platz verloren |
-| **Von Anfang an teilen:** mehrere Spieler je System | Gleich für alle, sofort Nachbarn | Kein eigenes Startsystem mehr |
-
-❓ Wenn sich Spieler ein System teilen, können ihre Heimatplaneten auf derselben Bahn liegen, nur weit voneinander
-entfernt. Dann bekommen alle gleich viel Licht, und der Start bleibt fair. In echt ist das theoretisch möglich.
+❓ Für die Notbremse: Teilen sich Spieler ein System, können ihre Heimatplaneten auf derselben Bahn liegen, nur weit
+voneinander entfernt. Dann bekommen alle gleich viel Licht, und der Start bleibt fair. In echt ist das theoretisch
+möglich.
 
 ## Schritt 2: Die Umlaufbahnen
 
@@ -144,10 +139,10 @@ Mit 14 Tagen pro Heimatjahr folgt die Umlaufzeit direkt aus dem Abstand: **14 Ta
 **Zu Jans drei offenen Fragen:**
 
 1. **14 Tage pro Heimatjahr:** passt für Lutz (24.12.2026).
-2. **Umläufe länger als ein echtes Jahr:** für Lutz in Ordnung, solange sie keine Probleme oder Extreme verursachen.
-   Nachgerechnet im nächsten Abschnitt.
-3. **Startstellung:** noch offen. Gemeint ist, wo die Planeten auf ihren Bahnen stehen, wenn ein Spieler anfängt.
-   ❓ Vorschlag: bei jedem Spieler anders, aus dem Seed.
+2. **Umläufe länger als ein echtes Jahr:** für Lutz in Ordnung (24.12.2026). Warum sie keine Probleme machen, steht im
+   nächsten Abschnitt.
+3. **Startstellung:** zufällig (Lutz, 24.12.2026). Der Seed würfelt für jeden Spieler, wo die Planeten am Anfang auf
+   ihren Bahnen stehen. Das macht am Anfang keinen Unterschied, weil es bis zur Raumfahrt eine Weile dauert.
 
 ### Machen lange Umläufe Probleme?
 
@@ -213,8 +208,8 @@ Claude hat die Regeln mit 20.000 zufälligen Systemen je Sonne durchgerechnet:
 **Für Jan und Lutz:**
 
 - [ ] Jan: Passen die vier Sonnen und der Start unter verschiedenen Sonnen? Lutz findet beides gut.
-- [ ] Obergrenze für Sonnensysteme: Wie viele, und was passiert danach?
-- [ ] Stehen die Planeten am Anfang bei jedem Spieler anders?
+- [ ] Jan: Passen die wachsende Galaxie und die zufällige Startstellung?
+- [ ] Ab wann gilt ein Spieler als lange inaktiv, und wo liegt die Notbremse?
 - [ ] Passen Anzahl der Planeten und Mindestbedingungen für Startsysteme?
 - [ ] Eisriesen als kleine Gasriesen, oder als zehnter Typ?
 - [ ] Zählen Monde mit? Vorschlag: vorerst nicht, sie kommen mit dem Gasriesen dazu (wie im Steckbrief).
@@ -228,3 +223,8 @@ Claude hat die Regeln mit 20.000 zufälligen Systemen je Sonne durchgerechnet:
 - [ ] Was fliegt zuerst zu einem anderen Planeten?
 - [ ] Wie stark zählt die Stellung der Planeten für einen Flug?
 - [ ] Welche Planeten kann man besiedeln, und welche nur nutzen (z. B. Gasriesen)?
+
+**Themen für später** (nur festgehalten):
+
+- [ ] Wie sieht der Kontakt zwischen den Systemen aus?
+- [ ] Wie gehen wir mit der Last durch viele Siedlungen um, wenn viele Spieler dabei sind?

@@ -8,6 +8,8 @@ und ein Modul pro Thema, das sich über feste Andockstellen einklinkt.
 src/
   config.js            Verbindung zu Supabase
   karte.js             isometrische 3D-Darstellung (three.js), für Siedlung und Kontinent
+  netzbau.js           Aussehen der Wege und Stromtrassen, abhängig von Steckbrief und Klimazone
+                       (alle Varianten ansehen: werkzeuge/vorschau-netz.html)
   globus.js            Planet als drehbare Kugel (three.js)
   style.css
   kern/

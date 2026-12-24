@@ -112,7 +112,7 @@ void main(){
     return t;
   }
 
-  // Ein Boden je Karte. Ablauf: male(…) nach Bedarf, dann kacheln(…) und umgebung(…) in die Szene hängen.
+  // Ein Boden je Karte. Ablauf: male(…), dann kacheln(…) und umgebung(…) in die Szene hängen, vor jedem Bild backen().
   function erstelle(THREE, renderer) {
     const felder = new Uint8Array(RASTER * RASTER * 4), nachschlag = new THREE.DataTexture(felder, RASTER, RASTER);
     const licht = new THREE.Vector3(...O.LICHT), ausschnitt = new THREE.Vector4(-1, -1, 2, 2);
@@ -122,7 +122,7 @@ void main(){
     const au = { uBoden: { value: null }, uKorn: { value: korn(THREE) }, uAusschnitt: { value: ausschnitt }, uHover: { value: new THREE.Vector3() }, uLicht: { value: licht } };
     const kachelMaterial = new THREE.ShaderMaterial({ uniforms: au, vertexShader: KACHEL_VS, fragmentShader: KACHEL_FS });
     const grundMaterial = new THREE.ShaderMaterial({ uniforms: au, vertexShader: GRUND_VS, fragmentShader: GRUND_FS });
-    let ziel = null, kennung = '', mitte = [0, 0];
+    let ziel = null, kennung = '', offen = false, mitte = [0, 0];
 
     // liste: [{ q, r, gelaende, schatten }], boden: { steckbrief, zone, saat }, kontinent: true/false
     function male(liste, boden, kontinent) {
@@ -143,6 +143,12 @@ void main(){
       ausschnitt.set(mitte[0] - halb, mitte[1] - halb, 2 * halb, 2 * halb);
       O.setze(mu, [aussehen], boden.saat || 0);
       mu.uKontinent.value = kontinent ? 1 : 0;
+      offen = true;
+    }
+    // Erst direkt vor dem nächsten Bild malen: So kostet mehrmaliges Neuzeichnen hintereinander nur eine Textur
+    function backen() {
+      if (!offen) return;
+      offen = false;
       ziel = O.backe(THREE, renderer, ziel, O.groesse.karte, O.groesse.karte, malen);
       au.uBoden.value = ziel.texture;
     }
@@ -165,7 +171,7 @@ void main(){
       m.userData = { umgebung: true };
       return m;
     }
-    return { male, kacheln, umgebung, material: [kachelMaterial, grundMaterial], hover: (x, z) => au.uHover.value.set(x || 0, z || 0, x === undefined ? 0 : 1) };
+    return { male, backen, kacheln, umgebung, material: [kachelMaterial, grundMaterial], hover: (x, z) => au.uHover.value.set(x || 0, z || 0, x === undefined ? 0 : 1) };
   }
 
   // ---------- Bewuchs und Berge auf dem Kontinent ----------

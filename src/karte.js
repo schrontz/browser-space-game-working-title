@@ -19,11 +19,9 @@
   const ZOOM_MIN = 0.5, ZOOM_MAX = 4;
   const KLICK_TOLERANZ = 5;   // Pixel: weniger Bewegung gilt als Klick, nicht als Ziehen
 
-  const FARBE = { mast: 0xd97706, mastAus: 0x6b6b75, leitung: 0xf59e0b };
   // Zustand einer Kachel als leuchtender Rand über der Bodentextur: Rot, Grün, Blau (0 bis 1), Stärke
   const RAND = {
-    gewaehlt: [0.36, 0.93, 0.96, 1], strom: [0.98, 0.76, 0.22, 0.62], pfad: [0.3, 0.98, 0.66, 1], erreichbar: [0.62, 0.72, 1, 0.55],
-    weg: [0.8, 0.72, 0.58, 0.8]
+    gewaehlt: [0.36, 0.93, 0.96, 1], strom: [0.98, 0.76, 0.22, 0.62], pfad: [0.3, 0.98, 0.66, 1], erreichbar: [0.62, 0.72, 1, 0.55]
   };
   // Bis der Planet geladen ist
   const BODEN_START = { steckbrief: { material: 'Gestein', einstrahlung: 1, druck: 1, luft: 'atembar', wasser: 70, waerme: 1, treibhaus: 33 }, zone: 'gemäßigt', saat: 0, unbekannt: [] };
@@ -122,20 +120,21 @@
       if (!THREE) return;
       leeren();
       if (daten.felder) { zeichneFelder(); return; }
+      if (daten.umgebung) boden = { ...BODEN_START, ...daten.umgebung };   // Vorschau-Seite: Planet und Zone direkt vorgegeben
       const sichtbar = daten.ringe + 1; // ein Ring mehr, ausgegraut, als Ausblick
       const radiusNeu = GROESSE * WURZEL3 * (sichtbar + 0.6);
       if (radiusNeu !== kartenRadius) { kartenRadius = radiusNeu; groesseAnpassen(); }
 
       const proKachel = {}, vorkommen = {}, imAuftrag = {};
       daten.gebaeude.forEach((g) => (proKachel[g.q + ',' + g.r] = g));
-      // Stromtrassen und Wege
+      // Stromtrassen und Wege (gezeichnet werden sie in src/netzbau.js)
       const nz = daten.netz || {};
       const netzFeld = {};
       (nz.felder || []).forEach((f) => (netzFeld[f.q + ',' + f.r] = f));
-      const strom = new Set(nz.strom || []), verbunden = new Set(nz.trassen_verbunden || []);
+      const strom = new Set(nz.strom || []), trasseAn = new Set(nz.trassen_verbunden || []), wegAn = new Set(nz.wege_verbunden || []);
       const pfad = new Set((daten.pfad || []).map((k) => k.q + ',' + k.r));
       const ohneStrom = new Set(daten.ohneStrom || []);
-      const masten = {};
+      const netzFelder = [], knoten = [];
       (daten.vorkommen || []).forEach((v) => (vorkommen[v.q + ',' + v.r] = v.rohstoff));
       (daten.auftraege || []).forEach((a) => (imAuftrag[a.gebaeude_id] = imAuftrag[a.gebaeude_id] || a));
       const unbekannt = new Set(boden.unbekannt || []), liste = [];
@@ -152,7 +151,6 @@
           // Rand: gewählt, geplante Strecke oder (in der Netz-Ansicht) Strom
           const nf = netzFeld[schluessel];
           let rand = null;
-          if (!gesperrt && nf && nf.weg) rand = RAND.weg;
           if (!gesperrt && daten.netzAnsicht && strom.has(schluessel)) rand = RAND.strom;
           if (!gesperrt && pfad.has(schluessel)) rand = RAND.pfad;
           if (istGewaehlt) rand = RAND.gewaehlt;
@@ -161,16 +159,18 @@
 
           const g = proKachel[schluessel];
           if (g) gebaeudeKlotz(g, imAuftrag[g.id], x, z, ohneStrom.has(g.id));
-          if (nf && nf.trasse && !gesperrt) masten[schluessel] = mast(nf, q, r, x, z, !!g, verbunden.has(schluessel));
-          if (g && g.typ === 'arche') masten[schluessel] = { spitze: new THREE.Vector3(x, 1.2, z), an: true, arche: true };
+          if (nf && !gesperrt) netzFelder.push({ q, r, x, z, weg: nf.weg, trasse: nf.trasse, gebaeude: !!g, wegAn: wegAn.has(schluessel), trasseAn: trasseAn.has(schluessel) });
+          // Hier enden Leitungen auch ohne Mast
+          if (g && g.typ === 'arche') knoten.push({ q, r, x, y: 1.2, z, an: true });
+          if (g && g.typ === 'umspannwerk' && g.stufe >= 1) knoten.push({ q, r, x, y: KACHEL_HOEHE / 2 + 0.4 + g.stufe * 0.25, z, an: strom.has(schluessel) });
           const vk = vorkommen[schluessel];
           if (vk && !gesperrt) vorkommenMarke(vk, x, z);
           const bs = daten.beschriftung && daten.beschriftung[schluessel];
           if (bs && !gesperrt && !g) gehaltMarke(bs, x, z);
         }
       }
-      leitungen(masten);
       bodenZeichnen(liste, false, -0.3);
+      if (netzFelder.length) netzZeichnen(netzFelder, knoten, new Set(Object.keys(proKachel)));
       gruppe.updateMatrixWorld(true); // sofort klickbar, nicht erst nach dem nächsten Bild
       neuZeichnen = true;
     }
@@ -189,37 +189,19 @@
       if (daten) zeichne(daten);
     }
 
-    // Strommast einer Trasse. Steht ein Gebäude auf der Kachel, rückt der Mast an den Rand.
-    function mast(nf, q, r, x, z, mitGebaeude, an) {
-      const h = nf.trasse >= 2 ? 1.3 : 0.9;
-      const mx = mitGebaeude ? x + 0.62 : x, mz = mitGebaeude ? z - 0.36 : z;
-      const boden = KACHEL_HOEHE / 2;
-      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, h, 6),
-        new THREE.MeshLambertMaterial({ color: an ? FARBE.mast : FARBE.mastAus }));
-      m.position.set(mx, boden + h / 2, mz);
-      m.userData = { q, r, gesperrt: false };
-      gruppe.add(m);
-      const quer = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.04, 0.04), m.material);
-      quer.position.set(mx, boden + h - 0.06, mz);
-      quer.userData = m.userData;
-      gruppe.add(quer);
-      return { spitze: new THREE.Vector3(mx, boden + h - 0.06, mz), an };
-    }
-    // Leitungen zwischen benachbarten Masten (und zur Arche)
-    function leitungen(masten) {
-      const punkte = [], aus = [];
-      Object.entries(masten).forEach(([k, m]) => {
-        const [q, r] = k.split(',').map(Number);
-        [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]].forEach(([dq, dr]) => {
-          const k2 = (q + dq) + ',' + (r + dr), m2 = masten[k2];
-          if (!m2 || k2 < k) return; // jedes Paar nur einmal
-          (m.an && m2.an ? punkte : aus).push(m.spitze, m2.spitze);
-        });
+    // Eigene Untergruppe: Klicks gehen hindurch auf die Kachel. Nur Masten bekommen eine unsichtbare Klickfläche,
+    // weil sie vor anderen Kacheln aufragen.
+    function netzZeichnen(felder, knoten, besetzt) {
+      const netz = new THREE.Group();
+      const bauweise = window.NetzBau.bauweise(daten.umgebung || window.NetzBau.umgebung());
+      window.NetzBau.baue(THREE, netz, felder, knoten, besetzt, bauweise).forEach((m) => {
+        const flaeche = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, m.hoehe, 6));
+        flaeche.position.set(m.x, KACHEL_HOEHE / 2 + m.hoehe / 2, m.z);
+        flaeche.visible = false;
+        flaeche.userData = { q: m.q, r: m.r, gesperrt: false, schluessel: m.q + ',' + m.r };
+        gruppe.add(flaeche);
       });
-      [[punkte, FARBE.leitung], [aus, FARBE.mastAus]].forEach(([p, farbe]) => {
-        if (!p.length) return;
-        gruppe.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(p), new THREE.LineBasicMaterial({ color: farbe })));
-      });
+      gruppe.add(netz);
     }
 
     // ---------- Kontinent ----------
@@ -319,6 +301,7 @@
     function schleife() {
       if (neuZeichnen) {
         neuZeichnen = false;
+        kachelboden.backen();
         renderer.render(szene, kamera);
         schilderSetzen();
       }

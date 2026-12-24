@@ -3,7 +3,7 @@
 > Die wichtigste Datei für jede neue Session. Am Ende jeder Session aktualisieren.
 > Kurz halten: Stichpunkte, keine Romane. Erledigtes wandert nach einer Weile ins Archiv unten.
 
-**Zuletzt aktualisiert:** 24.12.2026 von Lutz' Claude (Rohstoffleiste zeigt nur, was eine Rolle spielt)
+**Zuletzt aktualisiert:** 24.12.2026 von Lutz' Claude (Wege und Trassen neu gestaltet)
 
 ## In Arbeit
 
@@ -41,6 +41,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 
 ## Erledigt
 
+- 24.12.2026 Testversion: Wege und Trassen futuristisch gestaltet, je nach Klimazone und Planetenbedingungen anders (Wunsch von Lutz, `docs/testversion.md` Punkt 41). Nur Browser, keine Migration.
 - 24.12.2026 Testversion: Oben in der Leiste stehen nur noch Rohstoffe, die man besitzt, produziert oder verbraucht (Wunsch von Lutz, `docs/testversion.md` Punkt 40). Nur Browser, keine Migration; eine Zeile in `src/kern/kopf.js` geändert.
 - 24.12.2026 Testversion: Forschung, Umwelt, Kontinent, Planet und Transporte erscheinen erst, wenn sie freigeschaltet sind, mit Hinweis „Neu: …“ (Wunsch von Lutz, `docs/testversion.md` Punkt 40). Nur Browser, keine Migration.
 - 24.12.2026 Testversion: Auftragsliste der Siedlung zeigt auch Expeditionen: Trupps (Ausbildung, Reise, Landefähre) und Siedlerkapseln (Bau, Flug), bei einer Höhle mit Knopf zur Entscheidung. Der bisherige Abschnitt „Erkundung“ heißt jetzt „Kacheln“ (Wunsch von Lutz). Nur Browser, keine Migration.

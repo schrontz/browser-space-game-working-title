@@ -7,6 +7,8 @@ und ein Modul pro Thema, das sich über feste Andockstellen einklinkt.
 ```
 src/
   config.js            Verbindung zu Supabase
+  oberflaeche.js       Aussehen eines Planeten: Steckbrief und Klimazone → Farben und Muster (für Karte und Globus)
+  kachelboden.js       Bodentextur, Kacheln, Schatten, leuchtende Ränder, Wald und Berge für karte.js
   karte.js             isometrische 3D-Darstellung (three.js), für Siedlung und Kontinent
   netzbau.js           Aussehen der Wege und Stromtrassen, abhängig von Steckbrief und Klimazone
                        (alle Varianten ansehen: werkzeuge/vorschau-netz.html)
@@ -24,6 +26,7 @@ src/
     gebaeude.js        Bauen, Ausbauen, Bauliste, Seitenleiste einer Kachel
     forschung.js       Forschungsbaum und Labore
     erkundung.js       Kacheln erkunden
+    boden.js           sagt der Siedlungskarte Planet, Klimazone und unerkundete Kacheln
     siedlungen.js      mehrere Siedlungen, Schwerpunkt
     kontinent.js       Kontinentkarte, Erkundungstrupps, Siedlerkapseln
     planeten.js        Planet-Ansicht und Steckbrief
@@ -32,7 +35,7 @@ src/
                        freigeschaltet sind, mit Hinweis „Neu: …“
 ```
 
-Die Modulnamen sind dieselben wie unter `supabase/module/` (nur `ansichten` gibt es allein im Browser).
+Die Modulnamen sind dieselben wie unter `supabase/module/` (nur `ansichten` und `boden` gibt es allein im Browser).
 
 ## Wie die Dateien zusammenhängen
 
@@ -70,6 +73,18 @@ die Seitenleiste (`#panel`) scrollt für sich. Eigene Fenster (`.forschung-ebene
 in `.flaeche`: Dann liegen sie unter der Kopfzeile, und die Rohstoffe bleiben sichtbar. Scrollt in einem
 Fenster ein innerer Bereich, der bei jedem Laden neu gezeichnet wird, muss das Modul die Stelle merken
 (Beispiel: `zeichneForschung`).
+
+## Aussehen des Bodens
+
+`aussehen(steckbrief, zone)` in `src/oberflaeche.js` macht aus dem Planeten-Steckbrief und der Klimazone Farben und Muster.
+Siedlung, Kontinent und Globus malen damit je eine Textur, einmal und nur neu, wenn sich etwas ändert. Dabei gilt:
+
+- Das Licht kommt immer aus der Richtung `LICHT`, auch für die Gebäude. So passt ein späterer Schattenwurf dazu.
+- Was der Zustand einer Kachel ist (gewählt, Strom, geplante Strecke, erreichbar), zeigt ein leuchtender Rand (`RAND` in
+  `src/karte.js`), nicht die Bodenfarbe.
+- Unerkundete Felder liegen im Schatten. Der Browser kennt ihr Gelände nicht und zeigt auch keine Andeutung davon.
+- Die Zufallszahl fürs Aussehen kommt nicht vom Welt-Seed, der bleibt auf dem Server.
+- Die Oberkante der Kacheln ist flach (y = 0,125 in der Siedlung), Unebenheiten sind nur in die Textur gerechnet.
 
 ## Ansichten freischalten
 

@@ -3,9 +3,6 @@
 'use strict';
 
 let planet = null, globus = null;   // geladener Planet und die 3D-Ansicht
-// Farbe unerkundeter Felder je Klimazone, nur fürs Aussehen
-const ZONEN_FARBE = { tropisch: '#3f8a45', trocken: '#c9a25c', 'gemäßigt': '#7d9a62', arktisch: '#dfe7ee' };
-const PLANET_FARBEN = { meer: '#24508a', kueste: '#3f7fb0', eis: '#e6eef5', gelaende: GELAENDE_FARBE };
 
 // Ändert sich das, hat sich auf dem Planeten etwas getan (Trupp zurück, neue Siedlung)
 // oder der Satellit ist ein Stück weiter (Schritte von 2 %, damit die Kugel nicht ständig neu gemalt wird)
@@ -44,10 +41,10 @@ function zeichnePlanet() {
   if (!planet) return;
   if (!globus) globus = window.Globus.erstelle($('planet'), oeffneVomGlobus);
   globus.zeichne({
-    bild: planet.bild, farben: PLANET_FARBEN,
+    bild: planet.bild, steckbrief: planet.steckbrief,
     wolkenfreiBis: planet.wolkenfrei_bis == null ? -90 : planet.wolkenfrei_bis, satellit: planet.satellit_breite,
     kontinente: planet.kontinente.map((k) => ({
-      nr: k.nr, start: k.start, name: kontinentName(k.nr), farbe: ZONEN_FARBE[k.zone] || '#7d9a62',
+      nr: k.nr, start: k.start, name: kontinentName(k.nr), zone: k.zone,
       breite: k.breite, laenge: k.laenge, radius: k.radius, felder: k.felder, siedlungen: k.siedlungen
     }))
   });

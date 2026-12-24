@@ -309,3 +309,14 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
       (tropisch +13, trocken +17, arktisch −35).
     - Vorschau aller Varianten ohne Anmeldung: `werkzeuge/vorschau-netz.html`
       (https://schrontz.github.io/browser-space-game-working-title/werkzeuge/vorschau-netz.html).
+42. **Bodentexturen für Kacheln, Kontinent und Planet** (Go von Lutz, 24.12.2026, nach Jans Entwurf „Planetenoberflächen“). Nur Browser,
+    keine Migration, keine Spielregel geändert.
+    - Siedlung und Kontinent: Der Boden läuft ohne Kanten über die Kacheln, das Raster ist nur noch eine feine Linie. Er richtet sich
+      nach Steckbrief und Klimazone (gemäßigt, tropisch, trocken, arktisch). Um den Kontinent liegt Meer mit flacher Küste.
+    - Unerkundete Felder liegen im Schatten, erst das Erkunden zeigt den Boden (Wunsch von Lutz).
+    - Planet: dieselben Muster auf der Kugel, dazu Lufthülle und Wolken. Unerkundetes Land ist als dunkler Umriss zu sehen.
+    - Gebäude bleiben Platzhalter, ohne Schattenwurf. Lutz und Jan besprechen sie gemeinsam. Die Karte bleibt drehbar.
+    - ❓ Annahmen von Claude: leuchtende Ränder für gewählt (türkis), Strom (gelb), geplante Strecke (grün) und erreichbar
+      (hellblau); Bäume, Felsen und Berge auf dem Kontinent; Temperatur der Zonen (tropisch +13 °C, trocken +17 °C, arktisch −35 °C).
+    - Andere Planetentypen (z. B. Eis, Lava, Wüste) sind vorbereitet, im Spiel gibt es bisher nur die Heimat.
+      Ansehen: `werkzeuge/vorschau-netz.html`.

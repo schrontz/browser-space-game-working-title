@@ -50,7 +50,7 @@
     const G = (id, q, r, typ, stufe) => ({ id, q, r, typ, name: typ, stufe });
     // Beispielsiedlung: Weg im Westen, Straße im Süden, Magnetbahn im Osten; Hochspannung nach Norden; hinten rechts ohne Anschluss
     const gebaeude = [G(1, 0, 0, 'arche', 3), G(2, 1, -2, 'ferritmine', 2), G(3, -2, 0, 'wohngebaeude', 1), G(4, 3, 0, 'stahlwerk', 2), G(5, -1, 3, 'treibhaus', 1), G(6, 0, -3, 'windrad', 1), G(7, 3, -2, 'lager', 1)];
-    const weg = { '-1,0': 1, '-2,1': 1, '-3,2': 1, '-3,1': 1, '0,1': 2, '0,2': 2, '-1,2': 2, '1,2': 2, '1,0': 3, '2,0': 3, '2,-1': 3, '2,1': 3, '-3,-0': 1, '-1,-2': 1 };
+    const weg = { '-1,0': 1, '-2,1': 1, '-3,2': 1, '-3,1': 1, '0,1': 2, '0,2': 2, '-1,2': 2, '1,2': 2, '1,0': 3, '2,0': 3, '2,-1': 3, '2,1': 3, '-3,0': 1, '-1,-2': 1 };
     const trasse = { '0,-1': 2, '0,-2': 2, '1,-2': 2, '-1,-1': 1, '-2,0': 1, '1,1': 1, '2,1': 1, '3,0': 1, '-1,1': 1, '-1,2': 1, '-1,3': 1, '3,-3': 1, '2,-3': 1 };
     const felder = [...new Set([...Object.keys(weg), ...Object.keys(trasse)])].map((k) => { const [q, r] = k.split(',').map(Number); return { q, r, weg: weg[k] || 0, trasse: trasse[k] || 0 }; });
     const an = (o, aus) => Object.keys(o).filter((k) => !aus.includes(k));

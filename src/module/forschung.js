@@ -100,7 +100,11 @@ function zeichneForschung() {
       return `<section class="f-band"><h3>${esc(l.name)} <small class="leise">${esc(l.stufe ? 'Stufe ' + l.stufe : 'noch nicht gebaut' + ab)}</small></h3>` +
         `<div class="f-raster">${karten}</div></section>`;
     }).join('') + '<svg class="f-linien" aria-hidden="true"></svg></div></div></div>';
+  // Beim Neuzeichnen (alle 20 Sekunden und nach jedem Klick) bleibt man an derselben Stelle im Baum
+  const scrollbar = ['.f-baum-rahmen', '.f-auftraege'];
+  const stellen = scrollbar.map((k) => { const x = el.querySelector(k); return x && [x.scrollLeft, x.scrollTop]; });
   el.innerHTML = html;
+  scrollbar.forEach((k, i) => { const x = el.querySelector(k); if (x && stellen[i]) [x.scrollLeft, x.scrollTop] = stellen[i]; });
   requestAnimationFrame(zeichneLinien);
 }
 

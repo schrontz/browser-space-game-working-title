@@ -3,7 +3,7 @@
 > Die wichtigste Datei für jede neue Session. Am Ende jeder Session aktualisieren.
 > Kurz halten: Stichpunkte, keine Romane. Erledigtes wandert nach einer Weile ins Archiv unten.
 
-**Zuletzt aktualisiert:** 23.12.2026 von Lutz' Claude (Planet Schritte 3 bis 5)
+**Zuletzt aktualisiert:** 24.12.2026 von Lutz' Claude (Seitenleiste und Forschung scrollen für sich)
 
 ## In Arbeit
 
@@ -41,6 +41,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 
 ## Erledigt
 
+- 24.12.2026 Testversion: Bedienung. Seitenleiste (Bauliste) und Forschungsbaum scrollen für sich, die Rohstoffe bleiben oben immer sichtbar; am Handy sind sie ein Streifen zum Wischen (Wunsch von Lutz). Nur Browser, keine Migration.
 - 23.12.2026 Testversion: Planet Schritte 3 bis 5, Startrampe, Satellit, Landefähre, Siedlungen auf neuen Kontinenten, Siedlungsliste (`docs/planet.md`). Wird erst zusammen mit der Supabase-Migration live. Lutz testet alles zusammen.
 - 23.12.2026 Testversion: Planet Schritt 2, Raumfahrtlabor mit sechs Forschungen, Raffinerie und Treibstoff (`docs/planet.md`). Ist live.
 - 23.12.2026 Testversion: Planet Schritt 1, drehbarer Globus mit Steckbrief und 5 Kontinenten aus dem Seed (`docs/planet.md`). Ist live.

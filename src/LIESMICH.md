@@ -59,6 +59,14 @@ auch ihre Kästchen in der Kopfzeile und ihre Abschnitte in der Auftragsbox.
 Die Seitenleiste einer Kachel (`zeichnePanel` in `module/gebaeude.js`) ruft Abschnitte anderer Module
 direkt auf, z. B. `gehaltText` (welt) oder `netzKachelHtml` (netz).
 
+## Aufteilung des Bildschirms
+
+Das Spiel füllt genau den Bildschirm, die Seite selbst scrollt nicht. Kopfzeile und Karte stehen fest,
+die Seitenleiste (`#panel`) scrollt für sich. Eigene Fenster (`.forschung-ebene`) gehören in `index.html`
+in `.flaeche`: Dann liegen sie unter der Kopfzeile, und die Rohstoffe bleiben sichtbar. Scrollt in einem
+Fenster ein innerer Bereich, der bei jedem Laden neu gezeichnet wird, muss das Modul die Stelle merken
+(Beispiel: `zeichneForschung`).
+
 ## Spielwerte
 
 Spielwerte stehen in der Tabelle `regeln` in der Datenbank. Der Browser lädt sie nach dem Einloggen

@@ -167,6 +167,45 @@ function kontinentAktualisieren() {
   zeichneKontinent();
 }
 
+// Laufende Expeditionen für die Auftragsbox: Trupps in Ausbildung, auf Reise oder in der Landefähre, Siedlerkapseln
+// im Bau oder unterwegs. Jeder Eintrag: { id, titel, wort (vor der Restzeit), start (oder null), ende, reise }
+function expeditionsAuftraege() {
+  const ex = stand.expedition || {}, jetzt = spielzeitJetzt(), liste = [];
+  // Trupps sind wie auf der Kontinentkarte je Kontinent nummeriert
+  const truppName = (t) => 'Trupp ' + (aufKontinent(ex.trupps, t.nr || 0).indexOf(t) + 1);
+  const ziel = (z) => (z.nr ? kontinentName(z.nr) + ', ' : '') + `Feld ${z.x}/${z.y}`;
+  (ex.reisen || []).forEach((e) => {
+    const t = (ex.trupps || []).find((x) => x.id === e.trupp_id);
+    liste.push({ id: 'r' + e.id, titel: `<b>${t ? truppName(t) : 'Trupp'}</b> → ${ziel(e)}`, wort: 'zurück in', start: e.start, ende: e.ende, reise: e });
+  });
+  (ex.trupps || []).forEach((t) => {
+    if (t.flug_ende) liste.push({ id: 't' + t.id, titel: `<b>Landefähre</b> mit Trupp → ${kontinentName(t.nr)}`, wort: 'Landung in', start: null, ende: t.flug_ende });
+    else if (t.fertig > jetzt) liste.push({ id: 't' + t.id, titel: `<b>${truppName(t)}</b> Ausbildung`, wort: 'noch', start: t.fertig - ex.trupp_ausbildung, ende: t.fertig });
+  });
+  (ex.kapseln || []).forEach((k) => {
+    if (k.ende != null) liste.push({ id: 'k' + k.id, titel: `<b>${k.nr ? 'Landefähre</b> mit Siedlerkapsel' : 'Siedlerkapsel</b>'} → ${ziel(k)}`, wort: 'Ankunft in', start: k.start, ende: k.ende });
+    else if (k.fertig > jetzt) liste.push({ id: 'k' + k.id, titel: '<b>Siedlerkapsel</b> Bau', wort: 'noch', start: k.fertig - ex.kapsel_bauzeit, ende: k.fertig });
+  });
+  return liste.sort((a, b) => a.ende - b.ende);
+}
+const exFortschritt = (a) => Math.min(100, Math.max(0, (spielzeitJetzt() - a.start) / (a.ende - a.start) * 100)).toFixed(1);
+// Ausbildung und Kapselbau laufen nacheinander: Was noch nicht begonnen hat, wartet
+const exWartet = (a) => a.start != null && a.start > spielzeitJetzt() + 1;
+const exRest = (a) => `${exWartet(a) ? 'wartet · fertig in' : a.wort} ${dauer((a.ende - spielzeitJetzt()) / stand.zeitfaktor)}`;
+function expeditionZeile(a) {
+  const frage = a.reise && a.reise.hoehle && !a.reise.entscheidung;
+  return `<li class="${exWartet(a) ? 'wartet' : 'laeuft'}"><div class="zeile1"><span>${a.titel}</span></div>` +
+    (a.start != null ? `<div class="balken"><i data-exbalken="${a.id}" style="width:${exFortschritt(a)}%"></i></div>` : '') +
+    `<small class="leise" data-exrest="${a.id}">${exRest(a)}</small>` +
+    (frage ? `<div class="zeile1"><span>❗ Höhle entdeckt</span><button class="mini" data-expedition-zeigen="${a.reise.nr || 0},${a.reise.x},${a.reise.y}">Entscheiden</button></div>` : '') + '</li>';
+}
+// Kontinentkarte öffnen und das Feld gleich auswählen
+async function zeigeExpedition(nr, x, y) {
+  await oeffneKontinent(nr);
+  if (ansicht !== 'kontinent' || kNr !== nr) return;
+  kFeld = { x, y }; zeichneKontinent(); zeichnePanel();
+}
+
 $('btn-kontinent').addEventListener('click', () => {
   if (ansicht === 'kontinent') { schliesseKontinent(); return; }
   // Wartet irgendwo eine Höhlen-Entscheidung, dann dorthin, sonst zum Kontinent der gezeigten Siedlung
@@ -179,11 +218,21 @@ modul({
   knoepfe: {
     truppAusbilden: () => rufe('spiel_trupp_ausbilden'),
     expedition: (b) => { const [x, y] = b.dataset.expedition.split(',').map(Number); rufe('spiel_expedition', { p_x: x, p_y: y, ...(kNr ? { p_nr: kNr } : {}) }); },
+    expeditionZeigen: (b) => zeigeExpedition(...b.dataset.expeditionZeigen.split(',').map(Number)),
     hoehle: (b) => rufe('spiel_hoehle', { p_reise: +b.dataset.hoehle, p_untersuchen: b.dataset.untersuchen === '1' }),
     kapselBauen: () => rufe('spiel_kapsel_bauen'),
     kapsel: (b) => { const [x, y] = b.dataset.kapsel.split(',').map(Number); rufe('spiel_kapsel_senden', { p_x: x, p_y: y, ...(kNr ? { p_nr: kNr } : {}) }); }
   },
   zeichnen: kontinentAktualisieren,
+  auftraege: () => {
+    const liste = expeditionsAuftraege(), warten = liste.filter(exWartet).length;
+    if (!liste.length && !(stand.expedition || {}).zentrum) return null;
+    return {
+      name: 'Expeditionen', anzahl: liste.length,
+      html: () => `<div class="kopfzeile teil"><b>Expeditionen</b><span class="leise">${liste.length - warten} laufen${warten ? ` · ${warten} warten` : ''}</span></div>` +
+        (liste.length ? '<ol>' + liste.map(expeditionZeile).join('') + '</ol>' : '<p class="leise">Kein Trupp und keine Kapsel unterwegs.</p>')
+    };
+  },
   faellig: () => {
     const ex = stand.expedition || {}, jetzt = spielzeitJetzt(), vorher = stand.spielzeit;
     return (ex.reisen || []).some((a) => a.ende <= jetzt || (!a.hoehle && a.ankunft > vorher && a.ankunft <= jetzt)) ||
@@ -191,6 +240,10 @@ modul({
       (ex.kapseln || []).some((k) => (k.ende != null ? k.ende : k.fertig) > vorher && (k.ende != null ? k.ende : k.fertig) <= jetzt);
   },
   ticken: () => {
+    expeditionsAuftraege().forEach((a) => {
+      document.querySelectorAll(`[data-exrest="${a.id}"]`).forEach((el) => (el.textContent = exRest(a)));
+      document.querySelectorAll(`[data-exbalken="${a.id}"]`).forEach((el) => (el.style.width = exFortschritt(a) + '%'));
+    });
     ((stand.expedition || {}).reisen || []).forEach((a) => document.querySelectorAll(`[data-krest="${a.id}"]`)
       .forEach((el) => (el.textContent = el.textContent.replace(/zurück in .*/, 'zurück in ' + dauer((a.ende - spielzeitJetzt()) / stand.zeitfaktor)))));
     ((stand.expedition || {}).trupps || []).forEach((t) => document.querySelectorAll(`[data-ktrupp="${t.id}"]`)

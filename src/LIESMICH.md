@@ -51,7 +51,7 @@ Ein Modul meldet sich am Ende seiner Datei mit `modul({ … })` an. Alle Teile s
 | `knoepfe` | Was passiert, wenn ein Knopf mit `data-…` geklickt wird | `forschen: (b) => rufe('spiel_forschen', …)` für `<button data-forschen="…">` |
 | `zeichnen()` | Wird nach jedem Laden aufgerufen, z. B. für ein eigenes Fenster | Forschungsbaum, Transporte |
 | `kopf()` | HTML für ein Kästchen in der Kopfzeile | Umweltwert, Forschungspunkte |
-| `auftraege()` | `{ name, anzahl, html() }` für die Auftragsbox, oder `null` | Bau, Forschung, Erkundung |
+| `auftraege()` | `{ name, anzahl, html() }` für die Auftragsbox, oder `null` | Bau, Forschung, Kacheln, Expeditionen |
 | `faellig()` | `true`, wenn gerade etwas fertig wird und neu geladen werden muss | Transport kommt an |
 | `ticken()` | Jede Sekunde Restzeiten und Balken nachführen | Restzeit der Forschung |
 

@@ -42,6 +42,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 ## Erledigt
 
 - 24.12.2026 Testversion: Forschung, Umwelt, Kontinent, Planet und Transporte erscheinen erst, wenn sie freigeschaltet sind, mit Hinweis „Neu: …“ (Wunsch von Lutz, `docs/testversion.md` Punkt 40). Nur Browser, keine Migration.
+- 24.12.2026 Testversion: Auftragsliste der Siedlung zeigt auch Expeditionen: Trupps (Ausbildung, Reise, Landefähre) und Siedlerkapseln (Bau, Flug), bei einer Höhle mit Knopf zur Entscheidung. Der bisherige Abschnitt „Erkundung“ heißt jetzt „Kacheln“ (Wunsch von Lutz). Nur Browser, keine Migration.
 - 24.12.2026 Testversion: Bedienung. Seitenleiste (Bauliste) und Forschungsbaum scrollen für sich, die Rohstoffe bleiben oben immer sichtbar; am Handy sind sie ein Streifen zum Wischen (Wunsch von Lutz). Nur Browser, keine Migration.
 - 23.12.2026 Testversion: Planet Schritte 3 bis 5, Startrampe, Satellit, Landefähre, Siedlungen auf neuen Kontinenten, Siedlungsliste (`docs/planet.md`). Wird erst zusammen mit der Supabase-Migration live. Lutz testet alles zusammen.
 - 23.12.2026 Testversion: Planet Schritt 2, Raumfahrtlabor mit sechs Forschungen, Raffinerie und Treibstoff (`docs/planet.md`). Ist live.

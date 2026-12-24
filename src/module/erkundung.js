@@ -49,12 +49,12 @@ modul({
     if (!stand.erkundung) return null;
     const ek = stand.erkundung.auftraege || [];
     return {
-      name: 'Erkundung', anzahl: ek.length,
+      name: 'Kacheln', anzahl: ek.length,
       html: () => {
         let html = '';
         const el = ek.filter((a) => a.ende != null).length;
-        html += `<div class="kopfzeile teil"><b>Erkundung</b><span class="leise">${el}/${stand.erkundung.gleichzeitig} laufen · ${ek.length - el}/${stand.erkundung.warteplaetze} warten</span></div>`;
-        if (!ek.length) html += '<p class="leise">Keine Erkundung.</p>';
+        html += `<div class="kopfzeile teil"><b>Kacheln</b><span class="leise">${el}/${stand.erkundung.gleichzeitig} laufen · ${ek.length - el}/${stand.erkundung.warteplaetze} warten</span></div>`;
+        if (!ek.length) html += '<p class="leise">Keine Kachel wird erkundet.</p>';
         else html += '<ol>' + ek.map((a) => `<li class="${a.ende != null ? 'laeuft' : 'wartet'}"><div class="zeile1"><span>Kachel ${a.q}/${a.r}</span>` +
           `<button class="zweit mini" data-eabbrechen="${a.id}" data-hinweis="Abbrechen: Kosten kommen zurück.">✕</button></div>` +
           eZeile(a) +

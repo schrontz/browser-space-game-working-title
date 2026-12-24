@@ -7,7 +7,7 @@ und ein Modul pro Thema, das sich über feste Andockstellen einklinkt.
 ```
 src/
   config.js            Verbindung zu Supabase
-  oberflaeche.js       Aussehen eines Planeten: Steckbrief und Klimazone → Farben und Muster (für Karte und Globus)
+  oberflaeche.js       Aussehen eines Planeten: Steckbrief und Klimazone → Farben und Muster (für Karte, Globus und Sonnensystem)
   kachelboden.js       Bodentextur, Kacheln, Schatten, leuchtende Ränder, Wald und Berge für karte.js
   einfach.js           einfache Grafikstufe: schlichte Kacheln, Masten und Farben statt Texturen
   karte.js             isometrische 3D-Darstellung (three.js), für Siedlung und Kontinent

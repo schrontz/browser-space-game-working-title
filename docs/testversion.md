@@ -342,4 +342,6 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     - Klick auf einen Planeten zeigt Typ, Umlaufzeit, Entfernung, nächste Annäherung und Steckbrief. „Zeitraffer ansehen“ ist nur eine Vorschau.
     - Ein Heimatjahr dauert 14 Tage, der längste Umlauf 89 Tage (Wunsch von Lutz: höchstens 1 bis 3 Monate).
     - Nur ansehen: Hinfliegen und Besiedeln besprechen Lutz und Jan noch.
+    - Aussehen wie die übrigen Ansichten (Wunsch von Lutz): „Detailliert“ nimmt dieselben Bodenmuster, Farben, Wolken und dieselbe
+      Lufthülle wie Karte und Planet, „Einfach“ bleibt bei einer Farbe je Planet. Wo auf einem Planeten Land und Meer liegen, ist hier nur Optik.
     - ❓ Annahmen von Claude: Planeten heißen vorerst „Planet 1“, „Planet 2“ …; Farben und Größen in der Ansicht.

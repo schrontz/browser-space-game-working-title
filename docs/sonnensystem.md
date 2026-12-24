@@ -212,7 +212,7 @@ fertigen Datenbank geprüft. Alle 1.500 erfüllen die Mindestbedingungen, der l�
 
 - ❓ Der Knopf „Sonnensystem“ erscheint, sobald der eigene Satellit in der Umlaufbahn ist.
 - Man sieht Sonne, Umlaufbahnen, Lebenszone und alle Planeten dort, wo sie gerade stehen. Die Ansicht lässt sich drehen
-  und zoomen und funktioniert in beiden Grafikstufen.
+  und zoomen und funktioniert in beiden Grafikstufen. „Detailliert“ nutzt dieselben Muster und Farben wie Karte und Planet.
 - Ein Klick auf einen Planeten zeigt Typ, Zone, Umlaufzeit, Entfernung zur Heimat, die nächste Annäherung und den Steckbrief.
 - „Zeitraffer ansehen“ lässt die Planeten zum Ausprobieren mit 2 Tagen pro Sekunde weiterziehen. Das Spiel selbst läuft
   dabei normal weiter.

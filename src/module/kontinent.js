@@ -47,12 +47,12 @@ function zeichneKontinent() {
     const frage = reisen.some((e) => e.x === f.x && e.y === f.y && e.hoehle && !e.entscheidung);
     const kapselZiel = aufKontinent((stand.expedition || {}).kapseln, kNr).some((k) => k.ende != null && k.x === f.x && k.y === f.y);
     return {
-      x: f.x, y: f.y, nebel: !f.bekannt, erreichbar: !!f.reise, gelaende: f.gelaende,
+      x: f.x, y: f.y, nebel: !f.bekannt, erreichbar: !!f.reise, gelaende: f.gelaende, vorkommen: f.reich,
       hoehe: f.bekannt ? GELAENDE_HOEHE[f.gelaende] || 0.25 : 0.2,
-      symbol: f.siedlung ? '🏠' : frage ? '❗' : kapselZiel ? '🚀' : kNr && !f.x && !f.y ? '🛬' : f.platz ? '⛺' : f.reich ? '💎' : unterwegs ? '🧭' : f.bekannt ? '' : '?'
+      symbol: f.siedlung ? '🏠' : frage ? '❗' : kapselZiel ? '🚀' : kNr && !f.x && !f.y ? '🛬' : f.platz ? '⛺' : unterwegs ? '🧭' : f.bekannt ? '' : '?'
     };
   });
-  kKarte.zeichne({ felder, boden: bodenVon(kNr, kontinent.zone, 'k' + kNr), gewaehlt: kFeld ? { q: kFeld.x, r: kFeld.y } : null });
+  kKarte.zeichne({ felder, rohFarbe: ROH_FARBE, boden: bodenVon(kNr, kontinent.zone, 'k' + kNr), gewaehlt: kFeld ? { q: kFeld.x, r: kFeld.y } : null });
 }
 function kontinentKlick(k) {
   const f = k && kontinent.felder.find((x) => x.x === k.q && x.y === k.r);

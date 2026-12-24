@@ -83,6 +83,8 @@ Siedlung, Kontinent und Globus malen damit je eine Textur, einmal und nur neu, w
 - Was der Zustand einer Kachel ist (gewählt, Strom, geplante Strecke, erreichbar), zeigt ein leuchtender Rand (`RAND` in
   `src/karte.js`), nicht die Bodenfarbe.
 - Unerkundete Felder liegen im Schatten. Der Browser kennt ihr Gelände nicht und zeigt auch keine Andeutung davon.
+- Vorkommen malt `lager()` in `src/kachelboden.js` in den Boden, Brocken und Kristalle kommen aus `brocken()`. Neuer Rohstoff
+  mit Vorkommen: Nummer in `VORKOMMEN` und ein Muster in `lager()` ergänzen.
 - Die Zufallszahl fürs Aussehen kommt nicht vom Welt-Seed, der bleibt auf dem Server.
 - Die Oberkante der Kacheln ist flach (y = 0,125 in der Siedlung), Unebenheiten sind nur in die Textur gerechnet.
 

@@ -154,7 +154,8 @@
           if (!gesperrt && daten.netzAnsicht && strom.has(schluessel)) rand = RAND.strom;
           if (!gesperrt && pfad.has(schluessel)) rand = RAND.pfad;
           if (istGewaehlt) rand = RAND.gewaehlt;
-          liste.push({ q, r, x, z, gesperrt, rand, oben: KACHEL_HOEHE / 2 - (gesperrt ? 0.12 : 0), hoehe: KACHEL_HOEHE, schatten: gesperrt || unbekannt.has(schluessel) });
+          const dunkel = gesperrt || unbekannt.has(schluessel);
+          liste.push({ q, r, x, z, gesperrt, rand, oben: KACHEL_HOEHE / 2 - (gesperrt ? 0.12 : 0), hoehe: KACHEL_HOEHE, schatten: dunkel, vorkommen: dunkel ? null : vorkommen[schluessel] });
           kachelOrt[schluessel] = [x, z];
 
           const g = proKachel[schluessel];
@@ -164,7 +165,7 @@
           if (g && g.typ === 'arche') knoten.push({ q, r, x, y: 1.2, z, an: true });
           if (g && g.typ === 'umspannwerk' && g.stufe >= 1) knoten.push({ q, r, x, y: KACHEL_HOEHE / 2 + 0.4 + g.stufe * 0.25, z, an: strom.has(schluessel) });
           const vk = vorkommen[schluessel];
-          if (vk && !gesperrt) vorkommenMarke(vk, x, z);
+          if (vk && !gesperrt) vorkommenMarke(vk, x, KACHEL_HOEHE / 2, z);
           const bs = daten.beschriftung && daten.beschriftung[schluessel];
           if (bs && !gesperrt && !g) gehaltMarke(bs, x, z);
         }
@@ -177,9 +178,9 @@
 
     // Textur (nur wenn sich etwas geändert hat), Kacheln und Umgebung
     function bodenZeichnen(liste, kontinent, tiefe) {
-      kachelboden.male(liste.map((k) => ({ q: k.q, r: k.r, gelaende: k.gelaende, schatten: k.schatten })),
+      kachelboden.male(liste.map((k) => ({ q: k.q, r: k.r, gelaende: k.gelaende, schatten: k.schatten, vorkommen: k.vorkommen })),
         { steckbrief: boden.steckbrief, zone: boden.zone, saat: boden.saat }, kontinent);
-      gruppe.add(kachelboden.kacheln(liste), kachelboden.umgebung(tiefe));
+      gruppe.add(kachelboden.kacheln(liste), kachelboden.umgebung(tiefe), ...window.Kachelboden.brocken(THREE, liste.filter((k) => k.vorkommen), boden.saat));
       hoverZeigen();
     }
     // Aussehen des Bodens: Planet, Klimazone, Zufallszahl und Kacheln, die noch im Schatten liegen
@@ -206,7 +207,7 @@
     }
 
     // ---------- Kontinent ----------
-    // daten.felder: [{ x, y, gelaende, hoehe, symbol, nebel, erreichbar }], daten.gewaehlt: { q, r }, daten.boden wie setzeBoden
+    // daten.felder: [{ x, y, gelaende, hoehe, symbol, nebel, erreichbar, vorkommen }], daten.gewaehlt: { q, r }, daten.boden wie setzeBoden
     function zeichneFelder() {
       // Der Kontinent liegt nicht mittig um die Hauptsiedlung: Ansicht beim ersten Mal auf seine Mitte setzen
       const punkte = daten.felder.map((f) => weltPunkt(f.x, f.y));
@@ -221,13 +222,14 @@
         const istGewaehlt = daten.gewaehlt && daten.gewaehlt.q === f.x && daten.gewaehlt.r === f.y;
         const hoehe = f.hoehe || KACHEL_HOEHE;
         kachelOrt[f.x + ',' + f.y] = [x, z];
-        return { q: f.x, r: f.y, x, z, gesperrt: false, gelaende: f.nebel ? null : f.gelaende, schatten: !!f.nebel, frei: !!f.symbol,
+        return { q: f.x, r: f.y, x, z, gesperrt: false, gelaende: f.nebel ? null : f.gelaende, schatten: !!f.nebel, vorkommen: f.nebel ? null : f.vorkommen, frei: !!(f.symbol || f.vorkommen),
           rand: istGewaehlt ? RAND.gewaehlt : f.erreichbar ? RAND.erreichbar : null, oben: hoehe - KACHEL_HOEHE / 2, hoehe: hoehe + 0.2 };
       });
       bodenZeichnen(liste, true, -0.16);
       window.Kachelboden.bewuchs(THREE, liste.filter((k) => !k.schatten), boden).forEach((m) => gruppe.add(m));
       daten.felder.forEach((f, i) => {
         const { x, z, oben } = liste[i];
+        if (f.vorkommen && !f.nebel) vorkommenMarke(f.vorkommen, x, oben, z);
         if (f.symbol) {
           const el = document.createElement('div');
           el.className = f.nebel && f.symbol === '?' ? 'k-frage' : 'k-symbol';
@@ -277,7 +279,7 @@
     }
 
     // Rohstoffreiches Feld: farbiger Punkt mit Anfangsbuchstabe am Rand der Kachel
-    function vorkommenMarke(rohstoff, x, z) {
+    function vorkommenMarke(rohstoff, x, y, z) {
       const el = document.createElement('div');
       el.className = 'vk-marke';
       // Kürzel: "Ga" (Gas) und "SE" (Seltene Erden), damit sie nicht wie Gestein aussehen
@@ -285,7 +287,7 @@
       el.title = rohstoff + '-Vorkommen';
       el.style.background = (daten.rohFarbe && daten.rohFarbe[rohstoff]) || '#888';
       schildEbene.appendChild(el);
-      schilder.push({ el, pos: new THREE.Vector3(x, KACHEL_HOEHE / 2, z - GROESSE * 0.55), mitte: true });
+      schilder.push({ el, pos: new THREE.Vector3(x, y, z - GROESSE * 0.55), mitte: true });
     }
 
     // Rohstoffgehalt einer freien Kachel (z. B. "25 %"), mittig auf der Kachel

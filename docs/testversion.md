@@ -218,7 +218,7 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     ist kostenlos und gilt sofort. Wechseln kostet 5.000 Ferrit und 500 Stahl und braucht 12 Stunden Umstellung ohne Bonus.
     ❓ Zuordnung: Bergbau = Minen, Bohrer, Steinbruch, Gas- und Ölförderung; Industrie = Stahl, Beton, Glas, Kunststoff,
     Silizium; Landwirtschaft = Treibhaus und Wasserpumpe. ❓ Etwa jedes fünfte Feld auf dem Kontinent ist reich an Öl, Gas
-    oder Seltenen Erden (💎 auf der Karte, aus dem Seed). Eine Siedlung dort fördert davon ❓ 50 % mehr. Die Hauptsiedlung
+    oder Seltenen Erden (auf der Karte am Boden und am Kürzel zu erkennen, siehe Punkt 43; aus dem Seed). Eine Siedlung dort fördert davon ❓ 50 % mehr. Die Hauptsiedlung
     in der Mitte hat keine reiche Lage, bestehende Spielstände ändern sich also nicht.
 
 ## Später (Lutz, 21.12.2026)
@@ -320,3 +320,10 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
       (hellblau); Bäume, Felsen und Berge auf dem Kontinent; Temperatur der Zonen (tropisch +13 °C, trocken +17 °C, arktisch −35 °C).
     - Andere Planetentypen (z. B. Eis, Lava, Wüste) sind vorbereitet, im Spiel gibt es bisher nur die Heimat.
       Ansehen: `werkzeuge/vorschau-netz.html`.
+43. **Vorkommen am Boden sichtbar** (Wunsch von Lutz, 24.12.2026). Nur Browser, keine Migration, keine Spielregel geändert.
+    - Kacheln mit einem Vorkommen zeigen es im Boden: Ferrit rostrote Erzadern, Quarzit helle Kristalle, Gestein Geröll, Kohle
+      schwarze Flöze, Wasser ein Teich, Gas gelbe Kruste mit Löchern, Öl schwarze Lachen, Seltene Erden leuchtende violette Adern.
+    - Genauso auf dem Kontinent bei den reichen Lagen. Dort steht jetzt das Kürzel des Rohstoffs (Ö, Ga, SE …) statt 💎.
+    - Wasser ist auf kalten Böden zugefroren, auf sehr heißen Planeten eine Salzkruste.
+    - Unerkundete Felder verraten nichts, der Server schickt ihre Vorkommen nicht mit.
+    - ❓ Annahmen von Claude: alle Farben und Formen. Die Kürzel bleiben zusätzlich stehen.

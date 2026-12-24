@@ -47,6 +47,12 @@ const ANSICHTEN = {
 };
 const ansichtOffen = (id) => ANSICHTEN[id].offen();
 
+// ---------- Rohstoffe in der Kopfzeile ----------
+// Oben steht nur, was in der gezeigten Siedlung schon eine Rolle spielt: Man hat davon etwas, ein fertiges Gebäude
+// erzeugt oder verbraucht es (auch wenn es gerade stillsteht), oder die Bewohner brauchen es. Der Rest kommt später dazu.
+const rohstoffSichtbar = (r) => vorratJetzt(r) >= 1 || r in (stand.verbrauch_pro_bewohner || {}) ||
+  stand.gebaeude.some((g) => g.stufe > 0 && (r in (g.werte.erzeugt || {}) || r in (g.werte.verbraucht || {})));
+
 // ---------- Hinweis „Neu: …“ ----------
 // Der Browser merkt sich je Spieler, was schon offen war und welche Hinweise noch nicht weggetippt sind.
 // Auf einem neuen Gerät ist nichts gemerkt: Dann gilt alles Offene als bekannt, ohne Hinweis.

@@ -9,6 +9,7 @@ src/
   config.js            Verbindung zu Supabase
   oberflaeche.js       Aussehen eines Planeten: Steckbrief und Klimazone → Farben und Muster (für Karte und Globus)
   kachelboden.js       Bodentextur, Kacheln, Schatten, leuchtende Ränder, Wald und Berge für karte.js
+  einfach.js           einfache Grafikstufe: schlichte Kacheln, Masten und Farben statt Texturen
   karte.js             isometrische 3D-Darstellung (three.js), für Siedlung und Kontinent
   netzbau.js           Aussehen der Wege und Stromtrassen, abhängig von Steckbrief und Klimazone
                        (alle Varianten ansehen: werkzeuge/vorschau-netz.html)
@@ -31,11 +32,12 @@ src/
     kontinent.js       Kontinentkarte, Erkundungstrupps, Siedlerkapseln
     planeten.js        Planet-Ansicht und Steckbrief
     logistik.js        Transporte zwischen Siedlungen
+    grafik.js          Auswahl der Grafikstufe im Menü (Detailliert oder Einfach)
     ansichten.js       blendet Forschung, Umwelt, Kontinent, Planet und Transporte erst ein, wenn sie
                        freigeschaltet sind, mit Hinweis „Neu: …“
 ```
 
-Die Modulnamen sind dieselben wie unter `supabase/module/` (nur `ansichten` und `boden` gibt es allein im Browser).
+Die Modulnamen sind dieselben wie unter `supabase/module/` (nur `ansichten`, `boden` und `grafik` gibt es allein im Browser).
 
 ## Wie die Dateien zusammenhängen
 
@@ -91,6 +93,18 @@ Siedlung, Kontinent und Globus malen damit je eine Textur, einmal und nur neu, w
   mit Vorkommen: Nummer in `VORKOMMEN` und ein Muster in `lager()` ergänzen.
 - Die Zufallszahl fürs Aussehen kommt nicht vom Welt-Seed, der bleibt auf dem Server.
 - Die Oberkante der Kacheln ist flach (y = 0,125 in der Siedlung), Unebenheiten sind nur in die Textur gerechnet.
+
+## Zwei Grafikstufen
+
+Im Menü (⋯) wählt jeder „Detailliert“ oder „Einfach“, gemerkt wird das im Browser (`localStorage`, `grafikstufe`).
+`Einfach.an` sagt `karte.js` und `globus.js`, welche Stufe gilt. Gezeichnet wird immer nur diese eine.
+
+- Beide Stufen bekommen dieselben Daten. Was eine Kachel ist, steht in der Liste in `karte.js` (`zustand`, `weg`,
+  `schatten`, `vorkommen` …), das Aussehen dazu in `kachelboden.js` und `netzbau.js` (detailliert) oder `einfach.js`.
+- Neue Grafik mit Spielinformation (z. B. ein neuer Zustand) in beiden Stufen zeigen und prüfen. Reiner Schmuck
+  gehört nur in die detaillierte Stufe.
+- Die Farben in `einfach.js` sind fest und passen zur Heimat. Kommen andere Planeten dazu, müssen sie sich nach dem
+  Steckbrief richten (Vorbild: `ersatz()` in `globus.js`).
 
 ## Ansichten freischalten
 

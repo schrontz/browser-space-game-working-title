@@ -39,7 +39,9 @@
     let kartenRadius = 5;
     let schilder = [];           // [{ el, pos: Vector3 }]
     let kachelOrt = {};          // "q,r" → [x, z] der Kachel (für das Aufhellen unter der Maus)
-    let kachelboden = null;      // Bodentextur und Kacheln, siehe src/kachelboden.js
+    let kachelboden = null;      // Bodentextur und Kacheln, siehe src/kachelboden.js (erst da, wenn sie gebraucht wird)
+    let einfach = null;          // Grafikstufe des letzten Bildes: true = schlichte Farben (src/einfach.js), false = Texturen
+    let einfachBoden = null;     // Kacheln der einfachen Stufe
     let boden = BODEN_START;     // { steckbrief, zone, saat, unbekannt: ["q,r", …] }, siehe setzeBoden
     let neuZeichnen = true;
     let uebersetzt = false;      // erst zeichnen, wenn die Grafikprogramme fertig sind, sonst steht das Spiel so lange still
@@ -72,10 +74,9 @@
       raycaster = new THREE.Raycaster();
       gruppe = new THREE.Group();
       szene.add(gruppe);
-      kachelboden = window.Kachelboden.erstelle(THREE, renderer);
 
       // Nach einem Absturz des Grafiktreibers ist die Bodentextur leer: neu malen
-      renderer.domElement.addEventListener('webglcontextrestored', () => { renderer.setClearColor(0x0b1020); kachelboden.nochmal(); if (daten) zeichne(daten); });
+      renderer.domElement.addEventListener('webglcontextrestored', () => { renderer.setClearColor(0x0b1020); if (kachelboden) kachelboden.nochmal(); if (daten) zeichne(daten); });
       new ResizeObserver(() => { groesseAnpassen(); }).observe(container);
       steuerungEinrichten();
       groesseAnpassen();
@@ -115,7 +116,7 @@
     function leeren() {
       gruppe.traverse((o) => {
         if (o.geometry) o.geometry.dispose();
-        if (o.material && !kachelboden.material.includes(o.material)) alteMaterialien.push(o.material);
+        if (o.material && !(kachelboden && kachelboden.material.includes(o.material))) alteMaterialien.push(o.material);
         if (o.isInstancedMesh) o.dispose();
       });
       gruppe.clear();
@@ -128,6 +129,8 @@
       daten = neu;
       if (!THREE) return;
       leeren();
+      // Andere Grafikstufe: Das alte Bild bleibt stehen, bis die Grafikprogramme der neuen übersetzt sind
+      if (einfach !== window.Einfach.an) { einfach = window.Einfach.an; einfachBoden = null; uebersetzt = false; schildEbene.style.visibility = 'hidden'; }
       if (daten.felder) { zeichneFelder(); return; }
       if (daten.umgebung) boden = { ...BODEN_START, ...daten.umgebung };   // Vorschau-Seite: Planet und Zone direkt vorgegeben
       const sichtbar = daten.ringe + 1; // ein Ring mehr, ausgegraut, als Ausblick
@@ -159,12 +162,12 @@
 
           // Rand: gewählt, geplante Strecke oder (in der Netz-Ansicht) Strom
           const nf = netzFeld[schluessel];
-          let rand = null;
-          if (!gesperrt && daten.netzAnsicht && strom.has(schluessel)) rand = RAND.strom;
-          if (!gesperrt && pfad.has(schluessel)) rand = RAND.pfad;
-          if (istGewaehlt) rand = RAND.gewaehlt;
+          let zustand = null;
+          if (!gesperrt && daten.netzAnsicht && strom.has(schluessel)) zustand = 'strom';
+          if (!gesperrt && pfad.has(schluessel)) zustand = 'pfad';
+          if (istGewaehlt) zustand = 'gewaehlt';
           const dunkel = gesperrt || unbekannt.has(schluessel);
-          liste.push({ q, r, x, z, gesperrt, rand, oben: KACHEL_HOEHE / 2 - (gesperrt ? 0.12 : 0), hoehe: KACHEL_HOEHE, schatten: dunkel, vorkommen: dunkel ? null : vorkommen[schluessel] });
+          liste.push({ q, r, x, z, gesperrt, zustand, weg: nf && !gesperrt ? nf.weg : 0, wegAn: wegAn.has(schluessel), oben: KACHEL_HOEHE / 2 - (gesperrt ? 0.12 : 0), hoehe: KACHEL_HOEHE, schatten: dunkel, vorkommen: dunkel ? null : vorkommen[schluessel] });
           kachelOrt[schluessel] = [x, z];
 
           const g = proKachel[schluessel];
@@ -186,8 +189,16 @@
       neuZeichnen = true;
     }
 
-    // Textur (nur wenn sich etwas geändert hat), Kacheln und Umgebung
+    // Einfache Stufe: schlichte Kacheln. Sonst Textur (nur wenn sich etwas geändert hat), Kacheln und Umgebung
     function bodenZeichnen(liste, kontinent, tiefe) {
+      if (einfach) {
+        einfachBoden = window.Einfach.boden(THREE, liste, kontinent);
+        gruppe.add(...einfachBoden.objekte);
+        hoverZeigen();
+        return;
+      }
+      if (!kachelboden) kachelboden = window.Kachelboden.erstelle(THREE, renderer);
+      liste.forEach((k) => { k.rand = k.zustand && RAND[k.zustand]; });
       kachelboden.male(liste.map((k) => ({ q: k.q, r: k.r, gelaende: k.gelaende, schatten: k.schatten, vorkommen: k.vorkommen })),
         { steckbrief: boden.steckbrief, zone: boden.zone, saat: boden.saat }, kontinent);
       gruppe.add(kachelboden.kacheln(liste), kachelboden.umgebung(tiefe), ...window.Kachelboden.brocken(THREE, liste.filter((k) => k.vorkommen), boden.saat));
@@ -206,7 +217,8 @@
       const netz = new THREE.Group();
       const bauweise = window.NetzBau.bauweise(daten.umgebung || window.NetzBau.umgebung());
       bauweise.deutlich = !!daten.netzAnsicht; // beim Verlegen leuchten die Trassen, sonst sind sie zurückhaltend
-      window.NetzBau.baue(THREE, netz, felder, knoten, besetzt, bauweise).forEach((m) => {
+      const masten = einfach ? window.Einfach.netz(THREE, netz, felder, knoten, KACHEL_HOEHE / 2, !!daten.netzAnsicht) : window.NetzBau.baue(THREE, netz, felder, knoten, besetzt, bauweise);
+      masten.forEach((m) => {
         const flaeche = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, m.hoehe, 6));
         flaeche.position.set(m.x, KACHEL_HOEHE / 2 + m.hoehe / 2, m.z);
         flaeche.visible = false;
@@ -233,10 +245,10 @@
         const hoehe = f.hoehe || KACHEL_HOEHE;
         kachelOrt[f.x + ',' + f.y] = [x, z];
         return { q: f.x, r: f.y, x, z, gesperrt: false, gelaende: f.nebel ? null : f.gelaende, schatten: !!f.nebel, vorkommen: f.nebel ? null : f.vorkommen, frei: !!(f.symbol || f.vorkommen),
-          rand: istGewaehlt ? RAND.gewaehlt : f.erreichbar ? RAND.erreichbar : null, oben: hoehe - KACHEL_HOEHE / 2, hoehe: hoehe + 0.2 };
+          zustand: istGewaehlt ? 'gewaehlt' : f.erreichbar ? 'erreichbar' : null, oben: hoehe - KACHEL_HOEHE / 2, hoehe: hoehe + 0.2 };
       });
       bodenZeichnen(liste, true, -0.16);
-      window.Kachelboden.bewuchs(THREE, liste.filter((k) => !k.schatten), boden).forEach((m) => gruppe.add(m));
+      if (!einfach) window.Kachelboden.bewuchs(THREE, liste.filter((k) => !k.schatten), boden).forEach((m) => gruppe.add(m));
       daten.felder.forEach((f, i) => {
         const { x, z, oben } = liste[i];
         if (f.vorkommen && !f.nebel) vorkommenMarke(f.vorkommen, x, oben, z);
@@ -313,12 +325,12 @@
 
     // ---------- Zeichnen ----------
     function schleife() {
-      if (kachelboden.schritt()) neuZeichnen = true;
+      if (!einfach && kachelboden && kachelboden.schritt()) neuZeichnen = true;
       if (neuZeichnen && uebersetzt && container.clientWidth) {
         neuZeichnen = false;
         renderer.render(szene, kamera);
         alteMaterialien.forEach((m) => m.dispose()); alteMaterialien = [];
-        schilderSetzen();
+        schilderSetzen(); schildEbene.style.visibility = '';
       }
       requestAnimationFrame(schleife);
     }
@@ -442,7 +454,10 @@
       hoverZeigen();
       neuZeichnen = true;
     }
-    function hoverZeigen() { if (kachelboden) kachelboden.hover(...((hover && kachelOrt[hover]) || [])); }
+    function hoverZeigen() {
+      if (einfach) { if (einfachBoden) einfachBoden.hover(hover); }
+      else if (kachelboden) kachelboden.hover(...((hover && kachelOrt[hover]) || []));
+    }
 
     return { zeichne, setzeBoden };
   }

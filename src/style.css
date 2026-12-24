@@ -38,9 +38,28 @@ input { font: inherit; font-size: 16px; width: 100%; padding: 10px; border-radiu
 .menue { display: flex; gap: 10px; align-items: center; justify-content: flex-end; padding: 8px 14px;
   background: var(--flaeche); color: var(--leise); flex-wrap: wrap; }
 
-.flaeche { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 0; min-height: calc(100vh - 120px); }
-@media (max-width: 800px) { .flaeche { grid-template-columns: minmax(0, 1fr); } }
-.karte { position: relative; width: 100%; height: 100%; min-height: 360px; max-height: 80vh; overflow: hidden; }
+/* Das Spiel füllt genau den Bildschirm, die Seite selbst scrollt nicht. Kopfzeile und Karte bleiben stehen;
+   die Seitenleiste (Bauliste) und die Fenster darüber (Forschung, Transporte) scrollen jeweils für sich.
+   Hohe, schmale Bildschirme (Handy hochkant): Karte oben, Seitenleiste darunter. */
+#spiel { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+.kopf, .menue { flex: none; }
+.flaeche { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) min(340px, 45%); grid-template-rows: minmax(0, 1fr); }
+@media (max-width: 800px) and (min-height: 501px) {
+  .flaeche { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 2fr) minmax(0, 3fr); }
+  .auftraege-box { grid-row: 1; } .karte { grid-row: 2; } .panel { grid-row: 3; }
+}
+/* Wenig Platz (Handy): Rohstoffe als Streifen zum Wischen, damit Karte und Bauliste Platz haben */
+@media (max-width: 800px), (max-height: 500px) {
+  .kopf { gap: 8px; padding: 8px 10px; }
+  .rohstoffe { display: grid; grid-auto-flow: column; grid-auto-columns: max-content; grid-template-rows: auto auto;
+    gap: 4px 14px; width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+  .roh { font-size: 12px; line-height: 1.25; } .roh b { font-size: 14px; } .roh .rate { font-size: 11px; }
+  .roh.trenner { padding-left: 0; border-left: 0; }
+  .steuerung { gap: 6px; } .steuerung .label { display: none; }
+  .steuerung button.klein { padding: 6px 8px; font-size: 14px; }
+}
+@media (max-height: 500px) { .rohstoffe { grid-template-rows: auto; } }
+.karte { position: relative; width: 100%; height: 100%; overflow: hidden; }
 .karte canvas { display: block; width: 100%; height: 100%; cursor: grab; }
 .karte canvas:active { cursor: grabbing; }
 .karte-schilder { position: absolute; inset: 0; pointer-events: none; z-index: 1; }  /* eigene Ebene: Schilder liegen nie über dem Reiter „Aufträge“ */
@@ -51,8 +70,8 @@ input { font: inherit; font-size: 16px; width: 100%; padding: 10px; border-radiu
 .vk-marke { position: absolute; left: 0; top: 0; width: 16px; height: 16px; border-radius: 50%;
   border: 1.5px solid #0b1020; color: #fff; font-size: 9px; font-weight: 700; line-height: 13px; text-align: center; }
 
-.panel { padding: 16px; border-left: 1px solid var(--rand); background: var(--flaeche); }
-@media (max-width: 800px) { .panel { border-left: 0; border-top: 1px solid var(--rand); } }
+.panel { padding: 16px; border-left: 1px solid var(--rand); background: var(--flaeche); overflow-y: auto; overscroll-behavior: contain; }
+@media (max-width: 800px) and (min-height: 501px) { .panel { border-left: 0; border-top: 1px solid var(--rand); } }
 .panel h2 { font-size: 20px; margin: 0 0 6px; }
 .panel .leise { color: var(--leise); }
 .bauliste { display: grid; gap: 8px; margin-top: 10px; }
@@ -91,10 +110,10 @@ button[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
 .roh.mangel b { color: var(--rot); }
 
 /* Bauaufträge über der Karte */
-.flaeche { position: relative; }
 .auftraege-box { position: absolute; top: 10px; left: 10px; z-index: 15; width: 250px; max-width: calc(100% - 20px);
+  max-height: calc(100% - 20px); overflow-y: auto; overscroll-behavior: contain;
   padding: 10px; border-radius: 10px; background: #141b33; border: 1px solid var(--rand); font-size: 13px; }
-@media (max-width: 800px) { .auftraege-box { position: static; width: auto; max-width: none; margin: 8px; } }
+@media (max-width: 800px) and (min-height: 501px) { .auftraege-box { position: static; width: auto; max-width: none; max-height: 25vh; margin: 8px; } }
 .auftraege-box .kopfzeile { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
 .auftraege-box .leise { color: var(--leise); }
 .auftraege-box p { margin: 4px 0 0; }
@@ -123,7 +142,8 @@ button.mini { min-height: 26px; padding: 2px 8px; font-size: 12px; }
 .umschalter.kat small { opacity: 0.7; }
 
 /* Forschung */
-.forschung-ebene { position: fixed; inset: 0; z-index: 5000; background: #050816cc; overflow: auto; padding: 24px 12px; }
+/* Fenster liegen über Karte und Seitenleiste, die Kopfzeile mit den Rohstoffen bleibt darüber sichtbar */
+.forschung-ebene { position: absolute; inset: 0; z-index: 5000; background: #050816cc; overflow: auto; overscroll-behavior: contain; padding: 12px; }
 .forschung-ebene .fenster { max-width: 1100px; margin: 0 auto; background: var(--flaeche); border: 1px solid var(--rand);
   border-radius: 12px; padding: 16px; }
 .forschung-ebene .kopfzeile { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
@@ -148,7 +168,19 @@ button.mini { min-height: 26px; padding: 2px 8px; font-size: 12px; }
 .auftraege-box .kopfzeile.teil { margin-top: 10px; padding-top: 6px; border-top: 1px solid var(--rand); }
 
 /* Forschung als Skilltree: Spalten = Stufe im Baum, Bänder = Labore, Linien = Voraussetzungen */
-.f-baum-rahmen { overflow-x: auto; margin-top: 8px; }
+/* Das Fenster ist so hoch wie der freie Platz; Titel, Punkte und laufende Forschungen stehen fest, nur der Baum scrollt */
+#forschung { overflow: hidden; }
+#forschung .fenster { display: flex; flex-direction: column; max-height: 100%; }
+#forschung .fenster > * { flex: none; }
+#forschung .fenster > p { margin: 8px 0; }
+#forschung .f-auftraege { max-height: 25%; overflow: auto; margin: 0 0 8px; }
+#forschung .fenster > .f-baum-rahmen { flex: 0 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+@media (max-width: 800px), (max-height: 500px) {
+  .forschung-ebene { padding: 6px; } .forschung-ebene .fenster { padding: 10px; }
+  #forschung .f-auftraege { max-height: none; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 220px; }
+}
+/* Handy quer: Platz für den Baum; laufende Forschungen stehen dort nur im Reiter „Aufträge“ */
+@media (max-height: 500px) { #forschung .f-auftraege { display: none; } #forschung .fenster > p { margin: 2px 0; } }
 .f-baum { position: relative; min-width: 820px; }
 .f-spalten, .f-raster { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: 34px; }
 .f-spalten { position: sticky; top: 0; z-index: 2; padding: 6px 0; background: var(--flaeche); border-bottom: 1px solid var(--rand); }

@@ -6,7 +6,7 @@
   <title>Browser Space Game – Testversion</title>
   <!-- Versionsnummer (?v=…): Bei jeder Änderung an src/ hochzählen, sonst nehmen Browser bis zu
        10 Minuten lang die alte Datei aus dem Cache. Gleiche Nummer an allen Stellen. -->
-  <link rel="stylesheet" href="src/style.css?v=2026-12-23d">
+  <link rel="stylesheet" href="src/style.css?v=2026-12-24a">
 </head>
 <body>
   <!-- Anmeldung -->
@@ -52,32 +52,32 @@
       <section id="planet" class="karte" aria-label="Planet (ziehen = drehen, Mausrad = zoomen)" hidden></section>
       <div id="karte" class="karte" aria-label="Siedlung (ziehen = drehen, Mausrad = zoomen, rechte Maustaste = verschieben)"></div>
       <aside id="panel" class="panel"></aside>
+      <section id="forschung" class="forschung-ebene" aria-label="Forschung" hidden></section>
+      <section id="transporte" class="forschung-ebene" aria-label="Transporte" hidden></section>
     </div>
-    <section id="forschung" class="forschung-ebene" aria-label="Forschung" hidden></section>
-    <section id="transporte" class="forschung-ebene" aria-label="Transporte" hidden></section>
     <p id="fehler" class="fehler" hidden></p>
     <div id="hinweis" class="hinweis" role="tooltip" hidden></div>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
-  <script src="src/config.js?v=2026-12-23d"></script>
-  <script src="src/karte.js?v=2026-12-23d"></script>
-  <script src="src/globus.js?v=2026-12-23d"></script>
+  <script src="src/config.js?v=2026-12-24a"></script>
+  <script src="src/karte.js?v=2026-12-24a"></script>
+  <script src="src/globus.js?v=2026-12-24a"></script>
   <!-- Spiel: erst der Kern, dann die Module (ihre Reihenfolge ist auch die Reihenfolge der Anzeige),
        zuletzt der Start. Siehe src/LIESMICH.md. -->
-  <script src="src/kern/grundlagen.js?v=2026-12-23d"></script>
-  <script src="src/kern/karte.js?v=2026-12-23d"></script>
-  <script src="src/kern/kopf.js?v=2026-12-23d"></script>
-  <script src="src/module/welt.js?v=2026-12-23d"></script>
-  <script src="src/module/netz.js?v=2026-12-23d"></script>
-  <script src="src/module/umwelt.js?v=2026-12-23d"></script>
-  <script src="src/module/gebaeude.js?v=2026-12-23d"></script>
-  <script src="src/module/forschung.js?v=2026-12-23d"></script>
-  <script src="src/module/erkundung.js?v=2026-12-23d"></script>
-  <script src="src/module/siedlungen.js?v=2026-12-23d"></script>
-  <script src="src/module/kontinent.js?v=2026-12-23d"></script>
-  <script src="src/module/planeten.js?v=2026-12-23d"></script>
-  <script src="src/module/logistik.js?v=2026-12-23d"></script>
-  <script src="src/kern/start.js?v=2026-12-23d"></script>
+  <script src="src/kern/grundlagen.js?v=2026-12-24a"></script>
+  <script src="src/kern/karte.js?v=2026-12-24a"></script>
+  <script src="src/kern/kopf.js?v=2026-12-24a"></script>
+  <script src="src/module/welt.js?v=2026-12-24a"></script>
+  <script src="src/module/netz.js?v=2026-12-24a"></script>
+  <script src="src/module/umwelt.js?v=2026-12-24a"></script>
+  <script src="src/module/gebaeude.js?v=2026-12-24a"></script>
+  <script src="src/module/forschung.js?v=2026-12-24a"></script>
+  <script src="src/module/erkundung.js?v=2026-12-24a"></script>
+  <script src="src/module/siedlungen.js?v=2026-12-24a"></script>
+  <script src="src/module/kontinent.js?v=2026-12-24a"></script>
+  <script src="src/module/planeten.js?v=2026-12-24a"></script>
+  <script src="src/module/logistik.js?v=2026-12-24a"></script>
+  <script src="src/kern/start.js?v=2026-12-24a"></script>
 </body>
 </html>

@@ -90,8 +90,13 @@ function baulisteReiter() {
     `<button data-unterkat="${u}" class="${reiter[1] === u ? 'an' : ''}">${esc(un.name)} <small>${anzahl(reiter[0], u)}</small></button>`).join('') + '</div>';
 }
 
+// Die Seitenleiste scrollt für sich. Bei einer anderen Kachel oder Ansicht beginnt sie wieder oben,
+// beim automatischen Neuzeichnen bleibt sie, wo sie ist.
+let panelInhalt = '';
 function zeichnePanel() {
   const p = $('panel');
+  const inhalt = JSON.stringify([ansicht, stand.siedlung, gewaehlt, !!netzModus, ansicht === 'kontinent' && [kNr, kFeld]]);
+  if (inhalt !== panelInhalt) { p.scrollTop = 0; panelInhalt = inhalt; }
   if (ansicht === 'kontinent') { p.innerHTML = kontinentPanel(); return; }
   if (ansicht === 'planet') { p.innerHTML = planetPanel(); return; }
   if (netzModus) { p.innerHTML = netzPanel(); return; }

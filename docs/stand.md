@@ -41,6 +41,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 
 ## Erledigt
 
+- 24.12.2026 Testversion: Vorkommen am Boden sichtbar, in der Siedlung und auf dem Kontinent (Wunsch von Lutz, `docs/testversion.md` Punkt 43). Nur Browser, keine Migration.
 - 24.12.2026 Testversion: Bodentexturen für Kacheln, Kontinent und Planet, unerkundete Felder im Schatten (Go von Lutz, nach Jans Entwurf, `docs/testversion.md` Punkt 42). Nur Browser, keine Migration.
 - 24.12.2026 Testversion: Wege und Trassen futuristisch gestaltet, je nach Klimazone und Planetenbedingungen anders (Wunsch von Lutz, `docs/testversion.md` Punkt 41). Nur Browser, keine Migration.
 - 24.12.2026 Testversion: Oben in der Leiste stehen nur noch Rohstoffe, die man besitzt, produziert oder verbraucht (Wunsch von Lutz, `docs/testversion.md` Punkt 40). Nur Browser, keine Migration; eine Zeile in `src/kern/kopf.js` geändert.

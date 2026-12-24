@@ -189,6 +189,13 @@ function netzKachelHtml(q, r) {
   return html;
 }
 
+// Bedingungen der gezeigten Siedlung fürs Aussehen von Wegen und Trassen (src/netzbau.js). Heute steht jede Siedlung
+// auf der Heimat, nur die Klimazone unterscheidet sich. Kommen andere Planeten dazu, muss nur der Steckbrief hier wechseln.
+window.NetzBau.umgebung = () => {
+  const nr = ortNr(stand.siedlung), k = ((stand.raumfahrt || {}).kontinente || []).find((x) => x.nr === nr);
+  return { steckbrief: regel('heimat', 'planet'), zone: nr && k ? k.zone : regel('start_zone', 'planet') };
+};
+
 const netzNeu = () => { netzModus.start = null; netzModus.ziel = null; netzModus.pfad = null; zeichneKarte(); zeichnePanel(); };
 modul({
   name: 'netz',

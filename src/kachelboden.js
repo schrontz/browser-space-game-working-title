@@ -21,25 +21,30 @@ vec2 hexBei(vec2 x){float r=x.y/1.5,q=x.x/1.7320508-r*.5,t=-q-r;float a=floor(q+
   const MAL_FS = O.GLSL + HEX + `
 varying vec2 vUv;uniform sampler2D uFelder;uniform vec4 uAusschnitt;uniform vec3 uHinten,uLicht;uniform float uKontinent;
 // r: Art + 1 (0 = kein Feld), g: Schatten, b: Vorkommen (0 = keins)
-vec2 feld(vec2 x){vec4 t=texture2D(uFelder,(hexBei(x)+${RASTER / 2}.5)/${RASTER}.);return vec2(floor(t.r*255.+.5),t.g);}
+// texelFetch statt texture2D: In Schleifen kommen manche Grafiktreiber mit texture2D nicht zurecht
+vec4 eintrag(vec2 h){ivec2 i=ivec2(h)+${RASTER / 2};return i.x<0||i.y<0||i.x>=${RASTER}||i.y>=${RASTER}?vec4(0.):texelFetch(uFelder,i,0);}
+vec2 feld(vec2 x){vec4 t=eintrag(hexBei(x));return vec2(floor(t.r*255.+.5),t.g);}
 vec3 P(vec2 x){return vec3(x.x,3.,x.y)*.9+uSeed;}
 // Vorkommen im Boden: bleibt innerhalb seiner Kachel, damit klar ist, welche gemeint ist
 vec3 lager(vec2 x,vec3 c){
-  vec2 h=hexBei(x);float t=floor(texture2D(uFelder,(h+${RASTER / 2}.5)/${RASTER}.).b*255.+.5);
+  vec2 h=hexBei(x);float t=floor(eintrag(h).b*255.+.5);
   if(t<.5)return c;
   vec2 d=x-vec2(1.7320508*(h.x+h.y*.5),1.5*h.y);
   vec3 p=P(x)+vec3(h.x,0.,h.y)*3.1;
   float n=fbm(p*1.9),f=fbm(p*6.5+9.),l=length(d)+(n-.5)*.75,M=1.-smoothstep(.52,.74,l);
   if(length(d)>.86)return c;
+  // Zellen nur einmal rechnen, je nach Rohstoff in anderer Größe (Ferrit, Kohle und Öl brauchen keine)
+  vec3 z=vec3(0.);
+  if(t>1.5&&t<3.5||t>4.5&&t<6.5||t>7.5)z=zellen(p*(t<2.5?4.6:t<3.5?3.1:t<5.5?(aT>=100.?3.4:1.9):t<6.5?2.2:2.3)+(t>7.5?(f-.5)*.5:0.));
   if(t<1.5){ // Ferrit: rostrote Erde mit Erzadern
     float a=smoothstep(.5,.74,grat(p*1.5));
     c=mix(c,mix(vec3(.36,.15,.09),vec3(.56,.25,.14),f),M*.85);
     c=mix(c,vec3(.86,.45,.27),M*a*.85);hB+=M*a*.13;gz=max(gz*(1.-M),M*a*.35);
   }else if(t<2.5){ // Quarzit: helle, kantige Kristallflächen
-    vec3 z=zellen(p*4.6);float k=M*smoothstep(.03,.1,z.y);
+    float k=M*smoothstep(.03,.1,z.y);
     c=mix(c,vec3(.5,.44,.6),M*.7);c=mix(c,mix(vec3(.68,.6,.86),vec3(.98,.96,1.),z.z),k);hB+=k*(.05+.12*z.z);gz=max(gz*(1.-M),k*.5);
   }else if(t<3.5){ // Gestein: Geröllfeld aus grauen Blöcken
-    vec3 z=zellen(p*3.1);float k=M*smoothstep(.05,.17,z.y);
+    float k=M*smoothstep(.05,.17,z.y);
     c=mix(c,vec3(.3,.29,.28),M*.75);c=mix(c,mix(vec3(.46,.46,.48),vec3(.76,.75,.73),z.z)*(.8+.4*f),k);hB+=k*(.24-.16*z.x);
   }else if(t<4.5){ // Kohle: schwarze Flöze in dunkler Erde
     float s=sin((p.x*.8+p.z*.6)*13.+n*11.);
@@ -47,12 +52,12 @@ vec3 lager(vec2 x,vec3 c){
     c=mix(c,mix(vec3(.05,.05,.06),vec3(.27,.27,.31),smoothstep(.42,.66,f)),k);hB+=k*.05+M*f*.08;gz=max(gz*(1.-M),k*smoothstep(.5,.7,f)*.5);
   }else if(t<5.5){ // Wasser: Teich, je nach Temperatur offen, zugefroren oder als Salzkruste
     float w=1.-smoothstep(.54,.57,l),u=1.-smoothstep(.57,.76,l);
-    if(aT>=100.){vec3 z=zellen(p*3.4);float r=1.-smoothstep(0.,.07,z.y);c=mix(c,mix(vec3(.86,.9,.9),vec3(.5,.66,.68),r),u);hB-=u*r*.05;}
-    else if(aT<-5.){vec3 z=zellen(p*1.9);float r=1.-smoothstep(0.,.05,z.y);c=mix(c,vec3(.86,.92,.96),u*.8);c=mix(c,mix(vec3(.5,.77,.9),vec3(.24,.5,.68),r),w);hB=mix(hB,-r*.04,w);gz=max(gz,w*.5);}
+    if(aT>=100.){float r=1.-smoothstep(0.,.07,z.y);c=mix(c,mix(vec3(.86,.9,.9),vec3(.5,.66,.68),r),u);hB-=u*r*.05;}
+    else if(aT<-5.){float r=1.-smoothstep(0.,.05,z.y);c=mix(c,vec3(.86,.92,.96),u*.8);c=mix(c,mix(vec3(.5,.77,.9),vec3(.24,.5,.68),r),w);hB=mix(hB,-r*.04,w);gz=max(gz,w*.5);}
     else{c=mix(c,mix(vec3(.62,.54,.36),vec3(.34,.46,.24),f),u*.75);
       c=mix(c,mix(vec3(.24,.66,.72),vec3(.05,.27,.5),smoothstep(.56,.2,l)),w);hB=mix(hB,-.03+fbm(p*4.)*.05,w);gz=max(gz,w);}
   }else if(t<6.5){ // Gas: schwefelgelbe Kruste mit Austrittslöchern
-    vec3 z=zellen(p*2.2);float a=.27+.12*z.z,k=M*(1.-smoothstep(a*.55,a*.75,z.x)),r=M*smoothstep(a*2.1,a,z.x);
+    float a=.27+.12*z.z,k=M*(1.-smoothstep(a*.55,a*.75,z.x)),r=M*smoothstep(a*2.1,a,z.x);
     c=mix(c,mix(vec3(.45,.44,.24),vec3(.62,.6,.34),f),M*.8);c=mix(c,vec3(.86,.82,.45),r);c=mix(c,vec3(.12,.3,.14),k);
     hB+=(r-k*1.6)*.1;gl=max(gl*(1.-M),k*1.6);
   }else if(t<7.5){ // Öl: schwarze, schillernde Lachen in verfärbter Erde
@@ -61,7 +66,7 @@ vec3 lager(vec2 x,vec3 c){
     vec3 s=.5+.5*cos(6.283*(n*3.+f*.5)+vec3(0.,2.1,4.2));
     c=mix(c,vec3(.03,.028,.035)+s*.24*smoothstep(.4,.7,f),o);hB=mix(hB,f*.02,o);gz=max(gz*(1.-M),o);
   }else{ // Seltene Erden: dunkler Fels, durchzogen von leuchtenden Adern
-    vec3 z=zellen(p*2.3+(f-.5)*.5);float r=M*(1.-smoothstep(.02,.1,z.y));
+    float r=M*(1.-smoothstep(.02,.1,z.y));
     c=mix(c,mix(vec3(.2,.13,.25),vec3(.36,.24,.42),f),M*.9);
     c=mix(c,mix(vec3(.95,.42,.9),vec3(.5,.75,1.),smoothstep(.42,.62,n)),r);hB+=M*z.y*.12;gl=max(gl*(1.-M),r*.9);
   }
@@ -85,14 +90,15 @@ void main(){
     if(draussen&&uKontinent>.5){vec2 k=v*1.6;land+=min(feld(x+k+r*.55).x,1.)*.4+min(feld(x+k+r*1.3).x,1.)*.35+min(feld(x+k+r*2.3).x,1.)*.25;}}
   schatten/=13.;ufer/=12.;land/=12.;
   if(draussen){art=uKontinent>.5?0.:1.;schatten=uKontinent>.5?0.:1.;}
-  vec3 c=farbe(x,art);float h0=hB,g0=gl,z0=gz;const float E=.02;
+  vec3 c=farbe(x,art);float g0=gl,z0=gz;
   if(draussen&&uKontinent>.5){
     vec3 tief=aSee>3.5?TIEF:aSee>.5&&aSee<1.5?c*.8:NASS;
     c=mix(mix(tief,c,.35)*.75,mix(c,FLACH,aSee<.5?.6:.15),smoothstep(0.,.75,land));
   }
-  farbe(x+vec2(E,0.),art);float hx=hB;farbe(x+vec2(0.,E),art);float hz=hB;
+  // Neigung aus den Nachbarpunkten; an der Grenze zweier Geländearten springt die Höhe, dort bleibt es flach
+  vec2 neigung=vec2(dFdx(hB)/dFdx(x.x),dFdy(hB)/dFdy(x.y));if(fwidth(art)>.01)neigung=vec2(0.);neigung=clamp(neigung,-1.6,1.6);
   if(art>.5&&aSee<.5&&aLava<.5){float s=smoothstep(.0,.45,ufer)*(1.-smoothstep(-12.,2.,-aT));c=mix(c,mix(BODEN2,HOCH,.45)*1.12,s*.75);}
-  vec3 N=normalize(vec3(-(hx-h0)/E*.55,1.,-(hz-h0)/E*.55));
+  vec3 N=normalize(vec3(-neigung.x*.55,1.,-neigung.y*.55));
   float li=max(dot(N,normalize(uLicht)),0.);
   vec3 f=pow(c,vec3(2.2))*(li*1.15+.3);
   if(z0>0.)f+=z0*.2*pow(max(dot(N,normalize(vec3(.3,.8,.45))),0.),60.);
@@ -159,17 +165,38 @@ void main(){
     return t;
   }
 
-  // Ein Boden je Karte. Ablauf: male(…), dann kacheln(…) und umgebung(…) in die Szene hängen, vor jedem Bild backen().
+  // Ein Boden je Karte. Ablauf: male(…), dann kacheln(…) und umgebung(…) in die Szene hängen, in jedem Bild schritt():
+  // true = der Boden sieht jetzt anders aus, Karte neu zeichnen.
   function erstelle(THREE, renderer) {
     const felder = new Uint8Array(RASTER * RASTER * 4), nachschlag = new THREE.DataTexture(felder, RASTER, RASTER);
     const licht = new THREE.Vector3(...O.LICHT), ausschnitt = new THREE.Vector4(-1, -1, 2, 2);
     const mu = { ...O.uniforms(THREE), uFelder: { value: nachschlag }, uAusschnitt: { value: ausschnitt }, uLicht: { value: licht },
       uHinten: { value: new THREE.Vector3(...HINTERGRUND) }, uKontinent: { value: 0 } };
     const malen = new THREE.ShaderMaterial({ uniforms: mu, vertexShader: O.BACK_VS, fragmentShader: MAL_FS, depthTest: false });
-    const au = { uBoden: { value: null }, uKorn: { value: korn(THREE) }, uAusschnitt: { value: ausschnitt }, uHover: { value: new THREE.Vector3() }, uLicht: { value: licht } };
+    // Schlichte Fläche, bis der Boden gemalt ist oder falls die Grafikkarte die Muster nicht schafft
+    const schlicht = new THREE.DataTexture(new Uint8Array([44, 50, 66, 255]), 1, 1); schlicht.needsUpdate = true;
+    const au = { uBoden: { value: schlicht }, uKorn: { value: korn(THREE) }, uAusschnitt: { value: ausschnitt }, uHover: { value: new THREE.Vector3() }, uLicht: { value: licht } };
     const kachelMaterial = new THREE.ShaderMaterial({ uniforms: au, vertexShader: KACHEL_VS, fragmentShader: KACHEL_FS });
     const grundMaterial = new THREE.ShaderMaterial({ uniforms: au, vertexShader: GRUND_VS, fragmentShader: GRUND_FS });
-    let ziel = null, kennung = '', offen = false, mitte = [0, 0];
+    let kennung = '', rahmen = '', mitte = [0, 0], letzte = null;
+    const auftrag = { material: malen, breite: O.groesse.karte, hoehe: O.groesse.karte, vorher: () => {}, pruefen: true, fertig: (t) => { au.uBoden.value = t; } };
+    const ofen = O.ofen(THREE, renderer, ersatz);
+    // Notlösung ohne Muster: jede Kachel in der Grundfarbe ihres Geländes
+    function ersatz() {
+      const n = 512, d = new Uint8Array(n * n * 4), a = letzte.aussehen, f = a.f.map(O.rgb), bewachsen = a.leben > 0.3;
+      const farbe = [f[5], bewachsen ? f[8] : f[2], bewachsen ? f[10] : f[1], bewachsen ? f[9] : f[2], f[3]];
+      for (let i = 0; i < n * n; i++) {
+        const x = ausschnitt.x + (((i % n) + 0.5) / n) * ausschnitt.z, z = ausschnitt.y + ((Math.floor(i / n) + 0.5) / n) * ausschnitt.w;
+        const r = z / 1.5, q = x / WURZEL3 - r / 2; let a = Math.round(q), b = Math.round(r); const c = Math.round(-q - r);
+        const da = Math.abs(a - q), db = Math.abs(b - r), dc = Math.abs(c + q + r);
+        if (da > db && da > dc) a = -b - c; else if (db > dc) b = -a - c;
+        const j = ((b + RASTER / 2) * RASTER + a + RASTER / 2) * 4, da2 = Math.abs(a) < 32 && Math.abs(b) < 32 && felder[j];
+        const v = da2 ? (felder[j + 1] ? [0.1, 0.12, 0.17] : farbe[felder[j] - 1]) : letzte.kontinent ? f[4] : HINTERGRUND;
+        d.set([v[0] * 255, v[1] * 255, v[2] * 255, 255], i * 4);
+      }
+      const t = new THREE.DataTexture(d, n, n); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
+      au.uBoden.value = t;
+    }
 
     // liste: [{ q, r, gelaende, schatten, vorkommen }], boden: { steckbrief, zone, saat }, kontinent: true/false
     function male(liste, boden, kontinent) {
@@ -190,16 +217,16 @@ void main(){
       const halb = Math.max(...liste.map((f) => Math.hypot(WURZEL3 * (f.q + f.r / 2) - mitte[0], 1.5 * f.r - mitte[1]))) + (kontinent ? 6 : 5);
       ausschnitt.set(mitte[0] - halb, mitte[1] - halb, 2 * halb, 2 * halb);
       O.setze(mu, [aussehen], boden.saat || 0);
+      O.schalte(malen, [aussehen]);
       mu.uKontinent.value = kontinent ? 1 : 0;
-      offen = true;
+      letzte = { aussehen, kontinent };
+      // Neuer Ausschnitt oder Planet: Der alte Boden passt nicht mehr. Sonst bleibt er stehen, bis der neue fertig ist.
+      const neuerRahmen = JSON.stringify([ausschnitt.toArray(), aussehen, boden.saat]);
+      if (neuerRahmen !== rahmen) { rahmen = neuerRahmen; au.uBoden.value = schlicht; auftrag.grob = true; }
+      ofen.male([auftrag]);
     }
-    // Erst direkt vor dem nächsten Bild malen: So kostet mehrmaliges Neuzeichnen hintereinander nur eine Textur
-    function backen() {
-      if (!offen) return;
-      offen = false;
-      ziel = O.backe(THREE, renderer, ziel, O.groesse.karte, O.groesse.karte, malen);
-      au.uBoden.value = ziel.texture;
-    }
+    // Die Grafikkarte wurde zurückgesetzt, die gemalte Textur ist weg. Ab jetzt sparsamer malen.
+    function nochmal() { kennung = rahmen = ''; auftrag.breite = auftrag.hoehe = O.groesse.karte / 2; }
     // liste: [{ q, r, x, z, oben, hoehe, rand: [r, g, b, Stärke] oder null }]; jede Kachel bekommt ihre Daten über instanceId
     function kacheln(liste) {
       const form = new THREE.CylinderGeometry(1, 1, 1, 6), m = new THREE.InstancedMesh(form, kachelMaterial, liste.length);
@@ -219,7 +246,7 @@ void main(){
       m.userData = { umgebung: true };
       return m;
     }
-    return { male, backen, kacheln, umgebung, material: [kachelMaterial, grundMaterial], hover: (x, z) => au.uHover.value.set(x || 0, z || 0, x === undefined ? 0 : 1) };
+    return { male, nochmal, schritt: ofen.schritt, kacheln, umgebung, material: [kachelMaterial, grundMaterial], hover: (x, z) => au.uHover.value.set(x || 0, z || 0, x === undefined ? 0 : 1) };
   }
 
   // ---------- Bewuchs und Berge auf dem Kontinent ----------

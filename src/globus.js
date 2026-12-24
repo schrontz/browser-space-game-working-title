@@ -70,7 +70,7 @@ vec2 lage(int k,vec3 p,float w){vec2 o=vec2(dot(p,uOst[k].xyz),dot(p,uNord[k].xy
 float feld(int k,vec2 x){float r=x.y/1.5,q=x.x/1.7320508-r*.5,t=-q-r;float a=floor(q+.5),b=floor(r+.5),c=floor(t+.5);
   float da=abs(a-q),db=abs(b-r),dc=abs(c-t);if(da>db&&da>dc)a=-b-c;else if(db>dc)b=-a-c;
   if(abs(a)>31.||abs(b)>31.)return 0.;
-  return floor(texture2D(uFelder,vec2((a+${RASTER / 2}.5)/${RASTER}.,(b+${RASTER / 2}.5+float(k)*${RASTER}.)/${RASTER * MAX_K}.)).r*255.+.5);}
+  return floor(texelFetch(uFelder,ivec2(int(a)+${RASTER / 2},int(b)+${RASTER / 2}+k*${RASTER}),0).r*255.+.5);}
 `;
   // uZiel 0: Farbe und Glut, 1: Neigung der Oberfläche und Glanz
   const LAND_FS = KOPF + `uniform int uZiel;
@@ -90,8 +90,9 @@ void main(){
   float a=meer?0.:verborgen?1.:art;
   // Welten ohne Wasser: Zwischen den Kontinenten wechseln Becken und dunkleres Tiefland
   bool tiefland=meer&&aSee>1.5&&fbm(p*2.6+uSeed.zxy)+(fbm(p*9.)-.5)*.25>.46;if(tiefland)a=1.;
-  vec3 c=grund(q,a);float h0=hB,g0=gl,z0=gz;
-  vec3 o=normalize(cross(vec3(0.,1.,.0001),p)),r=cross(p,o);const float E=.0028;
+  vec3 c=grund(q,a);float g0=gl,z0=gz;
+  // Neigung nach Osten und Norden aus den Nachbarpunkten; wo die Geländeart wechselt, bleibt es flach
+  vec2 h=vec2(dFdx(hB)/(dFdx(vUv.x)*6.2831853*max(cos(radians(breite)),.05)),dFdy(hB)/(dFdy(vUv.y)*3.14159265));if(fwidth(a)>.01||fwidth(float(nr))>.01)h=vec2(0.);
   float eis=0.;
   if(meer){
     float t=fbm(p*3.+uSeed.zxy);
@@ -106,9 +107,8 @@ void main(){
     else c*=1.-.35*dunkel;
   }
   if(uZiel==0){gl_FragColor=vec4(c,verborgen?0.:g0);return;}
-  grund(q+o*E*MASS,a);float hx=hB;grund(q+r*E*MASS,a);float hz=hB;
-  float k=(meer&&aSee<.5?0.:verborgen?.4:1.)*(a>3.5?1.3:1.)/(E*MASS);
-  gl_FragColor=vec4(clamp(vec2(hx-h0,hz-h0)*k*.35,-1.,1.)*.5+.5,z0,1.);
+  float k=(meer&&aSee<.5?0.:verborgen?.4:1.)*(a>3.5?1.3:1.)/MASS;
+  gl_FragColor=vec4(clamp(h*k*.35,-1.,1.)*.5+.5,z0,1.);
 }`;
   // Wolken: r = Helligkeit, a = Dichte. Über Unentdecktem ganz dicht, sonst nur ein lockerer Schleier
   const WOLKEN_FS = KOPF + `uniform float uFrei,uDichte;
@@ -158,8 +158,8 @@ void main(){vec3 N=normalize(vP),V=normalize(cameraPosition-vP);float r=-dot(N,V
   gl_FragColor=vec4(uLuftF*g*smoothstep(-.4,.7,dot(N,normalize(uLicht)))*uLuft*.9,1.);}`;
 
   function erstelle(container, beiWahl) {
-    let THREE = null, daten = null, kontinente = [], gemalt = null, ausgerichtet = null;
-    let szene, kamera, renderer, kugel, wolken, hof, licht, strahl, mu, au, malLand, malWolken, ziele = {}, landKennung = '', schildEbene, schilder = [];
+    let THREE = null, daten = null, kontinente = [], gemalt = '', ausgerichtet = null;
+    let szene, kamera, renderer, kugel, wolken, hof, licht, strahl, mu, au, malLand, malWolken, ofen, landKennung = '', schildEbene, schilder = [];
     let neuZeichnen = true;
     const ansicht = { laenge: 0, breite: 15, zoom: 1 };
 
@@ -169,7 +169,7 @@ void main(){vec3 N=normalize(vP),V=normalize(cameraPosition-vP);float r=-dot(N,V
 
     function aufbauen() {
       renderer = new THREE.WebGLRenderer({ antialias: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.setClearColor(0x0b1020);
       container.appendChild(renderer.domElement);
       schildEbene = document.createElement('div');
@@ -192,6 +192,14 @@ void main(){vec3 N=normalize(vP),V=normalize(cameraPosition-vP);float r=-dot(N,V
       hof = huelle(1.1, HOF_FS, { transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide });
       [kugel, wolken, hof].forEach((m) => { m.visible = false; });   // erst zeigen, wenn die Texturen da sind
       szene.add(kugel, wolken, hof);
+      ofen = O.ofen(THREE, renderer, ersatz);
+      renderer.domElement.addEventListener('webglcontextrestored', () => {
+        // Die Texturen sind weg: neu malen, ab jetzt sparsamer
+        renderer.setClearColor(0x0b1020);
+        gemalt = landKennung = ''; kugel.visible = wolken.visible = hof.visible = false; b0 = O.groesse.kugel / 2;
+        [auftrag.farbe, auftrag.daten, auftrag.wolken].forEach((a, i) => { a.breite = i ? b0 / 2 : b0; a.hoehe = a.breite / 2; });
+        if (daten) zeichne(daten);
+      });
       sterne();
       new ResizeObserver(groesseAnpassen).observe(container);
       steuerungEinrichten();
@@ -258,9 +266,31 @@ void main(){vec3 N=normalize(vP),V=normalize(cameraPosition-vP);float r=-dot(N,V
       if (erstes && start) { ansicht.laenge = start.laenge; ansicht.breite = start.breite * 0.6; ansicht.zoom = 1; ausgerichtet = neu.bild; }
       kameraSetzen();
     }
+    // Aufträge für den Ofen. Beim ersten Mal zuerst eine kleine Fassung, danach bleibt das alte Bild stehen, bis das neue fertig ist.
+    let b0 = O.groesse.kugel;
+    const auftrag = {
+      farbe: { breite: b0, hoehe: b0 / 2, pruefen: true, vorher: () => { mu.uZiel.value = 0; }, fertig: (t) => { au.uFarbe.value = t; } },
+      daten: { breite: b0 / 2, hoehe: b0 / 4, vorher: () => { mu.uZiel.value = 1; }, fertig: (t) => { au.uDaten.value = t; if (!auftrag.daten.grob && t.image.width === b0 / 2) landOffen = false; } },
+      wolken: { breite: b0 / 2, hoehe: b0 / 4, vorher: () => {}, fertig: (t) => { au.uWolken.value = t; zeigen(); } }
+    };
+    let landOffen = false;
+    function zeigen() { kugel.visible = wolken.visible = true; hof.visible = au.uLuft.value > 0; neuZeichnen = true; }
+    // Notlösung, falls die Grafikkarte die Muster nicht malen kann: Meer, Land und Unerkundetes in einfachen Farben
+    function ersatz() {
+      const b = 1024, h = 512, d = new Uint8Array(b * h * 4), planet = O.aussehen(daten.steckbrief), meer = O.rgb(planet.f[4]).map((v) => v * 1.15);
+      const farben = kontinente.map((k) => { const a = O.aussehen(daten.steckbrief, k.zone), f = a.f.map(O.rgb), g = a.leben > 0.3; return [f[5], g ? f[8] : f[2], g ? f[10] : f[1], g ? f[9] : f[2], f[3]]; });
+      for (let y = 0; y < h; y++) for (let x = 0; x < b; x++) {
+        const p = punkt(((y + 0.5) / h - 0.5) * 180, ((x + 0.5) / b - 0.5) * 360); let c = meer;
+        kontinente.forEach((k, n) => { const w = winkelZu(k, p); if (w > k.radius + 2) return; const f = feldBei(k, p, w, 0, 0); if (f) c = f.gelaende in ART ? farben[n][ART[f.gelaende]] : [0.13, 0.16, 0.2]; });
+        d.set([c[0] * 255, c[1] * 255, c[2] * 255, 0], (y * b + x) * 4);
+      }
+      const bild = (daten, b, h) => { const t = new THREE.DataTexture(daten, b, h); t.magFilter = t.minFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; return t; };
+      au.uFarbe.value = bild(d, b, h); au.uDaten.value = bild(new Uint8Array([128, 128, 0, 255]), 1, 1); au.uWolken.value = bild(new Uint8Array([255, 255, 255, 0]), 1, 1);
+      zeigen();
+    }
     // Texturen malen. Der Satellit ändert nur die Wolken, das Land bleibt dann, wie es ist.
     function malen(neu) {
-      const planet = O.aussehen(neu.steckbrief), teile = kontinente.slice(0, MAX_K), b = Math.min(O.groesse.kugel, renderer.capabilities.maxTextureSize);
+      const planet = O.aussehen(neu.steckbrief), teile = kontinente.slice(0, MAX_K);
       const kennung = JSON.stringify([neu.bild, neu.steckbrief, neu.kontinente.map((k) => [k.nr, k.zone, k.breite, k.laenge, k.radius, k.felder])]);
       if (kennung !== landKennung) {
         landKennung = kennung;
@@ -272,15 +302,17 @@ void main(){vec3 N=normalize(vP),V=normalize(cameraPosition-vP);float r=-dot(N,V
         });
         mu.uFelder.value.needsUpdate = true;
         mu.uAnzahl.value = teile.length;
-        O.setze(mu, teile.map((k) => O.aussehen(neu.steckbrief, k.zone)).concat(planet), neu.bild | 0);
-        mu.uZiel.value = 0; ziele.farbe = O.backe(THREE, renderer, ziele.farbe, b, b / 2, malLand);
-        mu.uZiel.value = 1; ziele.daten = O.backe(THREE, renderer, ziele.daten, b / 2, b / 4, malLand);
+        const arten = teile.map((k) => O.aussehen(neu.steckbrief, k.zone)).concat(planet);
+        O.setze(mu, arten, neu.bild | 0);
+        O.schalte(malLand, arten); O.schalte(malWolken, arten);
+        landOffen = true;
       }
       mu.uFrei.value = neu.wolkenfreiBis; mu.uDichte.value = planet.wolken;
-      ziele.wolken = O.backe(THREE, renderer, ziele.wolken, b / 2, b / 4, malWolken);
-      au.uFarbe.value = ziele.farbe.texture; au.uDaten.value = ziele.daten.texture; au.uWolken.value = ziele.wolken.texture;
       au.uLuft.value = planet.luft; au.uLuftF.value.set(...O.rgb(planet.f[6])); au.uWolkeF.value.set(...O.rgb(planet.f[7]));
-      kugel.visible = wolken.visible = true; hof.visible = planet.luft > 0;
+      auftrag.farbe.material = auftrag.daten.material = malLand; auftrag.wolken.material = malWolken;
+      const liste = landOffen ? [auftrag.farbe, auftrag.daten, auftrag.wolken] : [auftrag.wolken];
+      if (!kugel.visible) liste.forEach((a) => { a.grob = true; });
+      ofen.male(liste);
     }
     function schild(text, klasse, ort) {
       const el = document.createElement('div');
@@ -291,6 +323,7 @@ void main(){vec3 N=normalize(vP),V=normalize(cameraPosition-vP);float r=-dot(N,V
 
     // ---------- Zeichnen ----------
     function schleife() {
+      if (container.clientWidth && ofen.schritt()) neuZeichnen = true;
       if (neuZeichnen && container.clientWidth) {
         neuZeichnen = false;
         renderer.render(szene, kamera);

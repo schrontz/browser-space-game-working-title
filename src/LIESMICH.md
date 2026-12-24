@@ -83,6 +83,10 @@ Siedlung, Kontinent und Globus malen damit je eine Textur, einmal und nur neu, w
 - Was der Zustand einer Kachel ist (gewählt, Strom, geplante Strecke, erreichbar), zeigt ein leuchtender Rand (`RAND` in
   `src/karte.js`), nicht die Bodenfarbe.
 - Unerkundete Felder liegen im Schatten. Der Browser kennt ihr Gelände nicht und zeigt auch keine Andeutung davon.
+- Gemalt wird im „Ofen“ (`ofen()` in `src/oberflaeche.js`): Übersetzen nebenher, sofort eine kleine Fassung, dann je Bild ein
+  Streifen. Schafft die Grafikkarte die Muster nicht, malt `ersatz()` (Karte und Globus) einfache Farbflächen.
+- Muster klein halten: Ein großes Grafikprogramm lässt sich auf manchen Rechnern nur sehr langsam oder gar nicht übersetzen.
+  Was nur manche Planeten brauchen, gehört hinter einen Schalter `MIT_…`. In Schleifen `texelFetch` statt `texture2D`.
 - Vorkommen malt `lager()` in `src/kachelboden.js` in den Boden, Brocken und Kristalle kommen aus `brocken()`. Neuer Rohstoff
   mit Vorkommen: Nummer in `VORKOMMEN` und ein Muster in `lager()` ergänzen.
 - Die Zufallszahl fürs Aussehen kommt nicht vom Welt-Seed, der bleibt auf dem Server.

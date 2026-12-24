@@ -3,7 +3,7 @@
 //   aussehen(steckbrief, zone)  Steckbrief und Klimazone → Farben und Stärke der Muster
 //   saat(text)                  Zufallszahl fürs Aussehen aus einem Text (nie der Welt-Seed, der bleibt auf dem Server)
 //   GLSL, uniforms, setze       Muster für die Grafikkarte
-//   backe(…)                    malt eine Textur einmal fertig, danach wird sie nur noch angezeigt
+//   ofen(…)                     malt Texturen über mehrere Bilder verteilt, danach werden sie nur noch angezeigt
 // Das Licht kommt immer aus derselben Richtung (LICHT), damit späterer Schattenwurf dazu passt.
 (function () {
   'use strict';
@@ -72,6 +72,8 @@
   // Bis zu MAX_ARTEN verschiedene Aussehen in einem Bild (die Kugel braucht eins je Kontinent und eins fürs Meer).
   // lade(k) holt eins davon, danach liefert grund(p, art) Farbe, Höhe (hB), Glut (gl) und Glanz (gz).
   // art: 0 See, 1 Ebene, 2 Wald, 3 Hügel, 4 Gebirge
+  // Was ein Planet nicht braucht (Lava, Krater, Eis …), wird gar nicht erst übersetzt (MIT_…, siehe schalter): Sonst dauert
+  // das Übersetzen für die Grafikkarte auf manchen Rechnern viele Sekunden oder scheitert.
   const MAX_ARTEN = 9;
   const GLSL = `
 precision highp float;
@@ -107,20 +109,34 @@ vec3 grund(vec3 p,float art){
   hB=f*.12;
   if(art<.5){
     if(aSee<.5){float w=fbm(vec3(p.x*1.6,p.z*3.4,p.y*1.6));hB=w*.1;gz=1.;return mix(NASS,FLACH,.12+.5*smoothstep(.35,.7,m)+.12*w);}
+    #ifdef MIT_SEEEIS
     if(aSee<1.5){vec3 z=zellen(p*1.1+(f-.5)*.4);float r=1.-smoothstep(0.,.05,z.y);hB=-r*.1;gz=.35;return mix(mix(vec3(.66,.82,.89),vec3(.9,.95,.98),m),vec3(.3,.55,.68),r*.75);}
+    #endif
+    #ifdef MIT_LAVA
     if(aSee<2.5){vec3 z=zellen(p*1.5+(f-.5)*.8);float r=1.-smoothstep(.02,.2,z.y);gl=.35+.65*r;return mix(NASS,FLACH,r);}
+    #endif
     if(aSee<3.5){gz=1.;hB=m*.04;return mix(NASS,FLACH,m);}
+    #ifdef MIT_TROCKEN
     vec3 z=zellen(p*2.1);float r=1.-smoothstep(0.,.07,z.y);hB=-r*.09;return mix(mix(BODEN2,FLACH,.55+.3*m),BODEN1,r*.7);
+    #else
+    return NASS;
+    #endif
   }
   float berg=0.;
   c=mix(BODEN1,BODEN2,smoothstep(.36,.64,m));c=mix(c,TIEF,smoothstep(.56,.36,g)*.4);
   if(art>3.5){berg=grat(p*1.1+5.);hB+=berg*.55;c=mix(c,mix(TIEF,HOCH,smoothstep(.2,.75,berg+(f-.5)*.4)),.85);}
   else if(art>2.5){float k=fbm(p*1.5+11.);hB+=k*.6;c=mix(c,HOCH,.4*smoothstep(.45,.7,k+(f-.5)*.3));c*=.82+.36*smoothstep(.3,.7,k);}
   if(aDuenen>.5&&art<3.5){float s=sin(p.z*7.+p.x*2.+p.y*4.+g*18.);c*=1.+.1*s;hB+=s*.035;}
+  #ifdef MIT_KRATER
   if(aKrater>.05){float k=krater(p*.95)*.6+krater(p*2.4+9.)*.4;c*=1.+.3*aKrater*k;hB+=.09*aKrater*k;}
+  #endif
+  #ifdef MIT_EIS
   if(aEis>.5){vec3 z=zellen(p*.8+(f-.5)*.5);float r=(1.-smoothstep(0.,.05,z.y))*aRisse;c=mix(c,TIEF,r*.85);hB-=r*.07;}
+  #endif
+  #ifdef MIT_LAVA
   if(aLava>.5||aGlut>.05){vec3 z=zellen(p*1.1+(f-.5)*.6);float r=(1.-smoothstep(0.,.06,z.y))*smoothstep(.62,.42,g)*max(aLava,aGlut);
     c=mix(c,vec3(1.,.45,.1),r);gl=r;hB-=r*.05;}
+  #endif
   if(aLeben>.01){
     // Wiese mit offenen Erdflecken; im Wald dunkler und dichter
     vec3 gr=art>1.5&&art<2.5?mix(F[11],F[10],smoothstep(.35,.65,m)):mix(F[8],F[9],smoothstep(.36,.6,m+(f-.5)*.35));
@@ -141,6 +157,21 @@ vec3 grund(vec3 p,float art){
       uSeed: { value: new THREE.Vector3() }
     };
   }
+  function schalter(arten) {
+    const da = (f) => arten.some(f), d = {};
+    if (da((a) => a.see === 1)) d.MIT_SEEEIS = 1;
+    if (da((a) => a.see === 4)) d.MIT_TROCKEN = 1;
+    if (da((a) => a.krater > 0.05)) d.MIT_KRATER = 1;
+    if (da((a) => a.eis)) d.MIT_EIS = 1;
+    if (da((a) => a.lava || a.glut > 0.05 || a.see === 2)) d.MIT_LAVA = 1;
+    return d;
+  }
+  // Schalter am Malstoff setzen, neu übersetzt wird nur bei einer Änderung
+  function schalte(material, arten) {
+    const neu = schalter(arten);
+    if (JSON.stringify(neu) === JSON.stringify(material.defines || {})) return;
+    material.defines = neu; material.needsUpdate = true;
+  }
   const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; };
   // arten: Liste aus aussehen(…), zufall: Zahl aus saat(…) oder „bild“ vom Server
   function setze(u, arten, zufall) {
@@ -154,38 +185,85 @@ vec3 grund(vec3 p,float art){
     u.uSeed.value.set((z * 3.71) % 50, (z * 7.13) % 50, (z * 11.9) % 50);
   }
 
-  // Einmal eine Textur malen, in Streifen, damit die Grafikkarte nicht zu lange an einem Stück rechnet.
-  // Die Farben liegen fertig für den Bildschirm darin (sRGB); wer sie anzeigt, gibt sie unverändert aus.
-  function backe(THREE, renderer, ziel, breite, hoehe, material) {
-    if (!ziel || ziel.width !== breite || ziel.height !== hoehe) {
-      if (ziel) ziel.dispose();
-      ziel = new THREE.WebGLRenderTarget(breite, hoehe, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
-      ziel.texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-      ziel.texture.wrapS = THREE.RepeatWrapping;   // auf der Kugel ohne Naht
-    }
-    const szene = new THREE.Scene(), kamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), form = new THREE.PlaneGeometry(2, 2);
-    const flaeche = new THREE.Mesh(form, material);
+  // Ofen: malt Texturen, ohne das Spiel anzuhalten. Das Übersetzen läuft nebenher, danach malt schritt() je Bild einen
+  // Streifen. Die Farben liegen fertig für den Bildschirm darin (sRGB); wer sie anzeigt, gibt sie unverändert aus.
+  //   male(auftraege)  bricht ab, was noch offen ist. Auftrag: { material, breite, hoehe, vorher, fertig(textur), grob }
+  //                    vorher() setzt die Werte für diesen Auftrag; grob: true = zuerst sofort eine kleine Fassung zeigen;
+  //                    pruefen: true = nachsehen, ob wirklich etwas gemalt wurde
+  //   schritt()        einmal je Bild aufrufen, true = es gibt etwas Neues zu zeigen
+  //   gescheitert      wird aufgerufen, wenn die Grafikkarte die Muster nicht malen kann
+  const STREIFEN = 16, GROB = 6;
+  function ofen(THREE, renderer, gescheitert) {
+    const szene = new THREE.Scene(), kamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), flaeche = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
     flaeche.frustumCulled = false; szene.add(flaeche);
-    const STREIFEN = 8, hoch = Math.ceil(hoehe / STREIFEN), autoClear = renderer.autoClear;
-    renderer.autoClear = false;
-    ziel.scissorTest = true;
-    renderer.setRenderTarget(ziel);
-    for (let i = 0; i < STREIFEN; i++) {
-      ziel.scissor.set(0, i * hoch, breite, hoch);
-      renderer.setRenderTarget(ziel);
-      ziel.texture.generateMipmaps = i === STREIFEN - 1;   // verkleinerte Fassungen erst, wenn alles gemalt ist
+    let offen = [], bereit = false, lauf = 0, streifen = 0, ziel = null, kaputt = false;
+    renderer.debug.onShaderError = (gl, programm, vs, fs) => {
+      kaputt = true;
+      console.error('Oberfläche: Muster lassen sich nicht übersetzen. ' + (gl.getProgramInfoLog(programm) || '') + (gl.getShaderInfoLog(fs) || ''));
+    };
+    const neuesZiel = (b, h) => {
+      const z = new THREE.WebGLRenderTarget(b, h, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+      z.texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+      z.texture.wrapS = THREE.RepeatWrapping;   // auf der Kugel ohne Naht
+      return z;
+    };
+    // Streifen von … bis … (in Bildpunkten) malen; verkleinerte Fassungen erst, wenn alles gemalt ist
+    function malen(z, material, von, bis) {
+      const autoClear = renderer.autoClear;
+      flaeche.material = material; renderer.autoClear = false;
+      z.scissorTest = true; z.scissor.set(0, von, z.width, bis - von);
+      z.texture.generateMipmaps = bis >= z.height;
+      renderer.setRenderTarget(z);
       renderer.render(szene, kamera);
+      renderer.setRenderTarget(null);
+      renderer.autoClear = autoClear;
     }
-    renderer.setRenderTarget(null);
-    renderer.autoClear = autoClear;
-    form.dispose();
-    return ziel;
+    // Ist überhaupt etwas angekommen? Ein paar Punkte aus der kleinen Fassung genügen.
+    function leer(z) {
+      const p = new Uint8Array(4 * z.width);
+      renderer.readRenderTargetPixels(z, 0, z.height >> 1, z.width, 1, p);
+      return !p.some((v, i) => i % 4 < 3 && v > 0);
+    }
+    function abliefern(a, z) { if (a.ziel) a.ziel.dispose(); a.ziel = z; a.fertig(z.texture); }
+    function male(auftraege) {
+      if (kaputt) { gescheitert(); return; }
+      if (ziel) { ziel.dispose(); ziel = null; }
+      offen = auftraege.slice(); streifen = 0; bereit = false;
+      const nr = ++lauf, stoffe = [...new Set(offen.map((a) => a.material))];
+      const probe = neuesZiel(1, 1);
+      Promise.all(stoffe.map((m) => { flaeche.material = m; renderer.setRenderTarget(probe); const p = renderer.compileAsync(szene, kamera); renderer.setRenderTarget(null); return p; }))
+        .then(() => { probe.dispose(); if (nr === lauf) bereit = true; });
+    }
+    function schritt() {
+      if (!bereit || !offen.length) return false;
+      if (offen.some((a) => a.grob)) {
+        // Kleine Fassung in einem Rutsch: kostet nur einen Bruchteil und füllt die Karte sofort
+        for (const a of offen) {
+          if (!a.grob) continue;
+          a.grob = false;
+          const z = neuesZiel(Math.ceil(a.breite / GROB), Math.ceil(a.hoehe / GROB));
+          a.vorher(); malen(z, a.material, 0, z.height);
+          if (kaputt || (a.pruefen && leer(z))) { kaputt = true; offen = []; z.dispose(); gescheitert(); return true; }
+          abliefern(a, z);
+        }
+        return true;
+      }
+      const a = offen[0], hoch = 2 * Math.ceil(a.hoehe / STREIFEN / 2);
+      if (!ziel) ziel = neuesZiel(a.breite, a.hoehe);
+      a.vorher(); malen(ziel, a.material, streifen, Math.min(a.hoehe, streifen + hoch));
+      streifen += hoch;
+      if (streifen < a.hoehe) return false;
+      const z = ziel; ziel = null; streifen = 0; offen.shift();
+      abliefern(a, z);
+      return true;
+    }
+    return { male, schritt };
   }
   const BACK_VS = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 
   // Bildpunkte je Textur: Auf Geräten ohne Maus (Handy, Tablet) halb so groß, das spart Grafikspeicher
   const klein = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-  const groesse = { karte: klein ? 1536 : 3072, kugel: klein ? 2048 : 4096 };
+  const groesse = { karte: klein ? 1536 : 2048, kugel: klein ? 1536 : 3072 };
 
-  window.Oberflaeche = { aussehen, saat, rgb, uniforms, setze, backe, groesse, GLSL, BACK_VS, LICHT, MAX_ARTEN };
+  window.Oberflaeche = { aussehen, saat, rgb, uniforms, setze, schalte, ofen, groesse, GLSL, BACK_VS, LICHT, MAX_ARTEN };
 })();

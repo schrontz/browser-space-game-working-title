@@ -43,6 +43,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 
 - 24.12.2026 Entwurf Sonnensystem (`docs/sonnensystem.md`): Sonnentypen, Zonen, Planetentypen und Umlaufzeiten. Noch nicht entschieden, Fragen an Jan und Lutz stehen am Ende der Datei.
 - 24.12.2026 Testversion: Grafik schneller gemacht (Wechsel zwischen Siedlung, Kontinent und Planet, Neuzeichnen) und Ersatzbild gegen die dunkle Planetenkugel (Rückmeldung von Lutz). Nur Browser, keine Migration.
+- 24.12.2026 Testversion: Grafik wählbar, „Detailliert“ oder „Einfach“, im Menü ⋯ (Wunsch von Lutz, `docs/testversion.md` Punkt 44). Nur Browser, keine Migration.
 - 24.12.2026 Testversion: Vorkommen am Boden sichtbar, in der Siedlung und auf dem Kontinent (Wunsch von Lutz, `docs/testversion.md` Punkt 43). Nur Browser, keine Migration.
 - 24.12.2026 Testversion: Bodentexturen für Kacheln, Kontinent und Planet, unerkundete Felder im Schatten (Go von Lutz, nach Jans Entwurf, `docs/testversion.md` Punkt 42). Nur Browser, keine Migration.
 - 24.12.2026 Testversion: Wege und Trassen futuristisch gestaltet, je nach Klimazone und Planetenbedingungen anders (Wunsch von Lutz, `docs/testversion.md` Punkt 41). Nur Browser, keine Migration.

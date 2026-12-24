@@ -327,3 +327,11 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     - Wasser ist auf kalten Böden zugefroren, auf sehr heißen Planeten eine Salzkruste.
     - Unerkundete Felder verraten nichts, der Server schickt ihre Vorkommen nicht mit.
     - ❓ Annahmen von Claude: alle Farben und Formen. Die Kürzel bleiben zusätzlich stehen.
+44. **Grafik wählbar: „Detailliert“ oder „Einfach“** (Go von Lutz, 24.12.2026). Nur Browser, keine Migration, keine Spielregel geändert.
+    - Umschalten im Menü ⋯ oben, wirkt sofort in Siedlung, Kontinent und Planet. Voreingestellt ist „Detailliert“.
+    - „Einfach“ sieht aus wie das Grundgerüst vor den Texturen: dunkle Kacheln, Wege als farbige Kacheln, Kontinent und
+      Planet in schlichten Farben. Alle Spielinformationen bleiben sichtbar, Vorkommen zeigt das Kürzel (F, W, Ö …).
+    - Gezeichnet wird immer nur die gewählte Stufe. Bei „Einfach“ werden die aufwendigen Bodentexturen gar nicht erst gemalt.
+    - Die Wahl merkt sich der Browser, nicht das Spielkonto: Auf einem anderen Gerät wählt man neu.
+    - ❓ Annahmen von Claude: Masten und Leitungen sind auch bei „Einfach“ klein und gedämpft (wie von Lutz bei „Detailliert“
+      gewünscht) und leuchten nur beim Verlegen. Unerkundete Kacheln sind etwas dunkler, Wege ohne Anschluss auch.

@@ -161,6 +161,7 @@ void main(){vec3 N=normalize(vP),V=normalize(cameraPosition-vP);float r=-dot(N,V
     let THREE = null, daten = null, kontinente = [], gemalt = '', ausgerichtet = null;
     let szene, kamera, renderer, kugel, wolken, hof, licht, strahl, mu, au, malLand, malWolken, ofen, landKennung = '', schildEbene, schilder = [];
     let neuZeichnen = true;
+    let einfach = null;          // Grafikstufe des letzten Bildes: true = schlichte Farben (src/einfach.js)
     const ansicht = { laenge: 0, breite: 15, zoom: 1 };
 
     import(THREE_URL).then((m) => { THREE = m; aufbauen(); if (daten) zeichne(daten); }).catch((e) => {
@@ -249,11 +250,13 @@ void main(){vec3 N=normalize(vP),V=normalize(cameraPosition-vP);float r=-dot(N,V
       daten = neu;
       if (!THREE) return;
       const erstes = ausgerichtet !== neu.bild;   // neuer Planet: einmal den Startkontinent nach vorn drehen
-      const kennung = JSON.stringify(neu);
+      const kennung = window.Einfach.an + JSON.stringify(neu);
       if (kennung === gemalt) return;
       gemalt = kennung;
       kontinente = neu.kontinente.map(vorbereiten);
-      malen(neu);
+      // Andere Stufe: ganz neu malen, detailliert zuerst wieder mit der kleinen Fassung
+      if (einfach !== window.Einfach.an) { einfach = window.Einfach.an; landKennung = ''; kugel.visible = wolken.visible = hof.visible = false; }
+      if (einfach) malenEinfach(); else malen(neu);
       schildEbene.innerHTML = ''; schilder = [];
       kontinente.forEach((k) => {
         schild(k.name, 'schild', punkt(Math.max(-88, k.breite - k.radius - 3), k.laenge));
@@ -275,18 +278,52 @@ void main(){vec3 N=normalize(vP),V=normalize(cameraPosition-vP);float r=-dot(N,V
     };
     let landOffen = false;
     function zeigen() { kugel.visible = wolken.visible = true; hof.visible = au.uLuft.value > 0; neuZeichnen = true; }
-    // Notlösung, falls die Grafikkarte die Muster nicht malen kann: Meer, Land und Unerkundetes in einfachen Farben
+    // Notlösung, falls die Grafikkarte die Muster nicht malen kann: einfache Farben, passend zum Planeten
     function ersatz() {
-      const b = 1024, h = 512, d = new Uint8Array(b * h * 4), planet = O.aussehen(daten.steckbrief), meer = O.rgb(planet.f[4]).map((v) => v * 1.15);
-      const farben = kontinente.map((k) => { const a = O.aussehen(daten.steckbrief, k.zone), f = a.f.map(O.rgb), g = a.leben > 0.3; return [f[5], g ? f[8] : f[2], g ? f[10] : f[1], g ? f[9] : f[2], f[3]]; });
-      for (let y = 0; y < h; y++) for (let x = 0; x < b; x++) {
-        const p = punkt(((y + 0.5) / h - 0.5) * 180, ((x + 0.5) / b - 0.5) * 360); let c = meer;
-        kontinente.forEach((k, n) => { const w = winkelZu(k, p); if (w > k.radius + 2) return; const f = feldBei(k, p, w, 0, 0); if (f) c = f.gelaende in ART ? farben[n][ART[f.gelaende]] : [0.13, 0.16, 0.2]; });
-        d.set([c[0] * 255, c[1] * 255, c[2] * 255, 0], (y * b + x) * 4);
+      flach(O.rgb(O.aussehen(daten.steckbrief).f[4]).map((v) => v * 1.15), kontinente.map((k) => {
+        const a = O.aussehen(daten.steckbrief, k.zone), f = a.f.map(O.rgb), g = a.leben > 0.3;
+        return { gelaende: { See: f[5], Ebene: g ? f[8] : f[2], Wald: g ? f[10] : f[1], 'Hügel': g ? f[9] : f[2], Gebirge: f[3] }, unerkundet: [0.13, 0.16, 0.2] };
+      }));
+    }
+    // Kugel ohne Muster: Meer, Land und Wolken als schlichte Flächen, im Browser gemalt.
+    // farben: je Kontinent { gelaende: { Name: [r, g, b] }, unerkundet: [r, g, b] }
+    const flachBild = {};
+    function flach(meer, farben) {
+      const male = (name, b, jePunkt) => {
+        const h = b / 2, d = new Uint8Array(b * h * 4);
+        for (let y = 0; y < h; y++) {
+          const breite = ((y + 0.5) / h - 0.5) * 180;
+          for (let x = 0; x < b; x++) { const c = jePunkt(punkt(breite, ((x + 0.5) / b - 0.5) * 360), breite), i = (y * b + x) * 4; for (let n = 0; n < 4; n++) d[i + n] = c[n] * 255; }
+        }
+        if (flachBild[name]) flachBild[name].dispose();
+        const t = flachBild[name] = new THREE.DataTexture(d, b, h);
+        t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true;
+        return t;
+      };
+      // Der Satellit ändert nur die Wolken: Das Land nur malen, wenn es sich geändert hat
+      const kennung = JSON.stringify([meer, farben, kontinente.map((k) => [k.breite, k.laenge, k.radius, k.felder])]);
+      if (kennung !== flachBild.kennung) {
+        flachBild.kennung = kennung;
+        male('farbe', 2048, (p) => {
+          let c = meer;
+          kontinente.forEach((k, n) => { const w = winkelZu(k, p), f = w <= k.radius + 2 && feldBei(k, p, w, 0, 0); if (f) c = farben[n].gelaende[f.gelaende] || farben[n].unerkundet; });
+          return [c[0], c[1], c[2], 0];
+        });
       }
-      const bild = (daten, b, h) => { const t = new THREE.DataTexture(daten, b, h); t.magFilter = t.minFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; return t; };
-      au.uFarbe.value = bild(d, b, h); au.uDaten.value = bild(new Uint8Array([128, 128, 0, 255]), 1, 1); au.uWolken.value = bild(new Uint8Array([255, 255, 255, 0]), 1, 1);
+      const weich = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, frei = daten.wolkenfreiBis;
+      male('wolken', 512, (p, breite) => {
+        let zu = frei >= 90 ? 0 : frei > -90 ? weich(frei - 6, frei, breite) : 1;
+        if (zu) kontinente.forEach((k) => { zu = Math.min(zu, weich(k.radius + RAND_KLAR, k.radius + RAND_WOLKEN, winkelZu(k, p))); });
+        return [0.8, 0.8, 0.8, zu];
+      });
+      if (!flachBild.daten) { flachBild.daten = new THREE.DataTexture(new Uint8Array([128, 128, 0, 255]), 1, 1); flachBild.daten.needsUpdate = true; }
+      au.uFarbe.value = flachBild.farbe; au.uDaten.value = flachBild.daten; au.uWolken.value = flachBild.wolken;
       zeigen();
+    }
+    function malenEinfach() {
+      const E = window.Einfach.KUGEL, gelaende = Object.fromEntries(Object.entries(E.gelaende).map(([n, f]) => [n, O.rgb(f)]));
+      au.uLuft.value = 0; au.uWolkeF.value.set(0.86, 0.9, 0.97);
+      flach(O.rgb(E.meer), kontinente.map((k) => ({ gelaende, unerkundet: O.rgb(E.unerkundet[k.zone] || E.unerkundet['gemäßigt']) })));
     }
     // Texturen malen. Der Satellit ändert nur die Wolken, das Land bleibt dann, wie es ist.
     function malen(neu) {
@@ -323,7 +360,7 @@ void main(){vec3 N=normalize(vP),V=normalize(cameraPosition-vP);float r=-dot(N,V
 
     // ---------- Zeichnen ----------
     function schleife() {
-      if (container.clientWidth && ofen.schritt()) neuZeichnen = true;
+      if (!einfach && container.clientWidth && ofen.schritt()) neuZeichnen = true;
       if (neuZeichnen && container.clientWidth) {
         neuZeichnen = false;
         renderer.render(szene, kamera);

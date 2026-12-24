@@ -88,13 +88,15 @@ void main(){
   bool meer=art<-.5,verborgen=art>5.5;
   lade(nr);
   float a=meer?0.:verborgen?1.:art;
+  // Welten ohne Wasser: Zwischen den Kontinenten wechseln Becken und dunkleres Tiefland
+  bool tiefland=meer&&aSee>1.5&&fbm(p*2.6+uSeed.zxy)+(fbm(p*9.)-.5)*.25>.46;if(tiefland)a=1.;
   vec3 c=grund(q,a);float h0=hB,g0=gl,z0=gz;
   vec3 o=normalize(cross(vec3(0.,1.,.0001),p)),r=cross(p,o);const float E=.0028;
   float eis=0.;
   if(meer){
     float t=fbm(p*3.+uSeed.zxy);
     if(aSee<.5)c=mix(mix(NASS*.62,NASS*1.1,smoothstep(.3,.7,t)),FLACH*.95,smoothstep(.02,.75,ufer)*.85);
-    else c*=.8+.4*t;
+    else c*=tiefland?.6:.8+.4*t;
     if(aSee<.5&&aSchnee>.5){float k=abs(breite)+(fbm(p*7.+3.)-.5)*22.-(80.+(aT-15.)*.7);eis=smoothstep(-1.,1.5,k);
       c=mix(c,vec3(.86,.92,.96)*(.9+.16*rausch(q*3.)),eis);z0*=1.-eis;}
   }else{
@@ -122,7 +124,7 @@ void main(){
   if(uFrei>=90.)zu=0.;else if(uFrei>-90.)zu=min(zu,smoothstep(uFrei-6.,uFrei,breite+(n-.5)*6.));
   float th=mix(.74,.44,uDichte);
   float schleier=step(.01,uDichte)*smoothstep(th,th+.2,wirbel+(fein-.5)*.16)*mix(.8,.34,land);
-  float hell=.62+.38*smoothstep(.25,.72,wirbel*.65+fein*.35);
+  float hell=.5+.5*smoothstep(.28,.74,wirbel*.65+fein*.35);
   gl_FragColor=vec4(hell,hell,hell,max(schleier,zu));
 }`;
   const KUGEL_VS = 'varying vec3 vP;varying vec2 vUv;void main(){vP=position;vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
@@ -146,7 +148,7 @@ void main(){
 void main(){
   vec3 p=normalize(vP),V=normalize(cameraPosition-vP),L=normalize(uLicht);vec4 w=texture2D(uWolken,vUv);
   float da=texture2D(uWolken,vUv+vec2(-.003,.004)).r-w.r;            // Licht- und Schattenseite der Wolken
-  float li=max(dot(p,L),0.)*1.35+.1,tag=smoothstep(-.15,.3,dot(p,L));
+  float li=max(dot(p,L),0.)*1.05+.08,tag=smoothstep(-.15,.3,dot(p,L));
   vec3 c=pow(uWolkeF,vec3(2.2))*li*(.18+.82*w.r*w.r)*(1.-clamp(da*2.2,-.3,.5));
   float fr=pow(1.-max(dot(p,V),0.),2.8);c=mix(c,pow(uLuftF,vec3(2.2))*(tag*1.05+.03),fr*uLuft*.8);
   gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),w.a);}`;

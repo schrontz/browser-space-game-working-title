@@ -254,9 +254,9 @@ void main(){
     for (let i = 0; i < p.count; i += 3) {
       const y = (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3, oben = Math.max(p.getY(i), p.getY(i + 1), p.getY(i + 2));
       let f = [0.75 + 0.35 * y, 0.75 + 0.35 * y, 0.75 + 0.35 * y];
-      if (form === 'berg' && schneit && y > (a.t < 0 ? 0.25 : a.t < 22 ? 0.58 : 0.75) + 0.12 * z01(i, 3, 5)) f = [1.75, 1.85, 2];
+      if (form === 'berg' && schneit && y > (a.t < 0 ? 0.25 : a.t < 22 ? 0.58 : 0.75) + 0.12 * z01(i, 3, 5)) f = [4.4, 4.8, 5.4];
       if (form === 'berg' && a.lava && y > 0.72) f = [6, 1.6, 0.4];
-      if (form !== 'berg') { const stamm = oben < (form === 'laubbaum' ? 0.46 : 0.27) && Math.hypot(p.getX(i), p.getZ(i)) < 0.12; if (stamm) f = [0.9, 0.5, 0.4]; else if (a.t < -5 && y > 0.45) f = [1.9, 2, 2.1]; }
+      if (form !== 'berg') { const stamm = oben < (form === 'laubbaum' ? 0.46 : 0.27) && Math.hypot(p.getX(i), p.getZ(i)) < 0.12; if (stamm) f = [0.9, 0.5, 0.4]; else if (a.t < -5 && y > 0.45) f = [3.4, 3.6, 3.9]; }
       for (let k = 0; k < 3; k++) farbe.set(f, (i + k) * 3);
     }
     g.setAttribute('color', new THREE.BufferAttribute(farbe, 3));

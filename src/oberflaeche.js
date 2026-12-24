@@ -18,8 +18,8 @@
   };
   // Bewuchs: Wiese hell und dunkel, Wald hell und dunkel
   const BEWUCHS = {
-    tropisch: ['#6f9a3a', '#2f7434', '#2c6a2c', '#124522'], trocken: ['#a39a55', '#7f8443', '#6d7a3c', '#4d5c2e'],
-    'gemäßigt': ['#7d9447', '#4c7a3a', '#35602f', '#1d4024'], arktisch: ['#8b9a78', '#6c8268', '#4d6b57', '#2f4c40']
+    tropisch: ['#6c8f3f', '#32693a', '#2c6a2c', '#124522'], trocken: ['#a39a55', '#7f8443', '#6d7a3c', '#4d5c2e'],
+    'gemäßigt': ['#7f8d50', '#54743f', '#35592f', '#1f3d25'], arktisch: ['#8b9a78', '#6c8268', '#4d6b57', '#2f4c40']
   };
 
   function temperatur(s) {
@@ -130,7 +130,7 @@ vec3 grund(vec3 p,float art){
     c=mix(c,gr,dicht*mix(w,1.,smoothstep(.7,1.,aLeben)));}
   if(aSchnee>.5&&aEis<.5&&aWasser>.1){float h=art>3.5?16.*berg+6.:art>2.5?4.:0.;
     float s=smoothstep(4.,-14.,aT-h+(m-.5)*30.);if(art>3.5&&aT<22.)s=max(s,smoothstep(.55,.72,berg+(f-.5)*.3));
-    c=mix(c,vec3(.9,.94,.97),s*.94);hB+=s*.03;}
+    c=mix(c,vec3(.82,.87,.92),s*.94);hB+=s*.03;}
   return c*(.8+.4*f);
 }`;
 

@@ -292,3 +292,5 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     - Jedes Mal erscheint unter der Kopfzeile ein Hinweis „Neu: …“, bis man ihn wegtippt oder die Ansicht öffnet. Auf einem
       Gerät, auf dem man zum ersten Mal spielt, gibt es für schon Freigeschaltetes keine Hinweise.
     - Gesperrte Gebäude im Baumenü bleiben wie bisher ausgegraut sichtbar.
+    - Oben in der Leiste stehen nur Rohstoffe, die schon in der Produktion sind (Wunsch von Lutz, 24.12.2026). ❓ Außerdem
+      alles, wovon man etwas besitzt, und was ein fertiges Gebäude oder die Bewohner verbrauchen, damit man einen Mangel sieht.

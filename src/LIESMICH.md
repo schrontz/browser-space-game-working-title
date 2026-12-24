@@ -74,6 +74,7 @@ Fenster ein innerer Bereich, der bei jedem Laden neu gezeichnet wird, muss das M
 Welche Ansicht wann erscheint, steht in der Liste `ANSICHTEN` in `src/module/ansichten.js`. Eine neue Ansicht bekommt
 dort einen Eintrag (`name`, `text` für den Hinweis, `knopf`, `offen()`, `zeigen()`) und ihr Knopf in `index.html` das
 Attribut `hidden`. Kästchen und Abschnitte in der Auftragsbox fragen mit `ansichtOffen('…')`.
+Welche Rohstoffe in der Kopfzeile stehen, entscheidet `rohstoffSichtbar` in derselben Datei.
 
 ## Spielwerte
 

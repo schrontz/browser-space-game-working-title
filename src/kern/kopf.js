@@ -13,7 +13,7 @@ function zeichneRohstoffe() {
       `Bewohner<b>${zahl(b.bewohner)}</b><span class="rate ${bewFrei < 0 || versorgt < 1 ? 'minus' : 'plus'}">${versorgt < 1 ? 'hungern/dursten' : bewFrei < 0 ? zahl(-bewFrei) + ' Arbeiter fehlen' : zahl(bewFrei) + ' frei'}</span></div>` +
     beiModulen('kopf').join('') +
     `<div class="roh" data-hinweis="Lagerplatz gilt für jeden Rohstoff einzeln. Gas, Öl und Treibstoff lagern nur im Gastank (je ${zahl(b.gasplatz || 0)} Platz).">Lager<b>${zahl(cap)}</b><span class="rate">je Rohstoff</span></div>`;
-  $('rohstoffe').innerHTML = rohstoffe().map((r) => {
+  $('rohstoffe').innerHTML = rohstoffe().filter(rohstoffSichtbar).map((r) => {
     const v = vorratJetzt(r), rate = stand.bilanz.raten[r] || 0;
     const platz = platzFuer(r);
     const voll = rate > 0 && v >= platz - 0.5;

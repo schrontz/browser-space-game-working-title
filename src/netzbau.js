@@ -1,6 +1,7 @@
 // Aussehen der Wege und Stromtrassen in 3D. Nur Optik: Was wo liegt und ob es angeschlossen ist, kommt vom Server.
 //   bauweise(umgebung)   Bedingungen vor Ort → Farben und Bauteile
 //   baue(THREE, …)       zeichnet alle Wege, Masten und Leitungen einer Siedlung in eine Gruppe
+//                        (bauweise.deutlich = true: Trassen leuchten voll, z. B. beim Verlegen)
 //
 // Die Bauweise folgt aus den Werten des Planeten-Steckbriefs (docs/planeten-steckbrief.md) und der Klimazone,
 // nicht aus dem Namen des Planetentyps. So entstehen Mischformen von selbst, z. B. eine Wüste mit Heizung.
@@ -80,6 +81,10 @@
       lege(form, stoff, farbe);
     }
 
+    // Gedämpfte Farben der Trassen: zum dunklen Sockel hin gemischt
+    const gemischt = (f, anteil) => '#' + new THREE.Color(f).lerp(new THREE.Color(b.sockel), anteil).getHexString();
+    const mastFarbe = gemischt(b.mast, 0.45), leitungFarbe = b.deutlich ? b.strom : gemischt(b.strom, 0.55);
+
     const wege = new Map(felder.filter((f) => f.weg).map((f) => [f.q + ',' + f.r, f]));
     wege.forEach((f) => wegBauen(f));
     const masten = new Map(), klick = [];
@@ -150,62 +155,79 @@
     }
 
     // ---------- Masten ----------
+    // Bewusst klein und gedämpft, damit Boden und Gebäude im Vordergrund stehen. Beim Verlegen (b.deutlich) leuchten sie voll.
     // Mitten auf der freien Kachel; neben Gebäude und Weg an einer Ecke, wo kein Weg hinführt.
     function mastBauen(f) {
       const rand = f.gebaeude || f.weg, gross = f.trasse >= 2;
       const x = rand ? f.x + 0.68 : f.x, z = rand ? f.z - 0.39 : f.z;
-      const h = (gross ? 1.35 : 0.95) * (b.gedrungen ? 0.78 : 1), dick = (gross ? 0.075 : 0.055) * (b.gedrungen ? 1.7 : b.streben ? 0.7 : 1);
+      const h = (gross ? 0.72 : 0.5) * (b.gedrungen ? 0.8 : 1), dick = (gross ? 0.036 : 0.028) * (b.gedrungen ? 1.5 : b.streben ? 0.75 : 1);
       const licht = f.trasseAn ? b.strom : AUS, spitze = BODEN + h;
-      teil('sechseck', 'matt', b.sockel, x, BODEN + 0.03, z, 0.17, 0.06, 0.17);
-      teil('sechseck', 'leucht', licht, x, BODEN + 0.065, z, 0.11, 0.015, 0.11);
-      teil('kegel', 'matt', b.mast, x, BODEN + h / 2, z, dick, h, dick);
-      if (f.trasseAn) teil('sechseck', 'schein', licht, x, BODEN + 0.012, z, 0.27, 0.01, 0.27);
+      teil('sechseck', 'matt', b.sockel, x, BODEN + 0.015, z, 0.085, 0.03, 0.085);
+      teil('kegel', 'matt', mastFarbe, x, BODEN + h / 2, z, dick, h, dick);
       if (b.streben) for (let i = 0; i < 3; i++) {
         const w = i * 2.0944 + 0.52;
-        stab('zylinder', 'matt', b.mast, new THREE.Vector3(x + Math.cos(w) * 0.2, BODEN, z + Math.sin(w) * 0.2), new THREE.Vector3(x, BODEN + h * 0.6, z), 0.035);
+        stab('zylinder', 'matt', mastFarbe, new THREE.Vector3(x + Math.cos(w) * 0.12, BODEN, z + Math.sin(w) * 0.12), new THREE.Vector3(x, BODEN + h * 0.6, z), 0.02);
       }
-      if (b.kragen) [0.3, 0.45, 0.6].forEach((p) => teil('zylinder', 'matt', b.sockel, x, BODEN + h * p, z, dick * 3.6, 0.03, dick * 3.6));
+      if (b.kragen) [0.4, 0.6].forEach((p) => teil('zylinder', 'matt', b.sockel, x, BODEN + h * p, z, dick * 3.6, 0.02, dick * 3.6));
       if (b.segel) {
-        hilf.position.set(x, BODEN + h * 0.62, z); hilf.scale.set(0.3, 0.015, 0.2); hilf.rotation.set(0.6, 0.7, 0);
+        hilf.position.set(x, BODEN + h * 0.62, z); hilf.scale.set(0.15, 0.01, 0.1); hilf.rotation.set(0.6, 0.7, 0);
         lege('kasten', 'matt', '#2d4a73');
       }
-      // Kopf: leuchtender Ring um einen Kern. Hochspannung hat zwei Köpfe übereinander.
-      const spitzen = (gross ? [spitze, spitze - 0.26] : [spitze]).map((y) => {
-        teil('ring', 'matt', b.mast, x, y, z, 0.13, 0.13, 0.13);
-        teil('kugel', 'leucht', licht, x, y, z, 0.075, 0.075, 0.075);
-        if (f.trasseAn) teil('kugel', 'schein', licht, x, y, z, 0.17, 0.17, 0.17);
+      // Kopf: kleiner Leuchtpunkt. Hochspannung hat zwei übereinander.
+      const spitzen = (gross ? [spitze, spitze - 0.16] : [spitze]).map((y) => {
+        teil('kugel', 'leucht', licht, x, y, z, 0.036, 0.036, 0.036);
+        if (f.trasseAn && b.deutlich) teil('kugel', 'schein', licht, x, y, z, 0.12, 0.12, 0.12);
         return new THREE.Vector3(x, y, z);
       });
       return { q: f.q, r: f.r, x, z, hoehe: h, spitzen, an: f.trasseAn };
     }
 
     // ---------- Leitungen zwischen benachbarten Masten (und zu Arche und Umspannwerk) ----------
+    // Liegen Trassen flächig nebeneinander, ergäbe jedes Nachbarpaar ein dichtes Netz. Deshalb: von den Stromquellen
+    // aus jeden Mast einmal anschließen, dazu alle Verbindungen, die kein Dreieck bilden (echte Ringe bleiben sichtbar).
     function leitungenBauen(alle) {
-      alle.forEach((m, k) => {
+      const nachbarn = (k) => {
         const [q, r] = k.split(',').map(Number);
-        RICHTUNGEN.slice(0, 3).forEach(({ dq, dr }) => { // die halbe Runde genügt: jedes Paar nur einmal
-          const n = alle.get((q + dq) + ',' + (r + dr));
-          if (!n || (m.knoten && n.knoten)) return;
-          const doppelt = m.spitzen.length > 1 && n.spitzen.length > 1;
-          for (let i = 0; i < (doppelt ? 2 : 1); i++) leitung(m.spitzen[i], n.spitzen[i], m.an && n.an);
+        return RICHTUNGEN.map(({ dq, dr }) => (q + dq) + ',' + (r + dr)).filter((n) => alle.has(n));
+      };
+      const paar = (a, e) => (a < e ? a + '|' + e : e + '|' + a);
+      const gezogen = new Set(), besucht = new Set();
+      const ziehe = (k, n) => {
+        const m = alle.get(k), o = alle.get(n);
+        if (gezogen.has(paar(k, n)) || (m.knoten && o.knoten)) return;
+        gezogen.add(paar(k, n));
+        const doppelt = m.spitzen.length > 1 && o.spitzen.length > 1;
+        for (let i = 0; i < (doppelt ? 2 : 1); i++) leitung(m.spitzen[i], o.spitzen[i], m.an && o.an);
+      };
+      const ausbreiten = (offen, gilt) => {
+        offen.forEach((k) => besucht.add(k));
+        for (let i = 0; i < offen.length; i++) nachbarn(offen[i]).forEach((n) => {
+          if (besucht.has(n) || !gilt(alle.get(n)) || (alle.get(offen[i]).knoten && alle.get(n).knoten)) return;
+          besucht.add(n); offen.push(n); ziehe(offen[i], n);
         });
+      };
+      ausbreiten([...alle.keys()].filter((k) => alle.get(k).knoten && alle.get(k).an), (m) => m.an);
+      alle.forEach((m, k) => { if (!besucht.has(k)) ausbreiten([k], (n) => !!n.an === !!m.an); });
+      alle.forEach((m, k) => {
+        const nb = nachbarn(k);
+        nb.forEach((n) => { if (k < n && !nachbarn(n).some((x) => nb.includes(x))) ziehe(k, n); });
       });
     }
     function leitung(a, e, an) {
-      const farbe = an ? b.strom : AUS, n = b.durchhang ? 5 : 1;
+      const farbe = an ? leitungFarbe : AUS, n = b.durchhang ? 5 : 1;
       let alt = a;
       for (let i = 1; i <= n; i++) {
         const p = i / n, neu = a.clone().lerp(e, p);
-        neu.y -= b.durchhang * 4 * p * (1 - p);
-        if (b.leitung === 'seil') stab('zylinder', 'leucht', farbe, alt, neu, 0.028);
+        neu.y -= b.durchhang * 2 * p * (1 - p);
+        if (b.leitung === 'seil') stab('zylinder', 'leucht', farbe, alt, neu, 0.018);
         alt = neu;
       }
       if (b.leitung === 'strahl') {
-        stab('zylinder', 'leucht', farbe, a, e, 0.022);
-        if (an) stab('zylinder', 'schein', farbe, a, e, 0.085);
-      } else if (b.leitung === 'rohr') { // geschütztes Rohr, der Strom leuchtet an den Muffen
-        stab('zylinder', 'matt', b.mast, a, e, 0.055);
-        [0.25, 0.5, 0.75].forEach((p) => stab('zylinder', 'leucht', farbe, a.clone().lerp(e, p - 0.06), a.clone().lerp(e, p + 0.06), 0.075));
+        stab('zylinder', 'leucht', farbe, a, e, 0.014);
+        if (an) stab('zylinder', 'schein', farbe, a, e, 0.045);
+      } else if (b.leitung === 'rohr') { // geschütztes Rohr, der Strom leuchtet an der Muffe
+        stab('zylinder', 'matt', mastFarbe, a, e, 0.028);
+        stab('zylinder', 'leucht', farbe, a.clone().lerp(e, 0.45), a.clone().lerp(e, 0.55), 0.038);
       }
     }
 
@@ -217,7 +239,6 @@
         zylinder: () => new THREE.CylinderGeometry(0.5, 0.5, 1, 8),
         kegel: () => new THREE.CylinderGeometry(0.6, 1, 1, 8),
         kugel: () => new THREE.SphereGeometry(1, 10, 8),
-        ring: () => new THREE.TorusGeometry(1, 0.2, 6, 16).rotateX(Math.PI / 2),
         bogen: () => new THREE.TorusGeometry(1, 0.13, 5, 12, Math.PI).rotateY(Math.PI / 2),
         roehre: () => new THREE.CylinderGeometry(1, 1, 1, 12, 1, true, 0, Math.PI).rotateZ(Math.PI / 2),
         kuppel: () => new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2)

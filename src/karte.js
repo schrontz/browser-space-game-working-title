@@ -194,8 +194,9 @@
     function netzZeichnen(felder, knoten, besetzt) {
       const netz = new THREE.Group();
       const bauweise = window.NetzBau.bauweise(daten.umgebung || window.NetzBau.umgebung());
+      bauweise.deutlich = !!daten.netzAnsicht; // beim Verlegen leuchten die Trassen, sonst sind sie zurückhaltend
       window.NetzBau.baue(THREE, netz, felder, knoten, besetzt, bauweise).forEach((m) => {
-        const flaeche = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, m.hoehe, 6));
+        const flaeche = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, m.hoehe, 6));
         flaeche.position.set(m.x, KACHEL_HOEHE / 2 + m.hoehe / 2, m.z);
         flaeche.visible = false;
         flaeche.userData = { q: m.q, r: m.r, gesperrt: false, schluessel: m.q + ',' + m.r };

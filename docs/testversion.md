@@ -298,6 +298,8 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     keine Migration, keine Spielregel und keine Kosten geändert. Code: `src/netzbau.js`.
     - Weg = Platten mit Bodenlichtern, Straße = Fahrbahn mit Lichtkanten, Magnetbahn = leuchtende Schiene mit Spulenbögen. Wege verbinden
       sich mit Nachbarwegen und bekommen eine Zufahrt zu Gebäuden daneben. Hochspannung hat höhere Masten und zwei Leitungen.
+    - Trassen sind bewusst klein und gedämpft (Wunsch von Lutz, 24.12.2026) und leuchten nur im Modus „Stromtrassen und Wege“ voll. Liegen sie
+      flächig nebeneinander, wird jeder Mast nur einmal angeschlossen gezeichnet statt mit allen Nachbarn. Das ist nur Optik.
     - Licht an = angeschlossen, Licht aus = nicht angeschlossen (Wege ohne Bonus, Trassen ohne Strom).
     - Das Aussehen folgt aus Steckbrief und Klimazone: arktisch mit Heizstreifen, Füßen und Isolierscheiben, trocken sandfarben mit
       Sonnensegeln, tropisch grünlich und angehoben. Der Startkontinent ist gemäßigt.

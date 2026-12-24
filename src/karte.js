@@ -42,6 +42,8 @@
     let kachelboden = null;      // Bodentextur und Kacheln, siehe src/kachelboden.js
     let boden = BODEN_START;     // { steckbrief, zone, saat, unbekannt: ["q,r", …] }, siehe setzeBoden
     let neuZeichnen = true;
+    let uebersetzt = false;      // erst zeichnen, wenn die Grafikprogramme fertig sind, sonst steht das Spiel so lange still
+    let alteMaterialien = [];    // siehe leeren()
 
     import(THREE_URL).then((modul) => {
       THREE = modul;
@@ -53,7 +55,7 @@
 
     function aufbauen() {
       renderer = new THREE.WebGLRenderer({ antialias: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.setClearColor(0x0b1020);
       container.appendChild(renderer.domElement);
       schildEbene = document.createElement('div');
@@ -72,10 +74,15 @@
       szene.add(gruppe);
       kachelboden = window.Kachelboden.erstelle(THREE, renderer);
 
+      // Nach einem Absturz des Grafiktreibers ist die Bodentextur leer: neu malen
+      renderer.domElement.addEventListener('webglcontextrestored', () => { renderer.setClearColor(0x0b1020); kachelboden.nochmal(); if (daten) zeichne(daten); });
       new ResizeObserver(() => { groesseAnpassen(); }).observe(container);
       steuerungEinrichten();
       groesseAnpassen();
       requestAnimationFrame(schleife);
+    }
+    function uebersetzen() {
+      if (uebersetzt === false) { uebersetzt = null; renderer.compileAsync(szene, kamera).then(() => { uebersetzt = true; neuZeichnen = true; }); }
     }
 
     // ---------- Kamera ----------
@@ -103,10 +110,12 @@
     }
 
     // ---------- Szene aus den Spieldaten bauen ----------
+    // Materialien erst nach dem nächsten Bild freigeben: Dann nutzt die neue Szene die übersetzten Programme weiter,
+    // statt sie bei jedem Neuzeichnen noch einmal übersetzen zu lassen.
     function leeren() {
       gruppe.traverse((o) => {
         if (o.geometry) o.geometry.dispose();
-        if (o.material && !kachelboden.material.includes(o.material)) o.material.dispose();
+        if (o.material && !kachelboden.material.includes(o.material)) alteMaterialien.push(o.material);
         if (o.isInstancedMesh) o.dispose();
       });
       gruppe.clear();
@@ -173,6 +182,7 @@
       bodenZeichnen(liste, false, -0.3);
       if (netzFelder.length) netzZeichnen(netzFelder, knoten, new Set(Object.keys(proKachel)));
       gruppe.updateMatrixWorld(true); // sofort klickbar, nicht erst nach dem nächsten Bild
+      uebersetzen();
       neuZeichnen = true;
     }
 
@@ -239,6 +249,7 @@
         }
       });
       gruppe.updateMatrixWorld(true);
+      uebersetzen();
       neuZeichnen = true;
     }
     // Platzhalter: ein Klotz pro Gebäude. Höhe wächst mit der Stufe, Farbe wie in der Draufsicht.
@@ -302,10 +313,11 @@
 
     // ---------- Zeichnen ----------
     function schleife() {
-      if (neuZeichnen) {
+      if (kachelboden.schritt()) neuZeichnen = true;
+      if (neuZeichnen && uebersetzt && container.clientWidth) {
         neuZeichnen = false;
-        kachelboden.backen();
         renderer.render(szene, kamera);
+        alteMaterialien.forEach((m) => m.dispose()); alteMaterialien = [];
         schilderSetzen();
       }
       requestAnimationFrame(schleife);

@@ -41,6 +41,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 
 ## Erledigt
 
+- 24.12.2026 Testversion: Grafik schneller gemacht (Wechsel zwischen Siedlung, Kontinent und Planet, Neuzeichnen) und Ersatzbild gegen die dunkle Planetenkugel (Rückmeldung von Lutz). Nur Browser, keine Migration.
 - 24.12.2026 Testversion: Vorkommen am Boden sichtbar, in der Siedlung und auf dem Kontinent (Wunsch von Lutz, `docs/testversion.md` Punkt 43). Nur Browser, keine Migration.
 - 24.12.2026 Testversion: Bodentexturen für Kacheln, Kontinent und Planet, unerkundete Felder im Schatten (Go von Lutz, nach Jans Entwurf, `docs/testversion.md` Punkt 42). Nur Browser, keine Migration.
 - 24.12.2026 Testversion: Wege und Trassen futuristisch gestaltet, je nach Klimazone und Planetenbedingungen anders (Wunsch von Lutz, `docs/testversion.md` Punkt 41). Nur Browser, keine Migration.

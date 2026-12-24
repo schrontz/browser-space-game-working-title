@@ -3,50 +3,27 @@
 //   ziehen (Maus oder ein Finger) = drehen, links/rechts und hoch/runter
 //   Mausrad oder zwei Finger = zoomen, Klick auf einen Kontinent = auswählen
 //   Tastatur: Pfeiltasten drehen, + und − zoomen
-// Oberfläche und Wolken werden im Browser gemalt. Unter den Wolken liegt nichts versteckt:
+// Oberfläche und Wolken malt die Grafikkarte einmal als Textur, mit denselben Mustern wie der Boden der Karten
+// (src/oberflaeche.js), danach werden sie nur noch angezeigt. Unter den Wolken liegt nichts versteckt:
 // Der Server schickt nur entdeckte Kontinente.
 (function () {
   'use strict';
 
   const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js';
+  const O = window.Oberflaeche, ART = { See: 0, Ebene: 1, Wald: 2, 'Hügel': 3, Gebirge: 4 };
   const RAD = Math.PI / 180, WURZEL3 = Math.sqrt(3);
   const BLICKWINKEL = 32, ABSTAND = 4.1;      // Kamera
   const ZOOM_MIN = 0.8, ZOOM_MAX = 4;
   const NEIGUNG_MAX = 85;                     // nicht über die Pole kippen, sonst steht alles kopf
   const KLICK_TOLERANZ = 5;                   // Pixel: weniger Bewegung gilt als Klick
   const RAND_KLAR = 3, RAND_WOLKEN = 11;      // Grad um einen Kontinent: wolkenfrei bis …, dicht ab …
+  const RASTER = 64, MAX_K = O.MAX_ARTEN - 1; // Felder je Kontinent in der Nachschlage-Textur, höchste Zahl an Kontinenten
 
   // Punkt auf der Kugel. Passt zur Textur von SphereGeometry (Länge 0 in der Bildmitte).
   const punkt = (breite, laenge) => {
     const b = breite * RAD, l = laenge * RAD;
     return [Math.cos(b) * Math.cos(l), Math.sin(b), -Math.cos(b) * Math.sin(l)];
   };
-  const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
-  const weich = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-
-  // Geglätteter Zufall im Raum, damit auf der Kugel keine Naht entsteht. Ergebnis etwa 0 bis 1.
-  function rauschen(saat) {
-    const h = (x, y, z) => {
-      let n = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 1274126177) ^ saat;
-      n = Math.imul(n ^ (n >>> 13), 1103515245);
-      return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
-    };
-    const eins = (x, y, z) => {
-      const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
-      let u = x - xi, v = y - yi, w = z - zi;
-      u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); w = w * w * (3 - 2 * w);
-      const zeile = (dy, dz) => { const a = h(xi, yi + dy, zi + dz); return a + (h(xi + 1, yi + dy, zi + dz) - a) * u; };
-      const a = zeile(0, 0), b = zeile(1, 0), c = zeile(0, 1), d = zeile(1, 1);
-      const e = a + (b - a) * v;
-      return e + (c + (d - c) * v - e) * w;
-    };
-    return (x, y, z, stufen) => {
-      let summe = 0, staerke = 0.5, gesamt = 0;
-      for (let i = 0; i < stufen; i++) { summe += staerke * eins(x, y, z); gesamt += staerke; staerke /= 2; x *= 2.03; y *= 2.03; z *= 2.03; }
-      return summe / gesamt;
-    };
-  }
-
   // Kontinent vorbereiten: Felder um ihren Schwerpunkt, so skaliert, dass sie in den Radius passen
   function vorbereiten(k) {
     const orte = k.felder.map((f) => [WURZEL3 * (f.x + f.y / 2), 1.5 * f.y]);
@@ -81,56 +58,106 @@
     return [0, 1, 2].map((i) => k.mitte[i] * c + (k.ost[i] * o + k.nord[i] * n) * s);
   }
 
-  // Bild für die Kugel: jeder Bildpunkt entspricht einer Länge und Breite
-  function malen(breitePx, jePunkt) {
-    const hoehePx = breitePx / 2, c = document.createElement('canvas');
-    c.width = breitePx; c.height = hoehePx;
-    const ctx = c.getContext('2d'), bild = ctx.createImageData(breitePx, hoehePx), d = bild.data;
-    for (let j = 0; j < hoehePx; j++) {
-      const breite = 90 - ((j + 0.5) / hoehePx) * 180, cb = Math.cos(breite * RAD), y = Math.sin(breite * RAD);
-      for (let i = 0; i < breitePx; i++) {
-        const l = (((i + 0.5) / breitePx) * 360 - 180) * RAD;
-        jePunkt([cb * Math.cos(l), y, -cb * Math.sin(l)], breite, d, (j * breitePx + i) * 4);
-      }
-    }
-    ctx.putImageData(bild, 0, 0);
-    return c;
+  // ---------- Muster auf der Grafikkarte ----------
+  // Gemeinsamer Anfang: Bildpunkt → Punkt auf der Kugel, Kontinente (wie vorbereiten und feldBei oben)
+  const KOPF = O.GLSL + `
+varying vec2 vUv;uniform sampler2D uFelder;uniform int uAnzahl;
+uniform vec4 uMitte[${MAX_K}];uniform vec4 uOst[${MAX_K}];uniform vec4 uNord[${MAX_K}];uniform float uProGrad[${MAX_K}];
+vec3 kugelpunkt(){float lo=(vUv.x-.5)*6.2831853,la=(vUv.y-.5)*3.14159265;return vec3(cos(la)*cos(lo),sin(la),-cos(la)*sin(lo));}
+float winkel(int k,vec3 p){return degrees(acos(clamp(dot(p,uMitte[k].xyz),-1.,1.)));}
+vec2 lage(int k,vec3 p,float w){vec2 o=vec2(dot(p,uOst[k].xyz),dot(p,uNord[k].xyz));o*=w*uProGrad[k]/max(length(o),1e-5);return vec2(uOst[k].w+o.x,uNord[k].w-o.y);}
+// Art + 1 eines Feldes: 0 = Meer, 7 = unerkundetes Land
+float feld(int k,vec2 x){float r=x.y/1.5,q=x.x/1.7320508-r*.5,t=-q-r;float a=floor(q+.5),b=floor(r+.5),c=floor(t+.5);
+  float da=abs(a-q),db=abs(b-r),dc=abs(c-t);if(da>db&&da>dc)a=-b-c;else if(db>dc)b=-a-c;
+  if(abs(a)>31.||abs(b)>31.)return 0.;
+  return floor(texture2D(uFelder,vec2((a+${RASTER / 2}.5)/${RASTER}.,(b+${RASTER / 2}.5+float(k)*${RASTER}.)/${RASTER * MAX_K}.)).r*255.+.5);}
+`;
+  // uZiel 0: Farbe und Glut, 1: Neigung der Oberfläche und Glanz
+  const LAND_FS = KOPF + `uniform int uZiel;
+const float MASS=9.;
+void main(){
+  vec3 p=kugelpunkt(),q=p*MASS+uSeed;float breite=degrees(asin(clamp(p.y,-1.,1.)));
+  float art=-1.,ufer=0.,dunkel=0.;int nr=uAnzahl;
+  for(int k=0;k<${MAX_K};k++){if(k>=uAnzahl)break;float w=winkel(k,p);if(w>uMitte[k].w+8.)continue;
+    vec2 x=lage(k,p,w)+(vec2(fbm(p*14.+vec3(7.,0.,0.)),fbm(p*14.+vec3(0.,31.,0.)))-.5)*2.6;
+    float f=feld(k,x);
+    if(f>.5){art=f-1.;nr=k;}
+    for(int i=0;i<8;i++){float v=float(i)*.7854;vec2 r=vec2(cos(v),sin(v));float n=feld(k,x+r*.45);
+      if(f>.5){if(n<.5||n==1.)ufer+=.125;if(n>6.5)dunkel+=.125;}
+      else ufer+=.05*step(.5,n)+.045*step(.5,feld(k,x+r*1.1))+.03*step(.5,feld(k,x+r*2.));}}
+  bool meer=art<-.5,verborgen=art>5.5;
+  lade(nr);
+  float a=meer?0.:verborgen?1.:art;
+  vec3 c=grund(q,a);float h0=hB,g0=gl,z0=gz;
+  vec3 o=normalize(cross(vec3(0.,1.,.0001),p)),r=cross(p,o);const float E=.0028;
+  float eis=0.;
+  if(meer){
+    float t=fbm(p*3.+uSeed.zxy);
+    if(aSee<.5)c=mix(mix(NASS*.62,NASS*1.1,smoothstep(.3,.7,t)),FLACH*.95,smoothstep(.02,.75,ufer)*.85);
+    else c*=.8+.4*t;
+    if(aSee<.5&&aSchnee>.5){float k=abs(breite)+(fbm(p*7.+3.)-.5)*22.-(80.+(aT-15.)*.7);eis=smoothstep(-1.,1.5,k);
+      c=mix(c,vec3(.86,.92,.96)*(.9+.16*rausch(q*3.)),eis);z0*=1.-eis;}
+  }else{
+    if(a>.5&&aSee<.5&&aT>-10.)c=mix(c,mix(BODEN2,HOCH,.45)*1.1,smoothstep(.1,.6,ufer)*.6);
+    // Unerkundetes Land liegt im Schatten: Umriss sichtbar, Gelände nicht
+    if(verborgen){c=mix(vec3(dot(c,vec3(.3,.5,.2))),c,.35)*.42*vec3(.86,.94,1.12);}
+    else c*=1.-.35*dunkel;
   }
-  function maleOberflaeche(daten, kontinente, z) {
-    const meer = rgb(daten.farben.meer), flach = rgb(daten.farben.kueste), eis = rgb(daten.farben.eis);
-    const land = kontinente.map((k) => rgb(k.farbe));
-    const gelaende = Object.fromEntries(Object.entries(daten.farben.gelaende).map(([n, f]) => [n, rgb(f)]));
-    return malen(2048, (p, breite, d, o) => {
-      const fein = z(p[0] * 9, p[1] * 9, p[2] * 9, 3);
-      let farbe = meer, hell = 0.86 + 0.28 * fein;
-      if (Math.abs(breite) + (fein - 0.5) * 16 > 80) { farbe = eis; hell = 0.94 + 0.1 * fein; }
-      for (let n = 0; n < kontinente.length; n++) {
-        const k = kontinente[n], w = winkelZu(k, p);
-        if (w > k.radius + 4) continue;
-        const dx = (z(p[0] * 14 + 7, p[1] * 14, p[2] * 14, 3) - 0.5) * 2.2, dy = (z(p[0] * 14, p[1] * 14 + 31, p[2] * 14, 3) - 0.5) * 2.2;
-        const f = feldBei(k, p, w, dx, dy);
-        if (f) { farbe = (f.gelaende && gelaende[f.gelaende]) || land[n]; hell = (f.gelaende ? 0.88 : 0.62) + 0.3 * fein; }
-        else if (farbe === meer && (feldBei(k, p, w, dx + 0.7, dy) || feldBei(k, p, w, dx - 0.7, dy) || feldBei(k, p, w, dx, dy + 0.7) || feldBei(k, p, w, dx, dy - 0.7))) farbe = flach;
-      }
-      d[o] = farbe[0] * hell; d[o + 1] = farbe[1] * hell; d[o + 2] = farbe[2] * hell; d[o + 3] = 255;
-    });
-  }
-  function maleWolken(kontinente, z, wolkenfreiBis) {
-    return malen(1024, (p, breite, d, o) => {
-      const n = z(p[0] * 3 + 50, p[1] * 5, p[2] * 3, 5);
-      let zu = 1;
-      kontinente.forEach((k) => { zu = Math.min(zu, weich(k.radius + RAND_KLAR, k.radius + RAND_WOLKEN, winkelZu(k, p) + (n - 0.5) * 14)); });
-      // Vom Satelliten abgetastet: von Süden her frei bis zu dieser Breite
-      if (wolkenfreiBis >= 90) zu = 0;
-      else if (wolkenfreiBis > -90) zu = Math.min(zu, weich(wolkenfreiBis - 6, wolkenfreiBis, breite + (n - 0.5) * 6));
-      const hell = 150 + 100 * weich(0.25, 0.75, n);
-      d[o] = hell * 0.93; d[o + 1] = hell * 0.96; d[o + 2] = hell; d[o + 3] = 255 * zu * (0.93 + 0.07 * n);
-    });
-  }
+  if(uZiel==0){gl_FragColor=vec4(c,verborgen?0.:g0);return;}
+  grund(q+o*E*MASS,a);float hx=hB;grund(q+r*E*MASS,a);float hz=hB;
+  float k=(meer&&aSee<.5?0.:verborgen?.4:1.)*(a>3.5?1.3:1.)/(E*MASS);
+  gl_FragColor=vec4(clamp(vec2(hx-h0,hz-h0)*k*.35,-1.,1.)*.5+.5,z0,1.);
+}`;
+  // Wolken: r = Helligkeit, a = Dichte. Über Unentdecktem ganz dicht, sonst nur ein lockerer Schleier
+  const WOLKEN_FS = KOPF + `uniform float uFrei,uDichte;
+void main(){
+  vec3 p=kugelpunkt();float breite=degrees(asin(clamp(p.y,-1.,1.)));
+  float n=fbm(vec3(p.x*3.+50.,p.y*5.,p.z*3.)+uSeed.yzx);
+  vec3 s=p*vec3(2.3,3.9,2.3)+uSeed.yzx;float wa=fbm(s+1.7)-.5;float wirbel=fbm(s+vec3(wa*2.4,wa,wa*2.4)),fein=fbm(p*17.+wa*5.);
+  float zu=1.,land=0.;
+  for(int k=0;k<${MAX_K};k++){if(k>=uAnzahl)break;float w=winkel(k,p);
+    zu=min(zu,smoothstep(uMitte[k].w+${RAND_KLAR}.,uMitte[k].w+${RAND_WOLKEN}.,w+(n-.5)*14.));
+    land=max(land,1.-smoothstep(uMitte[k].w*.6,uMitte[k].w+3.,w));}
+  // Vom Satelliten abgetastet: von Süden her frei bis zu dieser Breite
+  if(uFrei>=90.)zu=0.;else if(uFrei>-90.)zu=min(zu,smoothstep(uFrei-6.,uFrei,breite+(n-.5)*6.));
+  float th=mix(.74,.44,uDichte);
+  float schleier=step(.01,uDichte)*smoothstep(th,th+.2,wirbel+(fein-.5)*.16)*mix(.8,.34,land);
+  float hell=.62+.38*smoothstep(.25,.72,wirbel*.65+fein*.35);
+  gl_FragColor=vec4(hell,hell,hell,max(schleier,zu));
+}`;
+  const KUGEL_VS = 'varying vec3 vP;varying vec2 vUv;void main(){vP=position;vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+  const LICHT_FS = `
+precision highp float;varying vec3 vP;varying vec2 vUv;uniform vec3 uLicht,uLuftF,uWolkeF;uniform float uLuft;uniform sampler2D uFarbe,uDaten,uWolken;`;
+  const KUGEL_FS = LICHT_FS + `
+void main(){
+  vec3 p=normalize(vP),V=normalize(cameraPosition-vP),L=normalize(uLicht);
+  vec4 a=texture2D(uFarbe,vUv),d=texture2D(uDaten,vUv);
+  vec3 o=normalize(cross(vec3(0.,1.,.0001),p)),r=cross(p,o);
+  vec2 g=(d.xy*2.-1.);vec3 N=normalize(p-(o*g.x+r*g.y)*1.5);
+  float tag=smoothstep(-.15,.3,dot(p,L));
+  vec3 f=pow(a.rgb,vec3(2.2));
+  float sch=texture2D(uWolken,vUv+vec2(-.004,.005)).a;
+  vec3 c=f*(max(dot(N,L),0.)*1.75*(1.-.4*sch)+.13);
+  vec3 H=normalize(L+V);c+=d.z*(1.-sch)*pow(max(dot(p,H),0.),130.)*vec3(1.,.95,.85)*.3*tag;
+  c+=f*a.a*1.6;
+  float fr=pow(1.-max(dot(p,V),0.),2.8);c=mix(c,pow(uLuftF,vec3(2.2))*(tag*1.05+.03),fr*uLuft*.9);
+  c=c/(1.+max(c-.75,0.)*.5);gl_FragColor=vec4(pow(c,vec3(1./2.2)),1.);}`;
+  const DECKE_FS = LICHT_FS + `
+void main(){
+  vec3 p=normalize(vP),V=normalize(cameraPosition-vP),L=normalize(uLicht);vec4 w=texture2D(uWolken,vUv);
+  float da=texture2D(uWolken,vUv+vec2(-.003,.004)).r-w.r;            // Licht- und Schattenseite der Wolken
+  float li=max(dot(p,L),0.)*1.35+.1,tag=smoothstep(-.15,.3,dot(p,L));
+  vec3 c=pow(uWolkeF,vec3(2.2))*li*(.18+.82*w.r*w.r)*(1.-clamp(da*2.2,-.3,.5));
+  float fr=pow(1.-max(dot(p,V),0.),2.8);c=mix(c,pow(uLuftF,vec3(2.2))*(tag*1.05+.03),fr*uLuft*.8);
+  gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),w.a);}`;
+  // Lufthülle: Schein um die Kugel, auf der Lichtseite heller
+  const HOF_FS = LICHT_FS + `
+void main(){vec3 N=normalize(vP),V=normalize(cameraPosition-vP);float r=-dot(N,V),g=pow(clamp(r*2.4,0.,1.),2.6);
+  gl_FragColor=vec4(uLuftF*g*smoothstep(-.4,.7,dot(N,normalize(uLicht)))*uLuft*.9,1.);}`;
 
   function erstelle(container, beiWahl) {
     let THREE = null, daten = null, kontinente = [], gemalt = null, ausgerichtet = null;
-    let szene, kamera, renderer, kugel, wolken, licht, strahl, schildEbene, schilder = [];
+    let szene, kamera, renderer, kugel, wolken, hof, licht, strahl, mu, au, malLand, malWolken, ziele = {}, landKennung = '', schildEbene, schilder = [];
     let neuZeichnen = true;
     const ansicht = { laenge: 0, breite: 15, zoom: 1 };
 
@@ -147,14 +174,22 @@
       schildEbene.className = 'karte-schilder';
       container.appendChild(schildEbene);
       szene = new THREE.Scene();
-      szene.add(new THREE.AmbientLight(0xc8d4ff, 1.5));
-      licht = new THREE.DirectionalLight(0xffffff, 2.4);
-      szene.add(licht);
       kamera = new THREE.PerspectiveCamera(BLICKWINKEL, 1, 0.1, 100);
       strahl = new THREE.Raycaster();
-      kugel = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), new THREE.MeshLambertMaterial({ color: 0x24508a }));
-      wolken = new THREE.Mesh(new THREE.SphereGeometry(1.012, 96, 64), new THREE.MeshLambertMaterial({ transparent: true, visible: false }));
-      szene.add(kugel, wolken);
+      licht = new THREE.Vector3();
+      const felder = new THREE.DataTexture(new Uint8Array(RASTER * RASTER * MAX_K * 4), RASTER, RASTER * MAX_K);
+      const liste = (f) => ({ value: Array.from({ length: MAX_K }, f) }), vier = () => new THREE.Vector4();
+      mu = { ...O.uniforms(THREE), uFelder: { value: felder }, uAnzahl: { value: 0 }, uMitte: liste(vier), uOst: liste(vier), uNord: liste(vier),
+        uProGrad: liste(() => 1), uZiel: { value: 0 }, uFrei: { value: -90 }, uDichte: { value: 0 } };
+      const maler = (fs) => new THREE.ShaderMaterial({ uniforms: mu, vertexShader: O.BACK_VS, fragmentShader: fs, depthTest: false });
+      malLand = maler(LAND_FS); malWolken = maler(WOLKEN_FS);
+      au = { uFarbe: { value: null }, uDaten: { value: null }, uWolken: { value: null }, uLicht: { value: licht }, uLuft: { value: 0 },
+        uLuftF: { value: new THREE.Vector3() }, uWolkeF: { value: new THREE.Vector3(1, 1, 1) } };
+      const huelle = (radius, fs, mehr) => new THREE.Mesh(new THREE.SphereGeometry(radius, 128, 80), new THREE.ShaderMaterial({ uniforms: au, vertexShader: KUGEL_VS, fragmentShader: fs, ...mehr }));
+      kugel = huelle(1, KUGEL_FS); wolken = huelle(1.012, DECKE_FS, { transparent: true, depthWrite: false });
+      hof = huelle(1.1, HOF_FS, { transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide });
+      [kugel, wolken, hof].forEach((m) => { m.visible = false; });   // erst zeigen, wenn die Texturen da sind
+      szene.add(kugel, wolken, hof);
       sterne();
       new ResizeObserver(groesseAnpassen).observe(container);
       steuerungEinrichten();
@@ -188,7 +223,7 @@
       kamera.updateProjectionMatrix();
       kamera.updateMatrixWorld();
       // Das Licht wandert mit, etwas nach links oben versetzt: So liegt nie ein Kontinent ganz im Dunkeln
-      licht.position.set(-2, 2, 4).applyQuaternion(kamera.quaternion);
+      licht.set(-2, 2, 4).applyQuaternion(kamera.quaternion);
       neuZeichnen = true;
     }
     function drehen(grad, neigen) {
@@ -199,7 +234,7 @@
     function zoomen(f) { ansicht.zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, ansicht.zoom * f)); kameraSetzen(); }
 
     // ---------- Daten ----------
-    // daten: { bild, farben, wolkenfreiBis, satellit, kontinente: [{ nr, name, farbe, breite, laenge, radius, felder, siedlungen }] }
+    // daten: { bild, steckbrief, wolkenfreiBis, satellit, kontinente: [{ nr, name, zone, breite, laenge, radius, felder, siedlungen }] }
     function zeichne(neu) {
       daten = neu;
       if (!THREE) return;
@@ -208,16 +243,7 @@
       if (kennung === gemalt) return;
       gemalt = kennung;
       kontinente = neu.kontinente.map(vorbereiten);
-      const z = rauschen(neu.bild | 0);
-      [[kugel, maleOberflaeche(neu, kontinente, z)], [wolken, maleWolken(kontinente, z, neu.wolkenfreiBis)]].forEach(([m, bild]) => {
-        if (m.material.map) m.material.map.dispose();
-        m.material.map = new THREE.CanvasTexture(bild);
-        m.material.map.colorSpace = THREE.SRGBColorSpace;
-        m.material.map.anisotropy = 4;
-        m.material.color.set(0xffffff);
-        m.material.visible = true;
-        m.material.needsUpdate = true;
-      });
+      malen(neu);
       schildEbene.innerHTML = ''; schilder = [];
       kontinente.forEach((k) => {
         schild(k.name, 'schild', punkt(Math.max(-88, k.breite - k.radius - 3), k.laenge));
@@ -229,6 +255,30 @@
       const start = kontinente.find((k) => k.start);
       if (erstes && start) { ansicht.laenge = start.laenge; ansicht.breite = start.breite * 0.6; ansicht.zoom = 1; ausgerichtet = neu.bild; }
       kameraSetzen();
+    }
+    // Texturen malen. Der Satellit ändert nur die Wolken, das Land bleibt dann, wie es ist.
+    function malen(neu) {
+      const planet = O.aussehen(neu.steckbrief), teile = kontinente.slice(0, MAX_K), b = Math.min(O.groesse.kugel, renderer.capabilities.maxTextureSize);
+      const kennung = JSON.stringify([neu.bild, neu.steckbrief, neu.kontinente.map((k) => [k.nr, k.zone, k.breite, k.laenge, k.radius, k.felder])]);
+      if (kennung !== landKennung) {
+        landKennung = kennung;
+        const d = mu.uFelder.value.image.data;
+        d.fill(0);
+        teile.forEach((k, n) => {
+          mu.uMitte.value[n].set(...k.mitte, k.radius); mu.uOst.value[n].set(...k.ost, k.mx); mu.uNord.value[n].set(...k.nord, k.my); mu.uProGrad.value[n] = k.proGrad;
+          k.felder.forEach((f) => { d[((n * RASTER + f.y + RASTER / 2) * RASTER + f.x + RASTER / 2) * 4] = f.gelaende in ART ? ART[f.gelaende] + 1 : 7; });
+        });
+        mu.uFelder.value.needsUpdate = true;
+        mu.uAnzahl.value = teile.length;
+        O.setze(mu, teile.map((k) => O.aussehen(neu.steckbrief, k.zone)).concat(planet), neu.bild | 0);
+        mu.uZiel.value = 0; ziele.farbe = O.backe(THREE, renderer, ziele.farbe, b, b / 2, malLand);
+        mu.uZiel.value = 1; ziele.daten = O.backe(THREE, renderer, ziele.daten, b / 2, b / 4, malLand);
+      }
+      mu.uFrei.value = neu.wolkenfreiBis; mu.uDichte.value = planet.wolken;
+      ziele.wolken = O.backe(THREE, renderer, ziele.wolken, b / 2, b / 4, malWolken);
+      au.uFarbe.value = ziele.farbe.texture; au.uDaten.value = ziele.daten.texture; au.uWolken.value = ziele.wolken.texture;
+      au.uLuft.value = planet.luft; au.uLuftF.value.set(...O.rgb(planet.f[6])); au.uWolkeF.value.set(...O.rgb(planet.f[7]));
+      kugel.visible = wolken.visible = true; hof.visible = planet.luft > 0;
     }
     function schild(text, klasse, ort) {
       const el = document.createElement('div');

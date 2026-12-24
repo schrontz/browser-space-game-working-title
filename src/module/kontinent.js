@@ -11,7 +11,6 @@ const aufKontinent = (liste, nr) => (liste || []).filter((x) => (x.nr || 0) === 
 const kontinentKennung = () => ((stand.expedition || {}).berichte || []).map((x) => x.id).join(',') + '|' + (stand.siedlungen || []).length +
   '|' + ((stand.raumfahrt || {}).kontinente || []).map((k) => k.nr + (k.gelandet ? 'g' : '')).join(',');
 const holeKontinent = () => db.rpc('spiel_kontinent', kNr ? { p_nr: kNr } : {});
-const GELAENDE_FARBE = { Ebene: '#5f8a4a', Wald: '#2f6b3d', 'Hügel': '#8a7a4a', Gebirge: '#7d7f8c', See: '#2f5f9a' };
 async function ladeKontinent() {
   const nr = kNr, kennung = kontinentKennung();
   const { data, error } = await holeKontinent();
@@ -49,12 +48,11 @@ function zeichneKontinent() {
     const kapselZiel = aufKontinent((stand.expedition || {}).kapseln, kNr).some((k) => k.ende != null && k.x === f.x && k.y === f.y);
     return {
       x: f.x, y: f.y, nebel: !f.bekannt, erreichbar: !!f.reise, gelaende: f.gelaende,
-      farbe: f.bekannt ? GELAENDE_FARBE[f.gelaende] || '#555555' : '#1a2140',
       hoehe: f.bekannt ? GELAENDE_HOEHE[f.gelaende] || 0.25 : 0.2,
       symbol: f.siedlung ? '🏠' : frage ? '❗' : kapselZiel ? '🚀' : kNr && !f.x && !f.y ? '🛬' : f.platz ? '⛺' : f.reich ? '💎' : unterwegs ? '🧭' : f.bekannt ? '' : '?'
     };
   });
-  kKarte.zeichne({ felder, gewaehlt: kFeld ? { q: kFeld.x, r: kFeld.y } : null });
+  kKarte.zeichne({ felder, boden: bodenVon(kNr, kontinent.zone, 'k' + kNr), gewaehlt: kFeld ? { q: kFeld.x, r: kFeld.y } : null });
 }
 function kontinentKlick(k) {
   const f = k && kontinent.felder.find((x) => x.x === k.q && x.y === k.r);

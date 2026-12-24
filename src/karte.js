@@ -19,12 +19,14 @@
   const ZOOM_MIN = 0.5, ZOOM_MAX = 4;
   const KLICK_TOLERANZ = 5;   // Pixel: weniger Bewegung gilt als Klick, nicht als Ziehen
 
-  const FARBE = {
-    frei: 0x1a2240, freiHover: 0x2b3866, gesperrt: 0x0f1428, gewaehlt: 0x4fc1c6, rand: 0x2a355c,
-    strom: 0x3b3820, pfad: 0x2c6b5a, mast: 0xd97706, mastAus: 0x6b6b75, leitung: 0xf59e0b
+  const FARBE = { mast: 0xd97706, mastAus: 0x6b6b75, leitung: 0xf59e0b };
+  // Zustand einer Kachel als leuchtender Rand über der Bodentextur: Rot, Grün, Blau (0 bis 1), Stärke
+  const RAND = {
+    gewaehlt: [0.36, 0.93, 0.96, 1], strom: [0.98, 0.76, 0.22, 0.62], pfad: [0.3, 0.98, 0.66, 1], erreichbar: [0.62, 0.72, 1, 0.55],
+    weg: [0.8, 0.72, 0.58, 0.8]
   };
-  // Wege: Weg, Straße, Magnetbahn
-  const WEG_FARBE = [null, 0x7a6545, 0x5c6068, 0x4a5a8a];
+  // Bis der Planet geladen ist
+  const BODEN_START = { steckbrief: { material: 'Gestein', einstrahlung: 1, druck: 1, luft: 'atembar', wasser: 70, waerme: 1, treibhaus: 33 }, zone: 'gemäßigt', saat: 0, unbekannt: [] };
 
   // Kachel (q, r) → Mittelpunkt in der Welt. Gleiche Anordnung wie die bisherige Draufsicht.
   const weltPunkt = (q, r) => [GROESSE * WURZEL3 * (q + r / 2), GROESSE * 1.5 * r];
@@ -38,7 +40,9 @@
     let hover = null;            // "q,r" der Kachel unter der Maus
     let kartenRadius = 5;
     let schilder = [];           // [{ el, pos: Vector3 }]
-    let kacheln = {};            // "q,r" → Mesh der Kachel (für die Hover-Farbe)
+    let kachelOrt = {};          // "q,r" → [x, z] der Kachel (für das Aufhellen unter der Maus)
+    let kachelboden = null;      // Bodentextur und Kacheln, siehe src/kachelboden.js
+    let boden = BODEN_START;     // { steckbrief, zone, saat, unbekannt: ["q,r", …] }, siehe setzeBoden
     let neuZeichnen = true;
 
     import(THREE_URL).then((modul) => {
@@ -61,13 +65,14 @@
       szene = new THREE.Scene();
       szene.add(new THREE.HemisphereLight(0xc8d4ff, 0x1a1f33, 1.6));
       const sonne = new THREE.DirectionalLight(0xffffff, 2.2);
-      sonne.position.set(6, 12, 4);
+      sonne.position.set(...window.Oberflaeche.LICHT); // dieselbe Richtung wie in der Bodentextur
       szene.add(sonne);
 
       kamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
       raycaster = new THREE.Raycaster();
       gruppe = new THREE.Group();
       szene.add(gruppe);
+      kachelboden = window.Kachelboden.erstelle(THREE, renderer);
 
       new ResizeObserver(() => { groesseAnpassen(); }).observe(container);
       steuerungEinrichten();
@@ -103,12 +108,13 @@
     function leeren() {
       gruppe.traverse((o) => {
         if (o.geometry) o.geometry.dispose();
-        if (o.material) o.material.dispose();
+        if (o.material && !kachelboden.material.includes(o.material)) o.material.dispose();
+        if (o.isInstancedMesh) o.dispose();
       });
       gruppe.clear();
       schildEbene.innerHTML = '';
       schilder = [];
-      kacheln = {};
+      kachelOrt = {};
     }
 
     function zeichne(neu) {
@@ -132,9 +138,7 @@
       const masten = {};
       (daten.vorkommen || []).forEach((v) => (vorkommen[v.q + ',' + v.r] = v.rohstoff));
       (daten.auftraege || []).forEach((a) => (imAuftrag[a.gebaeude_id] = imAuftrag[a.gebaeude_id] || a));
-      // Sechseck-Prisma: Spitze zeigt nach +z, passt zur Anordnung in weltPunkt().
-      const kachelForm = new THREE.CylinderGeometry(GROESSE * 0.96, GROESSE * 0.96, KACHEL_HOEHE, 6);
-      const kachelRand = new THREE.EdgesGeometry(kachelForm);
+      const unbekannt = new Set(boden.unbekannt || []), liste = [];
 
       for (let q = -sichtbar; q <= sichtbar; q++) {
         for (let r = -sichtbar; r <= sichtbar; r++) {
@@ -145,25 +149,15 @@
           const schluessel = q + ',' + r;
           const istGewaehlt = daten.gewaehlt && daten.gewaehlt.q === q && daten.gewaehlt.r === r;
 
-          // Eigene Farbe: Weg, geplante Strecke oder (in der Netz-Ansicht) Strom
+          // Rand: gewählt, geplante Strecke oder (in der Netz-Ansicht) Strom
           const nf = netzFeld[schluessel];
-          let basis;
-          if (!gesperrt && nf && nf.weg) basis = WEG_FARBE[nf.weg];
-          else if (!gesperrt && daten.netzAnsicht && strom.has(schluessel)) basis = FARBE.strom;
-          if (!gesperrt && pfad.has(schluessel)) basis = FARBE.pfad;
-          const ud = { q, r, gesperrt, schluessel, istGewaehlt, kachel: true };
-          if (basis !== undefined) ud.farbe = basis;
-          const kachel = new THREE.Mesh(kachelForm, new THREE.MeshLambertMaterial({
-            color: basis !== undefined ? feldFarbe(ud, schluessel) : kachelFarbe(gesperrt, istGewaehlt, schluessel) }));
-          const hoehe = gesperrt ? -0.12 : 0;
-          kachel.position.set(x, hoehe, z);
-          kachel.userData = ud;
-          gruppe.add(kachel);
-          kacheln[schluessel] = kachel;
-
-          const linie = new THREE.LineSegments(kachelRand, new THREE.LineBasicMaterial({ color: istGewaehlt ? FARBE.gewaehlt : FARBE.rand }));
-          linie.position.copy(kachel.position);
-          gruppe.add(linie);
+          let rand = null;
+          if (!gesperrt && nf && nf.weg) rand = RAND.weg;
+          if (!gesperrt && daten.netzAnsicht && strom.has(schluessel)) rand = RAND.strom;
+          if (!gesperrt && pfad.has(schluessel)) rand = RAND.pfad;
+          if (istGewaehlt) rand = RAND.gewaehlt;
+          liste.push({ q, r, x, z, gesperrt, rand, oben: KACHEL_HOEHE / 2 - (gesperrt ? 0.12 : 0), hoehe: KACHEL_HOEHE, schatten: gesperrt || unbekannt.has(schluessel) });
+          kachelOrt[schluessel] = [x, z];
 
           const g = proKachel[schluessel];
           if (g) gebaeudeKlotz(g, imAuftrag[g.id], x, z, ohneStrom.has(g.id));
@@ -176,8 +170,23 @@
         }
       }
       leitungen(masten);
+      bodenZeichnen(liste, false, -0.3);
       gruppe.updateMatrixWorld(true); // sofort klickbar, nicht erst nach dem nächsten Bild
       neuZeichnen = true;
+    }
+
+    // Textur (nur wenn sich etwas geändert hat), Kacheln und Umgebung
+    function bodenZeichnen(liste, kontinent, tiefe) {
+      kachelboden.male(liste.map((k) => ({ q: k.q, r: k.r, gelaende: k.gelaende, schatten: k.schatten })),
+        { steckbrief: boden.steckbrief, zone: boden.zone, saat: boden.saat }, kontinent);
+      gruppe.add(kachelboden.kacheln(liste), kachelboden.umgebung(tiefe));
+      hoverZeigen();
+    }
+    // Aussehen des Bodens: Planet, Klimazone, Zufallszahl und Kacheln, die noch im Schatten liegen
+    function setzeBoden(neu) {
+      if (JSON.stringify(neu) === JSON.stringify(boden)) return;
+      boden = neu;
+      if (daten) zeichne(daten);
     }
 
     // Strommast einer Trasse. Steht ein Gebäude auf der Kachel, rückt der Mast an den Rand.
@@ -214,7 +223,7 @@
     }
 
     // ---------- Kontinent ----------
-    // daten.felder: [{ x, y, farbe, hoehe, symbol, nebel, erreichbar }], daten.gewaehlt: { q, r }
+    // daten.felder: [{ x, y, gelaende, hoehe, symbol, nebel, erreichbar }], daten.gewaehlt: { q, r }, daten.boden wie setzeBoden
     function zeichneFelder() {
       // Der Kontinent liegt nicht mittig um die Hauptsiedlung: Ansicht beim ersten Mal auf seine Mitte setzen
       const punkte = daten.felder.map((f) => weltPunkt(f.x, f.y));
@@ -223,30 +232,19 @@
       const radiusNeu = Math.max(...punkte.map((p) => Math.hypot(p[0] - mx, p[1] - mz))) + GROESSE * 1.5;
       if (!zeichneFelder.mitteGesetzt) { zeichneFelder.mitteGesetzt = true; ansicht.mitteX = mx; ansicht.mitteZ = mz; ansicht.zoom = 1.3; }
       if (Math.abs(radiusNeu - kartenRadius) > 0.01) { kartenRadius = radiusNeu; groesseAnpassen(); }
-      const formen = {};
-      const form = (h) => (formen[h] = formen[h] || new THREE.CylinderGeometry(GROESSE * 0.96, GROESSE * 0.96, h, 6));
-      daten.felder.forEach((f) => {
+      if (daten.boden) boden = daten.boden;
+      const liste = daten.felder.map((f) => {
         const [x, z] = weltPunkt(f.x, f.y);
-        const schluessel = f.x + ',' + f.y;
         const istGewaehlt = daten.gewaehlt && daten.gewaehlt.q === f.x && daten.gewaehlt.r === f.y;
-        const h = f.hoehe || KACHEL_HOEHE;
-        const ud = { q: f.x, r: f.y, gesperrt: false, schluessel, istGewaehlt, farbe: new THREE.Color(f.farbe).getHex() };
-        const kachel = new THREE.Mesh(form(h), new THREE.MeshLambertMaterial({ color: feldFarbe(ud, schluessel) }));
-        kachel.position.set(x, h / 2 - KACHEL_HOEHE / 2, z);
-        kachel.userData = ud;
-        gruppe.add(kachel);
-        kacheln[schluessel] = kachel;
-        const linie = new THREE.LineSegments(new THREE.EdgesGeometry(form(h)), new THREE.LineBasicMaterial({
-          color: istGewaehlt ? FARBE.gewaehlt : f.erreichbar ? 0x7f8cc0 : FARBE.rand }));
-        linie.position.copy(kachel.position);
-        gruppe.add(linie);
-        const oben = h - KACHEL_HOEHE / 2;
-        if (!f.nebel && f.gelaende === 'Wald') {
-          [[-0.35, -0.2], [0.3, -0.25], [0, 0.35]].forEach(([dx, dz]) => deko(new THREE.ConeGeometry(0.18, 0.45, 6), 0x1f4d2b, x + dx, oben + 0.22, z + dz, ud));
-        }
-        if (!f.nebel && f.gelaende === 'Gebirge') {
-          deko(new THREE.ConeGeometry(0.55, 0.8, 5), 0x9a9caa, x, oben + 0.4, z, ud);
-        }
+        const hoehe = f.hoehe || KACHEL_HOEHE;
+        kachelOrt[f.x + ',' + f.y] = [x, z];
+        return { q: f.x, r: f.y, x, z, gesperrt: false, gelaende: f.nebel ? null : f.gelaende, schatten: !!f.nebel, frei: !!f.symbol,
+          rand: istGewaehlt ? RAND.gewaehlt : f.erreichbar ? RAND.erreichbar : null, oben: hoehe - KACHEL_HOEHE / 2, hoehe: hoehe + 0.2 };
+      });
+      bodenZeichnen(liste, true, -0.16);
+      window.Kachelboden.bewuchs(THREE, liste.filter((k) => !k.schatten), boden).forEach((m) => gruppe.add(m));
+      daten.felder.forEach((f, i) => {
+        const { x, z, oben } = liste[i];
         if (f.symbol) {
           const el = document.createElement('div');
           el.className = f.nebel && f.symbol === '?' ? 'k-frage' : 'k-symbol';
@@ -258,24 +256,6 @@
       gruppe.updateMatrixWorld(true);
       neuZeichnen = true;
     }
-    function deko(geometrie, farbe, x, y, z, ud) {
-      const m = new THREE.Mesh(geometrie, new THREE.MeshLambertMaterial({ color: farbe }));
-      m.position.set(x, y, z);
-      m.userData = ud;
-      gruppe.add(m);
-    }
-    function feldFarbe(ud, schluessel) {
-      const c = new THREE.Color(ud.farbe);
-      if (schluessel === hover) c.offsetHSL(0, 0, 0.08);
-      return c.getHex();
-    }
-
-    function kachelFarbe(gesperrt, istGewaehlt, schluessel) {
-      if (gesperrt) return FARBE.gesperrt;
-      if (istGewaehlt) return 0x23425a;
-      return schluessel === hover ? FARBE.freiHover : FARBE.frei;
-    }
-
     // Platzhalter: ein Klotz pro Gebäude. Höhe wächst mit der Stufe, Farbe wie in der Draufsicht.
     function gebaeudeKlotz(g, auftrag, x, z, ohneStrom) {
       const [kurz, farbe] = (daten.aussehen && daten.aussehen[g.typ]) || [g.name, '#888888'];
@@ -362,8 +342,10 @@
       const rect = renderer.domElement.getBoundingClientRect();
       const maus = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
       raycaster.setFromCamera(maus, kamera);
-      const treffer = raycaster.intersectObjects(gruppe.children.filter((o) => o.isMesh), false)[0];
-      return treffer ? treffer.object.userData : null;
+      const treffer = raycaster.intersectObjects(gruppe.children.filter((o) => o.isMesh && !o.userData.umgebung && !o.userData.deko), false)[0];
+      if (!treffer) return null;
+      const ud = treffer.object.userData;
+      return ud.kacheln ? ud.kacheln[treffer.instanceId] : ud;
     }
 
     function steuerungEinrichten() {
@@ -455,20 +437,16 @@
       renderer.domElement.style.cursor = neu ? 'pointer' : 'grab';
       hoverWechseln(neu);
     }
-    // Nur die Farbe der zwei betroffenen Kacheln ändern, nicht die ganze Szene neu bauen
+    // Nur die Kachel unter der Maus aufhellen, nicht die ganze Szene neu bauen
     function hoverWechseln(neu) {
       if (neu === hover) return;
-      const alt = hover;
       hover = neu;
-      [alt, neu].forEach((s) => {
-        const k = s && kacheln[s];
-        if (k) k.material.color.setHex(k.userData.farbe !== undefined ? feldFarbe(k.userData, s)
-          : kachelFarbe(k.userData.gesperrt, k.userData.istGewaehlt, s));
-      });
+      hoverZeigen();
       neuZeichnen = true;
     }
+    function hoverZeigen() { if (kachelboden) kachelboden.hover(...((hover && kachelOrt[hover]) || [])); }
 
-    return { zeichne };
+    return { zeichne, setzeBoden };
   }
 
   window.IsoKarte = { erstelle };

@@ -284,3 +284,11 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     - Siedlungen: insgesamt 4 und 1 je entdecktem Kontinent, dazu die Höchstzahl und der Kachelvorrat je Kontinent.
       Ab der zweiten Siedlung gibt es oben eine Liste zum Wechseln.
     - Reiche Lagen folgen auf neuen Kontinenten der Klimazone. Transporter fahren nicht übers Meer.
+40. **Ansichten erst nach Freischaltung** (Wunsch und Go von Lutz, 24.12.2026). Nur Browser, keine Migration, keine Spielregel geändert.
+    - Am Anfang sieht man nur die Siedlung. Dazu kommen: Umwelt mit dem ersten fertigen Gebäude, das die Umwelt belastet
+      (meist die Ferritmine), Forschung, sobald ein Labor baubar ist (Arche Stufe 3), Kontinent, sobald das
+      Expeditionszentrum baubar ist (Forschung Erkundungstrupps), Planet, sobald das Raumfahrtlabor baubar ist (Arche Stufe 5).
+    - ❓ Transporte erscheinen mit der zweiten Siedlung auf demselben Kontinent (Annahme von Claude, vorher ist das Fenster leer).
+    - Jedes Mal erscheint unter der Kopfzeile ein Hinweis „Neu: …“, bis man ihn wegtippt oder die Ansicht öffnet. Auf einem
+      Gerät, auf dem man zum ersten Mal spielt, gibt es für schon Freigeschaltetes keine Hinweise.
+    - Gesperrte Gebäude im Baumenü bleiben wie bisher ausgegraut sichtbar.

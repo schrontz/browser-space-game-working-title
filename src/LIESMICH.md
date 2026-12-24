@@ -26,9 +26,11 @@ src/
     kontinent.js       Kontinentkarte, Erkundungstrupps, Siedlerkapseln
     planeten.js        Planet-Ansicht und Steckbrief
     logistik.js        Transporte zwischen Siedlungen
+    ansichten.js       blendet Forschung, Umwelt, Kontinent, Planet und Transporte erst ein, wenn sie
+                       freigeschaltet sind, mit Hinweis „Neu: …“
 ```
 
-Die Modulnamen sind dieselben wie unter `supabase/module/`.
+Die Modulnamen sind dieselben wie unter `supabase/module/` (nur `ansichten` gibt es allein im Browser).
 
 ## Wie die Dateien zusammenhängen
 
@@ -66,6 +68,12 @@ die Seitenleiste (`#panel`) scrollt für sich. Eigene Fenster (`.forschung-ebene
 in `.flaeche`: Dann liegen sie unter der Kopfzeile, und die Rohstoffe bleiben sichtbar. Scrollt in einem
 Fenster ein innerer Bereich, der bei jedem Laden neu gezeichnet wird, muss das Modul die Stelle merken
 (Beispiel: `zeichneForschung`).
+
+## Ansichten freischalten
+
+Welche Ansicht wann erscheint, steht in der Liste `ANSICHTEN` in `src/module/ansichten.js`. Eine neue Ansicht bekommt
+dort einen Eintrag (`name`, `text` für den Hinweis, `knopf`, `offen()`, `zeigen()`) und ihr Knopf in `index.html` das
+Attribut `hidden`. Kästchen und Abschnitte in der Auftragsbox fragen mit `ansichtOffen('…')`.
 
 ## Spielwerte
 

@@ -6,7 +6,7 @@
   <title>Browser Space Game – Testversion</title>
   <!-- Versionsnummer (?v=…): Bei jeder Änderung an src/ hochzählen, sonst nehmen Browser bis zu
        10 Minuten lang die alte Datei aus dem Cache. Gleiche Nummer an allen Stellen. -->
-  <link rel="stylesheet" href="src/style.css?v=2026-12-24a">
+  <link rel="stylesheet" href="src/style.css?v=2026-12-24b">
 </head>
 <body>
   <!-- Anmeldung -->
@@ -34,10 +34,10 @@
           <button data-f="1">1×</button><button data-f="10">10×</button><button data-f="100">100×</button>
         </div>
         <select id="siedlungswahl" aria-label="Siedlung wechseln" hidden></select>
-        <button id="btn-kontinent" class="zweit klein">Kontinent</button>
-        <button id="btn-planet" class="zweit klein">Planet</button>
-        <button id="btn-forschung" class="zweit klein">Forschung</button>
-        <button id="btn-transporte" class="zweit klein">Transporte</button>
+        <button id="btn-kontinent" class="zweit klein" hidden>Kontinent</button>
+        <button id="btn-planet" class="zweit klein" hidden>Planet</button>
+        <button id="btn-forschung" class="zweit klein" hidden>Forschung</button>
+        <button id="btn-transporte" class="zweit klein" hidden>Transporte</button>
         <button id="btn-menue" class="zweit klein">⋯</button>
       </div>
     </header>
@@ -46,6 +46,7 @@
       <button id="btn-neustart" class="zweit klein">Spiel neu starten</button>
       <button id="btn-logout" class="zweit klein">Ausloggen</button>
     </div>
+    <div id="neuigkeiten" class="neuigkeiten" role="status" hidden></div>
     <div class="flaeche">
       <section id="auftraege" class="auftraege-box" aria-label="Bauaufträge"></section>
       <section id="kontinent" class="karte" aria-label="Kontinent (ziehen = drehen, Mausrad = zoomen)" hidden></section>
@@ -60,24 +61,25 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
-  <script src="src/config.js?v=2026-12-24a"></script>
-  <script src="src/karte.js?v=2026-12-24a"></script>
-  <script src="src/globus.js?v=2026-12-24a"></script>
+  <script src="src/config.js?v=2026-12-24b"></script>
+  <script src="src/karte.js?v=2026-12-24b"></script>
+  <script src="src/globus.js?v=2026-12-24b"></script>
   <!-- Spiel: erst der Kern, dann die Module (ihre Reihenfolge ist auch die Reihenfolge der Anzeige),
        zuletzt der Start. Siehe src/LIESMICH.md. -->
-  <script src="src/kern/grundlagen.js?v=2026-12-24a"></script>
-  <script src="src/kern/karte.js?v=2026-12-24a"></script>
-  <script src="src/kern/kopf.js?v=2026-12-24a"></script>
-  <script src="src/module/welt.js?v=2026-12-24a"></script>
-  <script src="src/module/netz.js?v=2026-12-24a"></script>
-  <script src="src/module/umwelt.js?v=2026-12-24a"></script>
-  <script src="src/module/gebaeude.js?v=2026-12-24a"></script>
-  <script src="src/module/forschung.js?v=2026-12-24a"></script>
-  <script src="src/module/erkundung.js?v=2026-12-24a"></script>
-  <script src="src/module/siedlungen.js?v=2026-12-24a"></script>
-  <script src="src/module/kontinent.js?v=2026-12-24a"></script>
-  <script src="src/module/planeten.js?v=2026-12-24a"></script>
-  <script src="src/module/logistik.js?v=2026-12-24a"></script>
-  <script src="src/kern/start.js?v=2026-12-24a"></script>
+  <script src="src/kern/grundlagen.js?v=2026-12-24b"></script>
+  <script src="src/kern/karte.js?v=2026-12-24b"></script>
+  <script src="src/kern/kopf.js?v=2026-12-24b"></script>
+  <script src="src/module/welt.js?v=2026-12-24b"></script>
+  <script src="src/module/netz.js?v=2026-12-24b"></script>
+  <script src="src/module/umwelt.js?v=2026-12-24b"></script>
+  <script src="src/module/gebaeude.js?v=2026-12-24b"></script>
+  <script src="src/module/forschung.js?v=2026-12-24b"></script>
+  <script src="src/module/erkundung.js?v=2026-12-24b"></script>
+  <script src="src/module/siedlungen.js?v=2026-12-24b"></script>
+  <script src="src/module/kontinent.js?v=2026-12-24b"></script>
+  <script src="src/module/planeten.js?v=2026-12-24b"></script>
+  <script src="src/module/logistik.js?v=2026-12-24b"></script>
+  <script src="src/module/ansichten.js?v=2026-12-24b"></script>
+  <script src="src/kern/start.js?v=2026-12-24b"></script>
 </body>
 </html>

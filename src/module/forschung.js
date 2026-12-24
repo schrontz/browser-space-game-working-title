@@ -153,9 +153,9 @@ modul({
     forschungZu: () => { $('forschung').hidden = true; }
   },
   zeichnen: zeichneForschung,
-  kopf: () => `<div class="roh" data-hinweis="Forschungspunkte aus den Laboren. Vorrat höchstens ${zahl(stand.forschung.vorrat_max)}.">Forschung<b>${zahl(punkteJetzt())}</b><span class="rate">${stand.bilanz.forschung_rate ? '+' + zahl1(stand.bilanz.forschung_rate) + '/Std.' : 'kein Labor'}</span></div>`,
+  kopf: () => !ansichtOffen('forschung') ? '' : `<div class="roh" data-hinweis="Forschungspunkte aus den Laboren. Vorrat höchstens ${zahl(stand.forschung.vorrat_max)}.">Forschung<b>${zahl(punkteJetzt())}</b><span class="rate">${stand.bilanz.forschung_rate ? '+' + zahl1(stand.bilanz.forschung_rate) + '/Std.' : 'kein Labor'}</span></div>`,
   auftraege: () => {
-    if (!fo()) return null;
+    if (!fo() || !ansichtOffen('forschung')) return null;
     const fa = fo().auftraege;
     return {
       name: 'Forschung', anzahl: fa.length,

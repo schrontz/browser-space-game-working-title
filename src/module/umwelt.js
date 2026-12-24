@@ -13,7 +13,7 @@ function umweltWirkung(st) {
 }
 function umweltChip() {
   const u = stand.bilanz.umwelt;
-  if (!u) return '';
+  if (!u || !ansichtOffen('umwelt')) return '';
   const st = u.stufe, name = st.name, stufen = regel('umwelt_stufen') || [], nb = regel('umwelt_nachbar') || {};
   const grenzen = stufen.map((s, i) => (i === 0 ? `${s.name} unter ${(stufen[1] || {}).ab}` : `${s.name} ab ${s.ab}`)).join(', ');
   const hinweis = `Umweltbelastung: Ausstoß ${zahl(u.ausstoss)} minus Natur ${zahl(u.natur)} = ${zahl(u.wert)}. ` +

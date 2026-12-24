@@ -140,7 +140,7 @@ void main(){
   vec3 f=pow(a.rgb,vec3(2.2));
   float sch=texture2D(uWolken,vUv+vec2(-.004,.005)).a;
   vec3 c=f*(max(dot(N,L),0.)*1.75*(1.-.4*sch)+.13);
-  vec3 H=normalize(L+V);c+=d.z*(1.-sch)*pow(max(dot(p,H),0.),130.)*vec3(1.,.95,.85)*.3*tag;
+  vec3 H=normalize(L+V);c+=d.z*(1.-sch)*pow(max(dot(p,H),0.),260.)*vec3(1.,.97,.9)*.16*tag;
   c+=f*a.a*1.6;
   float fr=pow(1.-max(dot(p,V),0.),2.8);c=mix(c,pow(uLuftF,vec3(2.2))*(tag*1.05+.03),fr*uLuft*.9);
   c=c/(1.+max(c-.75,0.)*.5);gl_FragColor=vec4(pow(c,vec3(1./2.2)),1.);}`;

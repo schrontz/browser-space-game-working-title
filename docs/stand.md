@@ -3,7 +3,7 @@
 > Die wichtigste Datei für jede neue Session. Am Ende jeder Session aktualisieren.
 > Kurz halten: Stichpunkte, keine Romane. Erledigtes wandert nach einer Weile ins Archiv unten.
 
-**Zuletzt aktualisiert:** 25.12.2026 von Lutz' Claude (alte Konzepte zusammengeführt)
+**Zuletzt aktualisiert:** 25.12.2026 von Jans Claude (Ringmenü)
 
 ## In Arbeit
 
@@ -41,6 +41,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 
 ## Erledigt
 
+- 25.12.2026 Testversion: Ringmenü auf der Karte statt Bauliste in der Seitenleiste (Idee von Jan, von Lutz freigegeben, `docs/testversion.md` Punkt 46). Nur Browser, keine Migration. Den Planeten gibt es im Mockup als Beispiel, im Spiel noch nicht.
 - 25.12.2026 Alte Konzepte und Notizen aus den PRs 32, 33, 41, 42, 47, 50, 53 und 58 gesammelt nach `docs/` geholt. Oben in jeder Konzeptdatei steht, was gebaut ist und was abweicht. Bitte im Call klären: Energiemangel (`docs/rohstoffe.md`), Plastik-Rezept (`docs/rohstoffe.md`), Verschmutzung ansammeln (`docs/umwelt.md`). Die Backlog-Regeln (PR 40) warten noch auf Jan.
 - 24.12.2026 Testversion: Sonnensystem ansehen, mit eigener Sonne, Planeten und Umlaufzeiten aus dem Seed (Go von Lutz, `docs/sonnensystem.md`, `docs/testversion.md` Punkt 45). Wird erst mit der Supabase-Migration `20261224222542_sonnensystem.sql` sichtbar. Raumfahrt ist nicht enthalten, die besprechen Lutz und Jan noch.
 - 24.12.2026 Testversion: Grafik schneller gemacht (Wechsel zwischen Siedlung, Kontinent und Planet, Neuzeichnen) und Ersatzbild gegen die dunkle Planetenkugel (Rückmeldung von Lutz). Nur Browser, keine Migration.

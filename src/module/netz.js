@@ -110,7 +110,7 @@ function netzPanel() {
   let html = '<h2>Stromtrassen und Wege</h2>' +
     '<p class="leise">Gebäude arbeiten nur, wo Strom ankommt (gelbe Kacheln). Die Arche versorgt ihre Nachbarfelder, ' +
     'eine Trasse ihr eigenes Feld und die Nachbarn. Trassen dürfen über Gebäude und Wege laufen.</p>' +
-    `<p class="leise">Trassen wirken höchstens ${nz().quelle_reichweite} Felder um die Arche. Wer weiter draußen baut, braucht ein Umspannwerk (in der Bauliste unter Infrastruktur, Strom).</p>` +
+    `<p class="leise">Trassen wirken höchstens ${nz().quelle_reichweite} Felder um die Arche. Wer weiter draußen baut, braucht ein Umspannwerk (im Baumenü unter Energie).</p>` +
     '<p class="leise">Wege brauchen eine freie Kachel. Hängen sie über andere Wege an der Arche oder an einem Lager, arbeiten Produktionsgebäude und Labore direkt daneben besser.</p>';
   if (!n.aktiv) html += `<p class="leise">Trassen braucht man erst ab Arche-Stufe ${n.ab_arche_stufe}. Bis dahin kommt der Strom überall an.</p>`;
   html += '<div class="umschalter netz-art">' + [['trasse', 1], ['trasse', 2], ['weg', 1], ['weg', 2], ['weg', 3]].map(([art, st]) => {
@@ -152,41 +152,40 @@ function netzPanel() {
   }
   return html + '<p><button class="zweit" data-netz-ende="1">Fertig</button></p>';
 }
-// Trasse und Weg auf einer gewählten Kachel: Wirkung, Ausbau, Abriss
+// Trasse und Weg auf einer gewählten Kachel: Wirkung. Ausbauen und Abreißen liegen im Ringmenü (baumenue.js).
 function netzKachelHtml(q, r) {
   const schl = q + ',' + r, f = netzFelder()[schl], n = nz();
   if (!f) return '';
-  const erst = stand.abriss_erstattung;
-  const zurueck = (art, st) => {
-    const k = netzKosten(art, 0, st);
-    Object.keys(k).forEach((x) => (k[x] = Math.round(k[x] * erst)));
-    return kostenText(k);
-  };
-  const ausbau = (art, st) => {
-    const x = n[art][st];
-    if (!x) return '';
-    const pr = { fehlt: [], warnung: [] }, k = netzKosten(art, st, st + 1);
-    if (!x.frei) pr.fehlt.push('Noch gesperrt: Braucht die Forschung ' + x.forschung_name + '.');
-    Object.entries(k).forEach(([rr, z]) => { const da = vorratJetzt(rr); if (da < z) pr.fehlt.push(`Es fehlen ${zahl(Math.ceil(z - da))} ${rr}.`); });
-    return `<button data-netz-ausbau="${art}" data-netz-stufe="${st + 1}"${knopfAttr(pr)}>Zu ${esc(x.name)} ausbauen (${esc(kostenText(k))})</button> `;
-  };
   let html = '';
   if (f.trasse) {
-    const x = n.trasse[f.trasse - 1], an = n.trassen_verbunden.includes(schl), verlust = stromVerlust(q, r);
+    const x = n.trasse[f.trasse - 1], an = n.trassen_verbunden.includes(schl);
     html += `<h3>${esc(x.name)}</h3><p class="leise">` + (an
       ? `Versorgt ${x.reichweite > 1 ? 'alle Kacheln bis 2 Felder weit' : 'diese Kachel und ihre Nachbarn'} mit Strom.`
-      : `Hängt nicht an der Arche oder liegt zu weit von Arche und Umspannwerken (höchstens ${nz().quelle_reichweite} Felder): Über diese Trasse kommt kein Strom.`) + '</p>' + ausbau('trasse', f.trasse) +
-      `<button class="zweit" data-netz-abriss="trasse">Abreißen (${esc(zurueck('trasse', f.trasse))} zurück)</button>` +
-      (verlust.length ? `<p class="minus">Dann haben keinen Strom mehr: ${esc(mengenText(verlust))}.</p>` : '');
+      : `Hängt nicht an der Arche oder liegt zu weit von Arche und Umspannwerken (höchstens ${nz().quelle_reichweite} Felder): Über diese Trasse kommt kein Strom.`) + '</p>';
   }
   if (f.weg) {
     const x = n.weg[f.weg - 1], an = n.wege_verbunden.includes(schl);
     html += `<h3>${esc(x.name)}</h3><p class="leise">` + (an
       ? `Hängt an der Arche oder einem Lager: Produktionsgebäude und Labore direkt daneben arbeiten ${Math.round(x.bonus * 100)} % besser.`
-      : 'Hängt nicht an der Arche oder einem Lager: Lege Wege bis dorthin, dann gibt es den Bonus.') + '</p>' + ausbau('weg', f.weg) +
-      `<button class="zweit" data-netz-abriss="weg">Abreißen (${esc(zurueck('weg', f.weg))} zurück)</button>`;
+      : 'Hängt nicht an der Arche oder einem Lager: Lege Wege bis dorthin, dann gibt es den Bonus.') + '</p>';
   }
   return html;
+}
+// Warum geht diese Stufe noch nicht? Leer, wenn sie erforscht ist.
+const netzSperre = (x) => (x.frei ? '' : 'Noch gesperrt: Braucht die Forschung ' + x.forschung_name + '.');
+// Knopf: nur diese eine Kachel auf die nächste Stufe bringen
+function netzAusbauHtml(art, st) {
+  const x = nz()[art][st], k = netzKosten(art, st, st + 1), pr = { fehlt: [], warnung: [] };
+  if (!x.frei) pr.fehlt.push(netzSperre(x));
+  Object.entries(k).forEach(([rr, z]) => { const da = vorratJetzt(rr); if (da < z) pr.fehlt.push(`Es fehlen ${zahl(Math.ceil(z - da))} ${rr}.`); });
+  return `<p>${esc(kostenText(k))} für diese Kachel</p>` + gruendeHtml(pr) + `<button data-netz-ausbau="${art}" data-netz-stufe="${st + 1}"${knopfAttr(pr)}>Zu ${esc(x.name)} ausbauen</button>`;
+}
+function netzAbrissHtml(art, st, q, r) {
+  const k = netzKosten(art, 0, st), verlust = art === 'trasse' ? stromVerlust(q, r) : [];
+  Object.keys(k).forEach((x) => (k[x] = Math.round(k[x] * stand.abriss_erstattung)));
+  return `<p>Du bekommst ${esc(kostenText(k))} zurück.</p>` +
+    (verlust.length ? `<p class="minus">Dann haben keinen Strom mehr: ${esc(mengenText(verlust))}.</p>` : '') +
+    `<button class="zweit" data-netz-abriss="${art}">Abreißen</button>`;
 }
 
 // Bedingungen der gezeigten Siedlung fürs Aussehen von Wegen und Trassen (src/netzbau.js). Heute steht jede Siedlung
@@ -201,6 +200,7 @@ modul({
   name: 'netz',
   knoepfe: {
     netzAuf: () => { netzModus = { art: 'trasse', stufe: 1, start: gewaehlt, ziel: null, pfad: null }; zeichneKarte(); zeichnePanel(); },
+    netzStrecke: (b) => { netzModus = { art: b.dataset.netzStrecke, stufe: +b.dataset.netzStufe, start: gewaehlt, ziel: null, pfad: null }; zeichneKarte(); zeichnePanel(); },
     netzEnde: () => { netzModus = null; zeichneKarte(); zeichnePanel(); },
     netzArt: (b) => {
       // Die gewählte Strecke bleibt: für die neue Art neu suchen

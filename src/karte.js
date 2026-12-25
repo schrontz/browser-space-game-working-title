@@ -46,6 +46,7 @@
     let neuZeichnen = true;
     let uebersetzt = false;      // erst zeichnen, wenn die Grafikprogramme fertig sind, sonst steht das Spiel so lange still
     let alteMaterialien = [];    // siehe leeren()
+    const horcher = { klick: [], bild: [] };   // siehe horche()
 
     import(THREE_URL).then((modul) => {
       THREE = modul;
@@ -331,6 +332,7 @@
         renderer.render(szene, kamera);
         alteMaterialien.forEach((m) => m.dispose()); alteMaterialien = [];
         schilderSetzen(); schildEbene.style.visibility = '';
+        horcher.bild.forEach((f) => f());
       }
       requestAnimationFrame(schleife);
     }
@@ -404,7 +406,9 @@
         if (zeiger.size === 0) start = null;
         if (warKlick) {
           const k = kachelUnter(e.clientX, e.clientY);
-          if (k && !k.gesperrt) beiWahl({ q: k.q, r: k.r });
+          const kachel = k && !k.gesperrt ? { q: k.q, r: k.r } : null;
+          horcher.klick.forEach((f) => f(kachel));
+          if (kachel) beiWahl(kachel);
         }
       };
       el.addEventListener('pointerup', ende);
@@ -459,7 +463,19 @@
       else if (kachelboden) kachelboden.hover(...((hover && kachelOrt[hover]) || []));
     }
 
-    return { zeichne, setzeBoden };
+    // ---------- Für Ebenen über der Karte, z. B. das Ringmenü ----------
+    // horche('klick', f): vor jeder Wahl, mit der Kachel oder null (daneben getippt). horche('bild', f): nach jedem neuen Bild.
+    const horche = (was, f) => horcher[was].push(f);
+    // Mitte einer Kachel in Pixeln innerhalb der Karte, oder null, solange noch nichts gezeichnet ist
+    function ort(q, r) {
+      const o = THREE && kachelOrt[q + ',' + r];
+      if (!o) return null;
+      kamera.updateMatrixWorld();
+      const v = new THREE.Vector3(o[0], KACHEL_HOEHE / 2, o[1]).project(kamera);
+      return [((v.x + 1) / 2) * container.clientWidth, ((1 - v.y) / 2) * container.clientHeight];
+    }
+
+    return { zeichne, setzeBoden, horche, ort, verschieben };
   }
 
   window.IsoKarte = { erstelle };

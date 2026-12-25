@@ -39,7 +39,7 @@ function gehaltText(q, r) {
   return `<p class="leise">${bekannt ? 'Rohstoffgehalt dieser Kachel:' : 'Unerkundete Kachel. Rohstoffgehalt und Sonderfelder sind noch unbekannt.'}</p>` +
     '<ul class="gehalt-liste">' +
     (stand.gehalt_rohstoffe || []).map((roh) => `<li><span>${esc(roh)}</span>${gehaltMarke(g[roh])}</li>`).join('') + '</ul>' +
-    (bekannt ? '' : erkundenText(q, r));
+    (bekannt || baumenueZeigt('erkunden') ? '' : erkundenText(q, r));
 }
 function gehaltLeiste() {
   const auto = umzugRohstoff();

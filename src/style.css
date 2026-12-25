@@ -49,7 +49,7 @@ input { font: inherit; font-size: 16px; width: 100%; padding: 10px; border-radiu
 .steuerung button.neu { border-color: var(--akzent); color: var(--akzent); }
 .flaeche { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) min(340px, 45%); grid-template-rows: minmax(0, 1fr); }
 @media (max-width: 800px) and (min-height: 501px) {
-  .flaeche { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 2fr) minmax(0, 3fr); }
+  .flaeche { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(210px, 11fr) minmax(0, 9fr); }
   .auftraege-box { grid-row: 1; } .karte { grid-row: 2; } .panel { grid-row: 3; }
 }
 /* Wenig Platz (Handy): Rohstoffe als Streifen zum Wischen, damit Karte und Bauliste Platz haben */
@@ -78,10 +78,6 @@ input { font: inherit; font-size: 16px; width: 100%; padding: 10px; border-radiu
 @media (max-width: 800px) and (min-height: 501px) { .panel { border-left: 0; border-top: 1px solid var(--rand); } }
 .panel h2 { font-size: 20px; margin: 0 0 6px; }
 .panel .leise { color: var(--leise); }
-.bauliste { display: grid; gap: 8px; margin-top: 10px; }
-.bau-eintrag { text-align: left; background: var(--bg); color: var(--text); border: 1px solid var(--rand); }
-.bau-eintrag strong { display: block; }
-.bau-eintrag small { color: var(--leise); display: block; }
 .werte { margin: 8px 0; padding: 0; list-style: none; }
 .werte li { padding: 2px 0; }
 
@@ -93,11 +89,11 @@ input { font: inherit; font-size: 16px; width: 100%; padding: 10px; border-radiu
 .kachel text.vk-text { font-size: 9px; font-weight: 700; fill: #fff; pointer-events: none; }
 .vk-hinweis { display: flex; gap: 8px; align-items: baseline; }
 .punkt { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.panel > :first-child { margin-top: 0; }
 .panel h3 { font-size: 16px; margin: 18px 0 6px; }
 .auftraege { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .auftraege li { display: flex; justify-content: space-between; align-items: center; gap: 8px;
   padding: 8px 10px; border: 1px solid var(--rand); border-radius: 8px; background: var(--bg); }
-.umschalter.prio { display: inline-flex; margin-bottom: 6px; }
 
 /* Gesperrte Knöpfe (zeigen beim Antippen, was fehlt) */
 button[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
@@ -136,14 +132,8 @@ button.mini { min-height: 26px; padding: 2px 8px; font-size: 12px; }
 .gehalt-k { display: inline-block; padding: 0 6px; border-radius: 6px; color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .gehalt-liste { list-style: none; padding: 0; margin: 4px 0 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
 .gehalt-liste li { display: flex; justify-content: space-between; gap: 6px; }
-.gehalt-leiste { margin: -4px 0 12px; display: grid; gap: 4px; }
+.gehalt-leiste { margin: 18px 0 0; display: grid; gap: 4px; }
 .gehalt-leiste .umschalter button { flex: 1; padding: 6px 4px; }
-
-/* Bauliste nach Kategorien */
-.umschalter.kat { margin-top: 8px; }
-.umschalter.kat button { flex: 1; padding: 6px 4px; }
-.umschalter.kat.unter button { font-size: 13px; min-height: 30px; }
-.umschalter.kat small { opacity: 0.7; }
 
 /* Forschung */
 /* Fenster liegen über Karte und Seitenleiste, die Kopfzeile mit den Rohstoffen bleibt darüber sichtbar */
@@ -204,7 +194,6 @@ button.mini { min-height: 26px; padding: 2px 8px; font-size: 12px; }
 .f-linien path { fill: none; stroke: #5a6694; stroke-width: 2; stroke-dasharray: 5 4; }
 .f-linien path.fertig { stroke: #3fa37f; stroke-dasharray: none; }
 .balken.pause i { background: var(--warn); }
-.umschalter.leistung button { flex: 1; padding: 6px 2px; font-size: 13px; }
 
 /* Kontinent: große Sechseck-Felder, unerkundete im Nebel */
 .k-symbol { position: absolute; left: 0; top: 0; font-size: 22px; pointer-events: none; text-shadow: 0 1px 3px #000; }
@@ -229,3 +218,37 @@ button.mini { min-height: 26px; padding: 2px 8px; font-size: 12px; }
 .system-schild.gewaehlt { outline: 1px solid var(--akzent); }
 .system-liste { display: grid; gap: 6px; }
 .system-liste button { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; text-align: left; }
+
+/* Ringmenü: Sechsecke um die gewählte Kachel (src/ringmenue.js) */
+.karte { overflow: clip; }  /* sonst rollt der Browser beim Tabben ein Sechseck am Rand ins Bild */
+.ring-dunkel { position: absolute; inset: 0; z-index: 2; background: #060a18; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.ring-offen .ring-dunkel { opacity: .5; }
+.ring-offen .karte-schilder { opacity: 0; }
+.ringmenue { position: absolute; left: 0; top: 0; z-index: 16; user-select: none; -webkit-user-select: none; }  /* über dem Reiter „Aufträge“ */
+.sechseck { position: absolute; padding: 0; min-height: 0; border-radius: 0; background: #6d7dba; color: var(--text); touch-action: none;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.sechseck::before { content: ""; position: absolute; inset: 1.5px; background: #1a2446; clip-path: inherit; }
+.sechseck > span { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; text-align: center; line-height: 1.05; }
+.sechseck svg { width: 42%; height: 42%; flex: none; fill: none; stroke: var(--f); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sechseck em { font-style: normal; font-weight: 600; width: 92%; }
+.sechseck:hover::before { background: #2c3a6e; }
+.sechseck:focus-visible { outline: 0; background: #fff; }
+.sechseck:focus-visible::before { inset: 3px; background: #2c3a6e; }
+.sechseck.zu { background: #46507a; } .sechseck.zu::before { background: #12182f; }
+.sechseck.zu svg { stroke: #8790b0; } .sechseck.zu em { color: #aab2d0; }
+.sechseck .schloss { position: absolute; top: 19%; left: 66%; width: 22%; height: 20%; stroke-width: 2.8; }
+.sechseck.zu .schloss { stroke: var(--warn); }
+.sechseck.arm em { color: var(--warn); }
+.sechseck.wahl { background: var(--akzent); } .sechseck.wahl::before { background: #1d5560; inset: 3px; }
+.sechseck.zu.wahl { background: var(--warn); }
+.sechseck.rest { opacity: .42; } .sechseck.rest:hover, .sechseck.rest:focus-visible { opacity: .9; }
+.sechseck.mitte { background: var(--akzent); } .sechseck.mitte::before { background: #0a1228b8; }
+.sechseck.neu { animation: ring-auf .16s ease-out; }
+@keyframes ring-auf { from { opacity: 0; transform: scale(.7); } }
+@media (prefers-reduced-motion: reduce) { .sechseck.neu { animation: none; } .ring-dunkel { transition: none; } }
+/* Gewählter Eintrag mit Kosten und Knopf, oben in der Seitenleiste */
+.ring-karte { margin: 0 0 14px; padding: 12px; background: var(--bg); border: 1px solid var(--akzent); border-radius: 10px; }
+.ring-karte.zu { border-color: var(--warn); }
+.ring-karte h3 { margin: 0 0 6px; } .ring-karte h3 ~ h3 { margin-top: 14px; }
+.ring-karte p { margin: 4px 0; }
+.ring-karte button { width: 100%; margin: 8px 0 4px; }

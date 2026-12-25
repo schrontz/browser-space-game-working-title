@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vorschau: Wege und Trassen</title>
+  <!-- Zeigt src/netzbau.js mit einer Beispielsiedlung auf allen Klimazonen und Planetentypen. Ohne Anmeldung, ohne Datenbank.
+       Die Werte der fremden Planeten sind Beispiele aus dem Entwurf des Steckbriefs, nicht entschieden. -->
+  <link rel="stylesheet" href="../src/style.css">
+  <style>
+    html, body { height: 100%; }
+    body { display: flex; flex-direction: column; }
+    header { padding: 12px 16px; display: grid; gap: 8px; }
+    h1 { font-size: 20px; margin: 0; }
+    .reihe { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .reihe span { color: var(--leise); min-width: 9em; }
+    button[aria-pressed=false] { background: transparent; color: var(--text); border: 1px solid var(--rand); }
+    #karte { flex: 1; min-height: 300px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Vorschau: Wege und Trassen</h1>
+    <div class="reihe" id="heute"><span>Heute im Spiel</span></div>
+    <div class="reihe" id="spaeter"><span>Vorbereitet</span></div>
+  </header>
+  <div id="karte" class="karte"></div>
+  <script src="../src/oberflaeche.js"></script>
+  <script src="../src/kachelboden.js"></script>
+  <script src="../src/einfach.js"></script>
+  <script src="../src/karte.js"></script>
+  <script src="../src/netzbau.js"></script>
+  <script>
+    'use strict';
+    const heimat = { material: 'Gestein', einstrahlung: 1, druck: 1, luft: 'atembar', wasser: 70, treibhaus: 33 };
+    // Name → [Steckbrief, Klimazone]
+    const ORTE = {
+      heute: {
+        'Gemäßigt': [heimat, 'gemäßigt'], Tropisch: [heimat, 'tropisch'], Trocken: [heimat, 'trocken'], Arktisch: [heimat, 'arktisch']
+      },
+      spaeter: {
+        Ozeanwelt: [{ ...heimat, wasser: 95, treibhaus: 40 }, null],
+        'Wüstenwelt': [{ ...heimat, einstrahlung: 0.43, druck: 0.007, luft: 'giftig', wasser: 1, treibhaus: 2 }, null],
+        Gesteinswelt: [{ ...heimat, einstrahlung: 2.4, druck: 0, luft: 'keine', wasser: 0, treibhaus: 0 }, null],
+        Eiswelt: [{ ...heimat, material: 'Eis', einstrahlung: 0.1, druck: 0.01, luft: 'giftig', wasser: 40, treibhaus: 2 }, null],
+        Lavawelt: [{ ...heimat, einstrahlung: 260, druck: 0.05, luft: 'giftig', wasser: 0, treibhaus: 6 }, null],
+        Treibhauswelt: [{ ...heimat, einstrahlung: 1.9, druck: 92, luft: 'giftig', wasser: 0, treibhaus: 435 }, null],
+        Gasriese: [{ ...heimat, material: 'Gas', einstrahlung: 0.037, druck: 100, luft: 'giftig', wasser: 0, treibhaus: 53 }, null]
+      }
+    };
+    const wahl = { ort: ORTE.heute['Gemäßigt'] };
+    const G = (id, q, r, typ, stufe) => ({ id, q, r, typ, name: typ, stufe });
+    // Beispielsiedlung: Weg im Westen, Straße im Süden, Magnetbahn im Osten; Hochspannung nach Norden; hinten rechts ohne Anschluss
+    const gebaeude = [G(1, 0, 0, 'arche', 3), G(2, 1, -2, 'ferritmine', 2), G(3, -2, 0, 'wohngebaeude', 1), G(4, 3, 0, 'stahlwerk', 2), G(5, -1, 3, 'treibhaus', 1), G(6, 0, -3, 'windrad', 1), G(7, 3, -2, 'lager', 1)];
+    const weg = { '-1,0': 1, '-2,1': 1, '-3,2': 1, '-3,1': 1, '0,1': 2, '0,2': 2, '-1,2': 2, '1,2': 2, '1,0': 3, '2,0': 3, '2,-1': 3, '2,1': 3, '-3,0': 1, '-1,-2': 1 };
+    const trasse = { '0,-1': 2, '0,-2': 2, '1,-2': 2, '-1,-1': 1, '-2,0': 1, '1,1': 1, '2,1': 1, '3,0': 1, '-1,1': 1, '-1,2': 1, '-1,3': 1, '3,-3': 1, '2,-3': 1 };
+    const felder = [...new Set([...Object.keys(weg), ...Object.keys(trasse)])].map((k) => { const [q, r] = k.split(',').map(Number); return { q, r, weg: weg[k] || 0, trasse: trasse[k] || 0 }; });
+    const vorkommen = [['Ferrit', 1, -2], ['Quarzit', -3, 3], ['Gestein', -2, 3], ['Kohle', 1, -1], ['Wasser', -1, -2], ['Gas', -2, -1], ['Öl', 1, 1], ['Seltene Erden', 0, 3], ['Wasser', 2, -3], ['Ferrit', -3, 0]].map(([rohstoff, q, r]) => ({ rohstoff, q, r }));
+    const an = (o, aus) => Object.keys(o).filter((k) => !aus.includes(k));
+    const karte = window.IsoKarte.erstelle(document.getElementById('karte'), (k) => { wahl.kachel = k; zeige(); });
+    function zeige() {
+      const [steckbrief, zone] = wahl.ort;
+      karte.zeichne({
+        ringe: 3, gebaeude, vorkommen, gewaehlt: wahl.kachel, umgebung: { steckbrief, zone },
+        aussehen: { arche: ['Arche', '#4fc1c6'], ferritmine: ['Ferrit', '#b0603f'], wohngebaeude: ['Wohnen', '#d78fb0'], stahlwerk: ['Stahl', '#7d8ea3'], treibhaus: ['Treibh.', '#4f9a55'], windrad: ['Wind', '#d9d36a'], lager: ['Lager', '#7a6a4f'] },
+        netz: { felder, strom: [], trassen_verbunden: an(trasse, ['3,-3', '2,-3']), wege_verbunden: an(weg, ['-1,-2']) }
+      });
+      document.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.gewaehlt()));
+    }
+    function knopf(reihe, text, gewaehlt, klick) {
+      const b = document.createElement('button');
+      b.className = 'klein'; b.textContent = text; b.gewaehlt = gewaehlt; b.onclick = () => { klick(); zeige(); };
+      document.getElementById(reihe).append(b);
+    }
+    Object.entries(ORTE).forEach(([reihe, orte]) => Object.entries(orte).forEach(([name, o]) => knopf(reihe, name, () => wahl.ort === o, () => (wahl.ort = o))));
+    zeige();
+  </script>
+</body>
+</html>

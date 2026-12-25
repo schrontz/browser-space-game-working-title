@@ -3,7 +3,7 @@
 > Die wichtigste Datei für jede neue Session. Am Ende jeder Session aktualisieren.
 > Kurz halten: Stichpunkte, keine Romane. Erledigtes wandert nach einer Weile ins Archiv unten.
 
-**Zuletzt aktualisiert:** 18.12.2026 von Lutz (mit Claude)
+**Zuletzt aktualisiert:** 25.12.2026 von Lutz' Claude (alte Konzepte zusammengeführt)
 
 ## Gerade aktiv
 
@@ -14,13 +14,11 @@
 **Themen-Reihenfolge** (Vorschlag Lutz, 18.12.2026 – Jan kann umsortieren):
 
 1. #34 Rohstoffe und Wirtschaft ← aktiv
-2. #35 Gebäude und Siedlungsbau (PR #32)
-3. #36 Umwelt und Bewohner (PR #33)
-4. #37 Forschung
+2. #35 Gebäude und Siedlungsbau (`docs/gebaeude.md`, `docs/baukosten.md`)
+3. #36 Umwelt und Bewohner (`docs/umwelt.md`)
+4. #37 Forschung (`docs/forschung.md`)
 5. #38 Story und Setting
 6. #39 Welt und Weltraum (später)
-
-Parallel möglich: Technik (#3 Stack festlegen, #4 Grundgerüst).
 
 **Neu seit dem letzten Abgleich:**
 
@@ -30,7 +28,7 @@ Parallel möglich: Technik (#3 Stack festlegen, #4 Grundgerüst).
 
 - Neues Backlog-System ansehen (dieser Pull Request) und Themen-Reihenfolge bestätigen oder ändern.
 - Offene Fragen am Ende von `docs/rohstoffe.md`.
-- Pull Requests #32 (Gebäude) und #33 (Umwelt) ansehen.
+- Konzepte ansehen, die am 25.12.2026 gesammelt nach `docs/` kamen (PR #88).
 
 **Wartet auf Lutz:**
 
@@ -42,7 +40,6 @@ Wer arbeitet gerade woran? (Verhindert, dass zwei Claudes dieselben Dateien anfa
 
 | Wer | Was | Branch | Betroffene Dateien |
 |-----|-----|--------|--------------------|
-| –   | –   | –      | –                  |
 
 ## Als Nächstes
 
@@ -61,6 +58,12 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 |-------|--------------|-------|
 | 18.12.2026 | Backlog in Themen: ein Thema aktiv, Gedanken in `docs/notizen.md` (Lutz, Jan bestätigt im PR) | Zu viele Einzel-Ideen, schwer abzustimmen; Notizen ohne Benachrichtigungen |
 | 16.12.2026 | Repo auf GitHub als gemeinsame Basis | Beide Claudes greifen auf denselben Stand zu |
+| 21.12.2026 | Karte isometrisch mit three.js (Prototyp, Klötzchen), drehbar und zoombar | Jan wünscht Ansicht wie Age of Empires; three.js kann frei drehen, 2D-Bibliotheken nicht ohne Aufwand |
+| 23.12.2026 | Spiellogik wird in einen Kern und Module umgebaut (#48), abgesichert durch einen Prüfstand (Jan und Lutz) | Bisher kopiert fast jedes Feature Bilanz, Fortschreiben und Stand komplett; das wird unübersichtlich und kann Änderungen still überschreiben |
+| 23.12.2026 | Jeder merged seine PRs selbst, sobald GitHub grün meldet, und spielt die Migration direkt danach in Supabase ein (Jan) | Lutz soll alleine arbeiten und sofort ausprobieren können; Abstimmung läuft regelmäßig im Call. Eine Test-Datenbank kommt erst, wenn andere mitspielen |
+| 23.12.2026 | Neue Features melden ihre Wirkung über Andockstellen und bekommen eigene Ordner; der Kern wird nur in eigenen, abgesprochenen PRs erweitert (Folge von #48) | So können Jan und Lutz parallel an Features arbeiten, ohne sich zu überschreiben. Regeln in `docs/architektur.md` |
+| 23.12.2026 | Jeder Spieler hat einen eigenen Planeten und ein eigenes Startsystem, der Startplanet immer 5 Kontinente (Lutz, laut ihm mit Jan abgestimmt) | Fairer Start; andere Spieler besucht man später auf anderen Planeten |
+| 22.12.2026 | Weltgestaltung läuft über Seeds statt `random()` (Jan) | Welt ist reproduzierbar, braucht kaum Speicher und lässt sich später um Planeten usw. erweitern. Regeln in `CLAUDE.md` |
 
 ## Bekannte Probleme
 
@@ -68,6 +71,39 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 
 ## Erledigt
 
+- 25.12.2026 Alte Konzepte und Notizen aus den PRs 32, 33, 41, 42, 47, 50, 53 und 58 gesammelt nach `docs/` geholt. Oben in jeder Konzeptdatei steht, was gebaut ist und was abweicht. Bitte im Call klären: Energiemangel (`docs/rohstoffe.md`), Plastik-Rezept (`docs/rohstoffe.md`), Verschmutzung ansammeln (`docs/umwelt.md`). Die Backlog-Regeln (PR 40) warten noch auf Jan.
+- 24.12.2026 Testversion: Sonnensystem ansehen, mit eigener Sonne, Planeten und Umlaufzeiten aus dem Seed (Go von Lutz, `docs/sonnensystem.md`, `docs/testversion.md` Punkt 45). Wird erst mit der Supabase-Migration `20261224222542_sonnensystem.sql` sichtbar. Raumfahrt ist nicht enthalten, die besprechen Lutz und Jan noch.
+- 24.12.2026 Testversion: Grafik schneller gemacht (Wechsel zwischen Siedlung, Kontinent und Planet, Neuzeichnen) und Ersatzbild gegen die dunkle Planetenkugel (Rückmeldung von Lutz). Nur Browser, keine Migration.
+- 24.12.2026 Testversion: Grafik wählbar, „Detailliert“ oder „Einfach“, im Menü ⋯ (Wunsch von Lutz, `docs/testversion.md` Punkt 44). Nur Browser, keine Migration.
+- 24.12.2026 Testversion: Vorkommen am Boden sichtbar, in der Siedlung und auf dem Kontinent (Wunsch von Lutz, `docs/testversion.md` Punkt 43). Nur Browser, keine Migration.
+- 24.12.2026 Testversion: Bodentexturen für Kacheln, Kontinent und Planet, unerkundete Felder im Schatten (Go von Lutz, nach Jans Entwurf, `docs/testversion.md` Punkt 42). Nur Browser, keine Migration.
+- 24.12.2026 Testversion: Wege und Trassen futuristisch gestaltet, je nach Klimazone und Planetenbedingungen anders (Wunsch von Lutz, `docs/testversion.md` Punkt 41). Nur Browser, keine Migration.
+- 24.12.2026 Testversion: Oben in der Leiste stehen nur noch Rohstoffe, die man besitzt, produziert oder verbraucht (Wunsch von Lutz, `docs/testversion.md` Punkt 40). Nur Browser, keine Migration; eine Zeile in `src/kern/kopf.js` geändert.
+- 24.12.2026 Testversion: Forschung, Umwelt, Kontinent, Planet und Transporte erscheinen erst, wenn sie freigeschaltet sind, mit Hinweis „Neu: …“ (Wunsch von Lutz, `docs/testversion.md` Punkt 40). Nur Browser, keine Migration.
+- 24.12.2026 Testversion: Auftragsliste der Siedlung zeigt auch Expeditionen: Trupps (Ausbildung, Reise, Landefähre) und Siedlerkapseln (Bau, Flug), bei einer Höhle mit Knopf zur Entscheidung. Der bisherige Abschnitt „Erkundung“ heißt jetzt „Kacheln“ (Wunsch von Lutz). Nur Browser, keine Migration.
+- 24.12.2026 Testversion: Bedienung. Seitenleiste (Bauliste) und Forschungsbaum scrollen für sich, die Rohstoffe bleiben oben immer sichtbar; am Handy sind sie ein Streifen zum Wischen (Wunsch von Lutz). Nur Browser, keine Migration.
+- 23.12.2026 Testversion: Planet Schritte 3 bis 5, Startrampe, Satellit, Landefähre, Siedlungen auf neuen Kontinenten, Siedlungsliste (`docs/planet.md`). Wird erst zusammen mit der Supabase-Migration live. Lutz testet alles zusammen.
+- 23.12.2026 Testversion: Planet Schritt 2, Raumfahrtlabor mit sechs Forschungen, Raffinerie und Treibstoff (`docs/planet.md`). Ist live.
+- 23.12.2026 Testversion: Planet Schritt 1, drehbarer Globus mit Steckbrief und 5 Kontinenten aus dem Seed (`docs/planet.md`). Ist live.
+- 23.12.2026 Entwurf Planeten-Steckbrief (`docs/planeten-steckbrief.md`): gemeinsame Beschreibung aller Planeten als Schnittstelle zwischen Planeten-Ebene und Sonnensystem. Noch nicht entschieden, Fragen an Jan und Lutz stehen am Ende der Datei.
+- 23.12.2026 Umbau #48 fertig: Prüfstand, Modul-Ordner `supabase/module/`, Tabelle `regeln`, Kern mit Andockstellen, Werkzeug `werkzeuge/migration_erzeugen.py`, Browser in `src/kern/` und `src/module/`, Doku `docs/architektur.md` (PRs 60–70, Datenbank in Supabase eingespielt)
+- 22.12.2026 Testversion: Stromtrassen und Wege (Strom nötig, Wege als Bonus, auch über Lager, Umspannwerk). Wird erst zusammen mit der Supabase-Migration live.
+- 22.12.2026 Testversion: Kontinent isometrisch mit eigener Form aus dem Seed, Forschungsbaum kompakter (Rückmeldung von Lutz nach dem ersten Test)
+- 22.12.2026 Testversion: Kontinent Schritt 4 bis 7 (Siedlung als eigener Ort, Siedlerkapsel und bis zu 4 Siedlungen, Transporte und feste Routen, Schwerpunkte und reiche Lagen). Wird erst zusammen mit den Supabase-Migrationen live.
+- 22.12.2026 Testversion: Kontinent Schritt 1 und 2 (Kontinent-Ansicht mit Nebel aus dem Seed; Expeditionszentrum, Erkundungstrupps, Reisen mit Risiko und Bericht) und Schritt 3 (Höhlen)
+- 22.12.2026 Testversion: Welt aus Seed (Tabelle `orte`, Vorkommen und Gehalt aus dem Seed)
+- 21.12.2026 Testversion: Umwelt (Belastung der Siedlung, Bonus bei sauber, Einbußen bei Verschmutzung, Nachbarschaft)
+- 21.12.2026 Testversion: Kacheln erkunden (ab Ring 5 unbekannt, Forschung K4, eigene Erkundungsliste)
+- 22.12.2026 Testversion: Forschungsbaum als Netz, Zahlen gerundet, Aufträge aufklappbar
+- 22.12.2026 Testversion: Forschung/Erkundung brauchen Arbeiter und Energie, Gebäude drosseln, Erkundungskosten je Ring
+- 21.12.2026 Testversion: Laborstufe als Voraussetzung für Forschungen
+- 21.12.2026 Testversion: Forschung (4 Labore, Forschungsbaum, Punkte, Warteliste) nach `docs/forschung.md`
+- 21.12.2026 Testversion: Bauliste nach Kategorien (Rohstoffe: Grund, Verarbeitet, Energie; Infrastruktur: Wohnen und Versorgung, Lager)
+- 21.12.2026 Testversion: Rohstoffgehalt jeder Kachel (kaum/wenig/normal/reich), Anzeige auf der Karte
+- 21.12.2026 Testversion: Nahrung/Wasser für Bewohner, Gebäude umziehen, Stufe 2 (Öl, Seltene Erden, Plastik, Silizium, Solar, Geothermie)
+- 21.12.2026 Testversion: Grundindustrie (Stahl, Beton, Glas, Gas, Gastank), Stahl als Baukosten ab Stufe 4
+- 21.12.2026 Testversion: Hinweis am Mauszeiger, was zum Bauen fehlt; Bauaufträge-Box über der Karte; Energie, Bewohner und Lager oben in der Leiste
+- 21.12.2026 Testversion gebaut (PR offen): Arche, Stufe-0-Gebäude, Kachelfeld, Zeitbeschleuniger, Spielstand in Supabase. Anleitung und Annahmen: `docs/testversion.md`
 - 18.12.2026 Backlog zusammengelegt: Themen-Issues #34–#39, Ideen-Issues #8–#23, #28, #29 geschlossen
 - 16.12.2026 Repo-Grundstruktur angelegt (CLAUDE.md, konzept.md, stand.md)
 

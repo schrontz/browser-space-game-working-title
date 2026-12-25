@@ -1,0 +1,12 @@
+kern
+gebaeude
+welt
+forschung
+umwelt
+erkundung
+kontinent
+siedlungen
+logistik
+netz
+planeten
+sonnensystem

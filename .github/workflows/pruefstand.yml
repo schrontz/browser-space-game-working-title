@@ -1,0 +1,34 @@
+# Prüfstand: Bei jedem Pull Request spielt GitHub einen festen Spielablauf in einer frischen Datenbank durch
+# und vergleicht alle Zahlen mit tests/pruefstand/soll.json. Rot heißt: Die Spiellogik rechnet anders als vorher.
+name: Prüfstand
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  pruefstand:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Modul-Dateien und Migrationen vergleichen
+        run: tests/module_pruefen.sh
+      - name: Spielablauf durchspielen und vergleichen (aus den Migrationen)
+        run: tests/pruefstand/pruefen.sh
+      - name: Spielablauf durchspielen und vergleichen (aus den Modul-Dateien)
+        run: tests/pruefstand/pruefen.sh --aus-modulen

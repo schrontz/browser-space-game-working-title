@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Gebäude-Baukasten</title>
+<meta name="claude:search" content="3D-Baukasten für die Gebäude eines Weltraum-Aufbauspiels. Man setzt Gebäude aus Quadern, Zylindern, Dächern und fertigen Bauteilen zusammen, beschreibt die Oberfläche jedes Teils in Worten, legt fest, ab welcher Ausbaustufe es erscheint, und sieht das Ergebnis auf der Spielkarte. Entwürfe liegen in einer gemeinsamen Sammlung. Dunkle Oberfläche, ähnlich einem einfachen 3D-Editor.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<claude-header id="kopf">
+  <strong class="marke">Gebäude-Baukasten</strong>
+  <button id="zurueck" class="still" hidden>‹ Alle Entwürfe</button>
+  <span id="titel" class="titel" hidden></span>
+  <span id="status" class="status" role="status"></span>
+  <span class="nurbauen" hidden>
+    <button id="undo" class="still" title="Rückgängig (Strg+Z)">Rückgängig</button>
+    <button id="redo" class="still" title="Wiederholen (Strg+Y)">Wiederholen</button>
+  </span>
+  <span id="modi" class="schalter" role="group" aria-label="Ansicht" hidden><button data-modus="bauen" class="an">Bauen</button><button data-modus="spiel">Im Spiel ansehen</button></span>
+</claude-header>
+<p id="hinweis" class="hinweis" hidden></p>
+
+<main id="start">
+  <div class="startkopf"><h1>Entwürfe</h1><select id="filter" aria-label="Nach Gebäude filtern"></select><button id="einfuegen" class="zweit">Aus Text einfügen</button><button id="neu">Neuer Entwurf</button></div>
+  <p id="leer" class="leise">Verbinde mit der gemeinsamen Ablage …</p>
+  <div id="karten" class="karten"></div>
+</main>
+
+<main id="werk" hidden>
+  <aside id="kasten" aria-label="Werkzeugkasten">
+    <h2>Grundformen</h2><div id="formen" class="raster"></div>
+    <h2>Fertige Bauteile</h2><div id="bauteile" class="raster"></div>
+    <h2>Eigene Bauteile</h2><div id="eigene" class="raster"></div><p id="eigeneleer" class="leise klein">Wähle Teile aus und lege sie rechts als Bauteil ab. Alle im Baukasten sehen sie.</p>
+  </aside>
+  <section id="mitte">
+    <div id="feld">
+      <span id="lupe" class="lupe">So groß ist es im Spiel</span>
+      <div id="ansichten" class="ansichten nurbauen"><button data-blick="schraeg">Schräg</button><button data-blick="vorn">Vorn</button><button data-blick="seite">Seite</button><button data-blick="oben">Oben</button></div>
+      <div id="vorschau" class="ansichten" hidden>
+        <label>Umgebung <select id="umgebung"><option value="stufen">Ausbaustufen im Vergleich</option><option value="nachbarn">Neben anderen Entwürfen</option><option value="allein">Allein</option></select></label>
+        <label>Boden <select id="planet"></select></label>
+        <button id="nah">Näher heran</button>
+      </div>
+      <p id="tipp" class="tipp nurbauen"></p>
+    </div>
+    <div id="stufen">
+      <button id="wachsen" class="zweit">Wachsen lassen</button>
+      <label for="stufe" id="stufetext">Stufe 20</label>
+      <div class="leiste"><div id="marken"></div><input id="stufe" type="range" min="1" max="20" value="20"></div>
+      <label class="nurbauen haken"><input id="geister" type="checkbox" checked> Andere Stufen blass zeigen</label>
+    </div>
+  </section>
+  <aside id="rechts">
+    <div class="reiter" role="tablist"><button data-reiter="teil" role="tab">Teil</button><button data-reiter="entwurf" role="tab">Entwurf</button><button data-reiter="austausch" role="tab">Austausch</button></div>
+
+    <section id="r-teil" hidden>
+      <p id="keins" class="leise">Klicke im Bild auf ein Teil oder ziehe links eins aus dem Werkzeugkasten auf die Kachel.</p>
+      <div id="eigenschaften">
+        <p id="anzahl" class="klein leise"></p>
+        <label class="einzeln">Name <input id="p-name" maxlength="80" placeholder="z. B. Hochofen"></label>
+        <label>Oberfläche und Details <textarea id="p-text" rows="4" maxlength="2000" placeholder="z. B. rostiges Blech mit Nieten, unten Warnstreifen, nachts leuchtende Fenster"></textarea></label>
+        <div class="feldtitel">Material <span><button id="m-bearbeiten" class="link">Bearbeiten</button> <button id="m-neu" class="link">Neues Material</button></span></div>
+        <div id="palette" class="palette"></div>
+        <div class="zeile"><label class="haken"><input type="checkbox" id="p-eigen"> Eigene Farbe</label><input type="color" id="p-farbe" aria-label="Eigene Farbe" value="#888888"></div>
+        <div class="feldtitel">Erscheint</div>
+        <div class="drei zwei"><label>ab Stufe <input id="p-ab" type="number" min="1" max="20"></label><label>bis Stufe <input id="p-bis" type="number" min="0" max="20" placeholder="bleibt"></label></div>
+        <div class="einzeln">
+          <div class="feldtitel">Größe</div>
+          <div class="drei"><label>Breite <input id="p-b" type="number" step="5"></label><label>Höhe <input id="p-h" type="number" step="5"></label><label>Tiefe <input id="p-t" type="number" step="5"></label></div>
+          <label id="obenfeld"><span id="obentext">Oben schmaler</span> <span id="obenwert" class="leise"></span><input id="p-oben" type="range" min="0" max="200" step="5"></label>
+          <div class="feldtitel">Position</div>
+          <div class="drei"><label>rechts <input id="p-x" type="number" step="5"></label><label>hoch <input id="p-y" type="number" step="5"></label><label>vorn <input id="p-z" type="number" step="5"></label></div>
+          <div class="feldtitel">Drehung in Grad</div>
+          <div class="drei"><label>waagerecht <input id="p-dy" type="number" step="15"></label><label>nach vorn <input id="p-dx" type="number" step="15"></label><label>zur Seite <input id="p-dz" type="number" step="15"></label></div>
+        </div>
+        <div class="knoepfe"><button id="a-drehen" class="zweit">Drehen</button><button id="a-kopie" class="zweit">Kopieren</button><button id="a-spiegel" class="zweit">Gespiegelt kopieren</button><button id="a-gruppe" class="zweit">Gruppieren</button><button id="a-ablegen" class="zweit">Als Bauteil ablegen</button><button id="a-weg" class="zweit rot">Löschen</button></div>
+      </div>
+    </section>
+
+    <section id="r-entwurf" hidden>
+      <label>Name <input id="e-name" maxlength="80"></label>
+      <label>Gebäude im Spiel <select id="e-gebaeude"></select></label>
+      <label>Idee und Stimmung <textarea id="e-text" rows="5" maxlength="4000" placeholder="z. B. wuchtig, zwei Schlote, glühender Ofen, raucht"></textarea></label>
+      <label class="haken"><input id="e-fertig" type="checkbox"> Bereit zum Umsetzen</label>
+      <p id="e-wer" class="klein leise"></p>
+      <div class="knoepfe"><button id="e-variante" class="zweit">Als Variante kopieren</button><button id="e-textaus" class="zweit">Als Text kopieren</button><button id="e-weg" class="zweit rot">Entwurf löschen</button></div>
+      <div class="feldtitel">Alle Teile</div><div id="teileliste" class="liste"></div>
+    </section>
+
+    <section id="r-austausch" hidden>
+      <div id="claudefeld">
+        <div class="feldtitel">Claude um eine Variante bitten</div>
+        <textarea id="c-wunsch" rows="4" maxlength="2000" aria-label="Wunsch an Claude" placeholder="z. B. Mach daraus eine wuchtigere Fassung mit zwei Schornsteinen und einem Anbau ab Stufe 8."></textarea>
+        <div class="knoepfe"><button id="c-los">Variante vorschlagen</button><button id="c-stopp" class="zweit" hidden>Abbrechen</button></div>
+        <p id="c-stand" class="klein leise">Claude baut eine neue Variante. Dein Entwurf bleibt, wie er ist.</p>
+      </div>
+      <div class="feldtitel">Notizen zu diesem Entwurf</div>
+      <div id="notizen" class="notizen"></div>
+      <textarea id="n-text" rows="3" maxlength="2000" aria-label="Neue Notiz" placeholder="Notiz für die anderen und ihr Claude"></textarea>
+      <div class="knoepfe"><button id="n-los" class="zweit">Notiz speichern</button></div>
+    </section>
+  </aside>
+</main>
+
+<dialog id="d-neu"><form method="dialog"><h2>Neuer Entwurf</h2><label>Gebäude im Spiel <select id="dn-gebaeude"></select></label><label>Name <input id="dn-name" maxlength="80"></label><div class="knoepfe"><button value="ok">Anlegen</button><button value="" class="zweit" formnovalidate>Abbrechen</button></div></form></dialog>
+<dialog id="d-text"><form method="dialog"><h2 id="dt-titel"></h2><p id="dt-info" class="leise"></p><textarea id="dt-text" rows="12" spellcheck="false" aria-label="Entwurf als Text"></textarea><p id="dt-fehler" class="fehler"></p><div class="knoepfe"><button id="dt-ok" value="ok"></button><button value="" class="zweit">Schließen</button></div></form></dialog>
+<dialog id="d-frage"><form method="dialog"><h2 id="df-titel"></h2><p id="df-text" class="leise"></p><label id="df-feld">Name <input id="df-name" maxlength="60"></label><div class="knoepfe"><button id="df-ok" value="ok"></button><button value="" class="zweit">Abbrechen</button></div></form></dialog>
+<dialog id="d-material"><form method="dialog"><h2>Material</h2><div class="matkopf"><img id="dm-probe" alt="Muster"><label>Name <input id="dm-name" maxlength="60"></label></div>
+  <label>Beschreibung <textarea id="dm-text" rows="3" maxlength="2000" placeholder="Wie soll es im Spiel wirklich aussehen?"></textarea></label>
+  <label>Muster <select id="dm-muster"></select></label>
+  <div class="drei zwei"><label>Hauptfarbe <input id="dm-farbe" type="color"></label><label>Zweite Farbe <input id="dm-farbe2" type="color"></label></div>
+  <div class="drei"><label>Glanz <input id="dm-glanz" type="range"></label><label>Metall <input id="dm-metall" type="range"></label><label>Leuchten <input id="dm-leuchten" type="range"></label></div>
+  <div class="knoepfe"><button value="ok">Speichern</button><button value="" class="zweit">Abbrechen</button></div></form></dialog>
+<div id="meldung" class="meldung" role="status" hidden></div>
+
+<script src="daten.js"></script>
+<script src="formen.js"></script>
+<script src="ablage.js"></script>
+<script src="editor.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

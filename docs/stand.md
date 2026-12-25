@@ -3,7 +3,7 @@
 > Die wichtigste Datei für jede neue Session. Am Ende jeder Session aktualisieren.
 > Kurz halten: Stichpunkte, keine Romane. Erledigtes wandert nach einer Weile ins Archiv unten.
 
-**Zuletzt aktualisiert:** 25.12.2026 von Jans Claude (Ringmenü)
+**Zuletzt aktualisiert:** 25.12.2026 von Jans Claude (Gebäude-Baukasten)
 
 ## In Arbeit
 
@@ -41,6 +41,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 
 ## Erledigt
 
+- 25.12.2026 Gebäude-Baukasten, erste Version: 3D-Werkzeug, in dem Jan, Lutz und beide Claudes Gebäude entwerfen (Idee von Jan, von Lutz gut gefunden, `docs/baukasten.md`). Ändert nichts am Spiel. Offen: Zusammenarbeit mit zwei echten Konten ausprobieren, danach den Stil an einem Gebäude festlegen.
 - 25.12.2026 Testversion: Ringmenü nachgebessert, Menü auf leeren Wegen und nach dem Bau einer Strecke (Rückmeldung von Jan, `docs/testversion.md` Punkt 46). Nur Browser, keine Migration.
 - 25.12.2026 Testversion: Ringmenü auf der Karte statt Bauliste in der Seitenleiste (Idee von Jan, von Lutz freigegeben, `docs/testversion.md` Punkt 46). Nur Browser, keine Migration. Den Planeten gibt es im Mockup als Beispiel, im Spiel noch nicht.
 - 25.12.2026 Alte Konzepte und Notizen aus den PRs 32, 33, 41, 42, 47, 50, 53 und 58 gesammelt nach `docs/` geholt. Oben in jeder Konzeptdatei steht, was gebaut ist und was abweicht. Bitte im Call klären: Energiemangel (`docs/rohstoffe.md`), Plastik-Rezept (`docs/rohstoffe.md`), Verschmutzung ansammeln (`docs/umwelt.md`). Die Backlog-Regeln (PR 40) warten noch auf Jan.

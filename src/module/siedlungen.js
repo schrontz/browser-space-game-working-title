@@ -5,7 +5,7 @@
 const siedlungsName = () => ((stand.siedlungen || []).find((x) => x.id === stand.siedlung) || {}).name || 'Siedlung';
 // Zu einer Siedlung wechseln (vom Kontinent aus)
 async function zurSiedlung(ort) {
-  if (ort && ort !== stand.siedlung) { gewaehlt = null; netzModus = null; await rufe('spiel_siedlung_waehlen', { p_ort: ort }); }
+  if (ort && ort !== stand.siedlung) { gewaehlt = null; netzModus = null; umzug = null; await rufe('spiel_siedlung_waehlen', { p_ort: ort }); }
   if (ansicht === 'planet') schliessePlanet(); else if (ansicht === 'sonnensystem') schliesseSystem(); else schliesseKontinent();
 }
 

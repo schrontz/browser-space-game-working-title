@@ -107,6 +107,10 @@ function ringFuerWeg(f) {
   const x = nz().weg[f.weg], l = [{
     id: 'wegAus', name: 'Ausbauen', icon: 'ausbauen', zu: x ? netzSperre(x) : 'Höchste Stufe erreicht.', hinweis: x ? 'Zu ' + x.name : '',
     karte: () => ringTitel(x ? `Zu ${x.name} ausbauen` : 'Ausbauen') + (x ? netzAusbauHtml('weg', f.weg) : '<p class="leise">Höchste Stufe erreicht.</p>')
+  }, {
+    // Regel im Spiel: Auf einem Weg steht kein Gebäude. Der Eintrag sagt das und bietet gleich das Abreißen an.
+    id: 'bauen', name: 'Bauen', zu: 'Hier liegt ein Weg. Reiß ihn zuerst ab, dann kannst du hier bauen.',
+    karte: () => ringTitel('Gebäude bauen') + '<p class="minus">Hier liegt ein Weg. Reiß ihn zuerst ab, dann kannst du hier bauen.</p>' + netzAbrissHtml('weg', f.weg, gewaehlt.q, gewaehlt.r)
   }, { id: 'strecken', name: 'Strecke bauen', kurz: 'Strecke', icon: 'weg2', kinder: ringStrecken('weg').concat(ringStrecken('trasse')) },
   ringNetzAbriss('weg', f.weg, 'Weg abreißen')];
   if (f.trasse) l.push(ringNetzAbriss('trasse', f.trasse, 'Trasse abreißen'));
@@ -122,14 +126,15 @@ function ringEintraege() {
   return [{ id: 'erkunden', name: 'Erkunden', karte: () => erkundenText(gewaehlt.q, gewaehlt.r) },
     { id: 'bauen', name: 'Bauen', ersetzt: true, kinder: ringBereiche(f.trasse) }];
 }
-// Ändert sich, was auf der Kachel steht (gebaut, abgerissen, andere Siedlung), geht der Ring zu
-const ringKennung = () => { const g = gewaehltesGebaeude(), f = netzFelder()[gewaehlt.q + ',' + gewaehlt.r] || {}; return JSON.stringify([stand.siedlung, gewaehlt, g && [g.id, g.stufe > 0], !!f.weg]); };
-let ringFuer = '';
+// Ändert sich, was auf der Kachel steht (gebaut, andere Siedlung), geht der Ring zu. Wird sie durch Abreißen frei, zeigt er gleich die Bereiche.
+const ringOrt = () => JSON.stringify([stand.siedlung, gewaehlt.q, gewaehlt.r]);
+const ringInhalt = () => { const g = gewaehltesGebaeude(), f = netzFelder()[gewaehlt.q + ',' + gewaehlt.r] || {}; return g ? g.id + (g.stufe > 0 ? ' fertig' : ' im Bau') : f.weg ? 'Weg' : ''; };
+let ringFuer = [];   // [Ort, Inhalt], für die der Ring aufging
 
 const bauRing = window.Ringmenue.erstelle($('karte'), { eintraege: ringEintraege, geaendert: () => { zeigeHinweis(null); zeichnePanel(); } });
 function oeffneBaumenue() {
   if (!gewaehlt) return;
-  ringFuer = ringKennung();
+  ringFuer = [ringOrt(), ringInhalt()];
   const von = karte.ort(gewaehlt.q, gewaehlt.r) || [$('karte').clientWidth / 2, $('karte').clientHeight / 2], nach = bauRing.oeffne(von);
   zeichnePanel();
   schiebeKarte(nach[0] - von[0], nach[1] - von[1]);
@@ -152,14 +157,20 @@ karte.horche('klick', (kachel) => {
   const zeichnetStrecke = netzModus || umzug;   // dann gehört der Tipp der Strecke oder dem Umzug
   if (kachel && !zeichnetStrecke) queueMicrotask(oeffneBaumenue);   // erst wählt der Kern die Kachel, dann geht der Ring auf
   else if (bauRing.offen()) { bauRing.schliesse(); zeichnePanel(); }
+  else if (!kachel && !zeichnetStrecke && gewaehlt) { gewaehlt = null; zeichneKarte(); zeichnePanel(); }   // daneben getippt: Übersicht der Siedlung
 });
 karte.horche('bild', () => { if (bauRing.offen() && gewaehlt) bauRing.stelle(karte.ort(gewaehlt.q, gewaehlt.r)); });
 
 // ---------- Für die Seitenleiste ----------
 // Bei jedem Zeichnen der Seitenleiste: Ring nachführen oder schließen, wenn er nicht mehr passt
 function baumenueAbgleich() {
+  if (umzug && ansicht !== 'siedlung') umzug = null;   // wer die Ansicht wechselt, bricht den Umzug ab
   if (!bauRing.offen()) return;
-  if (ansicht !== 'siedlung' || netzModus || umzug || !gewaehlt || ringKennung() !== ringFuer) bauRing.schliesse(); else bauRing.zeichne();
+  if (ansicht !== 'siedlung' || netzModus || umzug || !gewaehlt || ringOrt() !== ringFuer[0]) { bauRing.schliesse(); return; }
+  const inhalt = ringInhalt();
+  if (inhalt === ringFuer[1]) bauRing.zeichne();
+  else if (inhalt) bauRing.schliesse();
+  else { ringFuer[1] = inhalt; bauRing.oeffne(karte.ort(gewaehlt.q, gewaehlt.r)); }
 }
 const baumenueZeigt = (id) => (bauRing.gewaehlt() || {}).id === id;
 // Das Gewählte mit Kosten und Knopf, oder der Knopf, der den Ring wieder öffnet

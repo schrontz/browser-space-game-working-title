@@ -354,3 +354,6 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
       Strecke, Abreißen. Unerkundete Kacheln: Erkunden oder Bauen.
     - Die Seitenleiste zeigt nur noch die Eigenschaften der Kachel. Am Handy ist die Karte dafür etwas höher.
     - Schließen: Kreuz in der Mitte, Esc oder ein Tipp neben die Karte. Kontinent und Planet sind unverändert.
+    - Nachbesserung (Rückmeldung von Jan, 25.12.2026): Nach dem Bau einer Strecke aus dem Ring heraus ist das Verlegen beendet, ein Tipp
+      öffnet wieder das Menü. Auf einem leeren Weg gibt es „Bauen“ mit Schloss: Der Weg muss erst weg, das geht direkt dort, danach
+      erscheinen die Bereiche. Ein Tipp neben die Karte hebt die Auswahl auf. Wechselt man die Siedlung oder Ansicht, ist ein begonnener Umzug abgebrochen.

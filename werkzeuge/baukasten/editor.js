@@ -121,7 +121,7 @@
       r.setViewport(0, 0, b, h); r.setScissorTest(false); setzeKamera(aktiv(), b, h);
       if (z.modus === 'bauen') { const g = 6 / proEinheit(); griffe.children.forEach((m) => m.scale.setScalar(g)); }
       r.setClearColor(z.modus === 'bauen' ? 0x131a33 : 0x0b1020); r.clear(); r.render(z.modus === 'bauen' ? bau : spiel, kamera);
-      if (z.modus === 'bauen' && z.lupe && b > 700) {   // kleines Bild in Spielgröße, gleiche Pixel je Kachel wie im Spiel
+      if (z.modus === 'bauen' && z.lupe && b > 470) {   // kleines Bild in Spielgröße, gleiche Pixel je Kachel wie im Spiel
         const lb = 150, lh = 150, an = [hilfe, geister, rahmen, griffe], x = 12, y = 12;
         an.forEach((g) => { g.visible = false; });
         r.setScissorTest(true); r.setScissor(x, y, lb, lh); r.setViewport(x, y, lb, lh);

@@ -15,6 +15,7 @@ src/
                        (alle Varianten ansehen: werkzeuge/vorschau-netz.html)
   globus.js            Planet als drehbare Kugel (three.js)
   sonnensystem.js      Sonne, Umlaufbahnen und Planeten (three.js)
+  ringmenue.js         Ringmenü aus Sechsecken, kennt das Spiel nicht: zeichnet einen Baum von Einträgen
   style.css
   kern/
     grundlagen.js      Zustand, Hilfen, Server-Aufrufe, Spielwerte (regel), Andockstellen (modul)
@@ -26,6 +27,7 @@ src/
     netz.js            Stromtrassen und Wege
     umwelt.js          Umweltwert und Nachbarschaft
     gebaeude.js        Bauen, Ausbauen, Bauliste, Seitenleiste einer Kachel
+    baumenue.js        was im Ringmenü der Siedlung liegt: Bereiche, Gebäude und Aktionen einer Kachel
     forschung.js       Forschungsbaum und Labore
     erkundung.js       Kacheln erkunden
     boden.js           sagt der Siedlungskarte Planet, Klimazone und unerkundete Kacheln
@@ -39,7 +41,7 @@ src/
                        freigeschaltet sind, mit Hinweis „Neu: …“
 ```
 
-Die Modulnamen sind dieselben wie unter `supabase/module/` (nur `ansichten`, `boden` und `grafik` gibt es allein im Browser).
+Die Modulnamen sind dieselben wie unter `supabase/module/` (nur `ansichten`, `baumenue`, `boden` und `grafik` gibt es allein im Browser).
 
 ## Wie die Dateien zusammenhängen
 
@@ -69,6 +71,18 @@ auch ihre Kästchen in der Kopfzeile und ihre Abschnitte in der Auftragsbox.
 
 Die Seitenleiste einer Kachel (`zeichnePanel` in `module/gebaeude.js`) ruft Abschnitte anderer Module
 direkt auf, z. B. `gehaltText` (welt) oder `netzKachelHtml` (netz).
+
+## Ringmenü
+
+Tippt man auf eine Kachel, öffnet sich um sie herum ein Ring aus Sechsecken. Die Seitenleiste zeigt weiter die Eigenschaften
+der Kachel, dazu oben Kosten und Knopf für das, was im Ring gewählt ist.
+
+- **Neues Gebäude:** Typ in `BAU_BEREICHE` (`module/baumenue.js`) in den passenden Bereich eintragen und ein Symbol in `SYMBOLE`
+  (`ringmenue.js`) ergänzen. Ohne Eintrag erscheint es unter „Wohnen und Lager“, ohne Symbol mit einem Hammer.
+- **Neue Aktion** für Gebäude oder Wege: Eintrag in `ringFuerGebaeude` bzw. `ringFuerWeg`. Welche Felder ein Eintrag hat, steht oben in `ringmenue.js`.
+- Mehr Einträge, als in einen Ring passen, landen von selbst hinter „Mehr“; mehr Ebenen machen die Sechsecke kleiner.
+- **Andere Ansichten** (z. B. Planet) können dasselbe Menü nutzen: `Ringmenue.erstelle(container, { eintraege, geaendert })` mit eigenem Baum.
+  Von der Karte braucht es dafür `ort(q, r)`, `verschieben(dx, dy)` und `horche('klick' | 'bild', …)`.
 
 ## Aufteilung des Bildschirms
 

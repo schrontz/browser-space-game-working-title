@@ -272,7 +272,7 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     - Ist der Tank voll, verbraucht die Raffinerie weiter Gas, wie alle anderen Fabriken bei vollem Lager auch. Dann die
       Leistung senken.
 39. **Satellit, Landefähre und neue Kontinente** (Go von Lutz, 23.12.2026, Konzept `docs/planet.md`, Schritte 3 bis 5). Migration `20261223193823_planet_erkunden.sql`.
-    - Startrampe: nach Raketentechnik, Baumenü „Infrastruktur“, „Raumfahrt“. Nur einmal, 1.000 Ferrit, 1.000 Beton, 500 Stahl,
+    - Startrampe: nach Raketentechnik, Baumenü „Forschung und Raumfahrt“. Nur einmal, 1.000 Ferrit, 1.000 Beton, 500 Stahl,
       −80 Energie, 10 Arbeiter. Jede Stufe macht Satellit und Fähre 10 % schneller.
     - Satellit: in der Ansicht „Planet“ bauen (500 Stahl, 300 Silizium, 200 Plastik, 500 Treibstoff, 4 Std.). Er startet von
       selbst und deckt den Planeten in 48 Std. von Süd nach Nord auf. Die Wolken verschwinden, die Kontinente erscheinen
@@ -345,3 +345,12 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     - Aussehen wie die übrigen Ansichten (Wunsch von Lutz): „Detailliert“ nimmt dieselben Bodenmuster, Farben, Wolken und dieselbe
       Lufthülle wie Karte und Planet, „Einfach“ bleibt bei einer Farbe je Planet. Wo auf einem Planeten Land und Meer liegen, ist hier nur Optik.
     - ❓ Annahmen von Claude: Planeten heißen vorerst „Planet 1“, „Planet 2“ …; Farben und Größen in der Ansicht.
+46. **Ringmenü auf der Karte** (Idee von Jan, von Lutz freigegeben, 25.12.2026). Nur Browser, keine Migration, keine Spielregel geändert.
+    - Tipp auf eine Kachel öffnet einen Ring aus Sechsecken mit sechs Bereichen: Rohstoffe, Verarbeitung, Energie, Wohnen und Lager,
+      Wege und Transport, Forschung und Raumfahrt. Der zweite Ring zeigt die Gebäude, der gewählte Bereich bleibt markiert, die anderen werden blasser.
+    - Ein Tipp auf ein Gebäude zeigt Kosten und Wirkung in der Seitenleiste, erst der Knopf „Bauen“ baut.
+    - Was hier nicht geht, hat ein Schloss und nennt beim Antippen den Grund. Orange Schrift: Es fehlen Rohstoffe, oder die Bauliste ist voll.
+    - Auf Gebäuden: Ausbauen, Betrieb (Leistung und Vorrang), Strom, Umziehen, Abreißen, bei Laboren die Forschung. Auf Wegen: Ausbauen,
+      Strecke, Abreißen. Unerkundete Kacheln: Erkunden oder Bauen.
+    - Die Seitenleiste zeigt nur noch die Eigenschaften der Kachel. Am Handy ist die Karte dafür etwas höher.
+    - Schließen: Kreuz in der Mitte, Esc oder ein Tipp neben die Karte. Kontinent und Planet sind unverändert.

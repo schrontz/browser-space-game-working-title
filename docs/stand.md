@@ -5,6 +5,35 @@
 
 **Zuletzt aktualisiert:** 25.12.2026 von Lutz' Claude (alte Konzepte zusammengeführt)
 
+## Gerade aktiv
+
+> Hier zuerst schauen. Jede Session trägt am Ende ein, was neu ist und was auf den anderen wartet.
+
+**Aktives Thema:** #34 Rohstoffe und Wirtschaft (`docs/rohstoffe.md`)
+
+**Themen-Reihenfolge** (Vorschlag Lutz, 18.12.2026 – Jan kann umsortieren):
+
+1. #34 Rohstoffe und Wirtschaft ← aktiv
+2. #35 Gebäude und Siedlungsbau (`docs/gebaeude.md`, `docs/baukosten.md`)
+3. #36 Umwelt und Bewohner (`docs/umwelt.md`)
+4. #37 Forschung (`docs/forschung.md`)
+5. #38 Story und Setting
+6. #39 Welt und Weltraum (später)
+
+**Neu seit dem letzten Abgleich:**
+
+- 18.12. Lutz: Backlog neu geordnet – 18 Ideen-Issues in 6 Themen-Issues (#34–#39) zusammengelegt, Notizen ab jetzt in `docs/notizen.md` (Regeln in `CLAUDE.md` → „Backlog“).
+
+**Wartet auf Jan:**
+
+- Neues Backlog-System ansehen (dieser Pull Request) und Themen-Reihenfolge bestätigen oder ändern.
+- Offene Fragen am Ende von `docs/rohstoffe.md`.
+- Konzepte ansehen, die am 25.12.2026 gesammelt nach `docs/` kamen (PR #88).
+
+**Wartet auf Lutz:**
+
+- –
+
 ## In Arbeit
 
 Wer arbeitet gerade woran? (Verhindert, dass zwei Claudes dieselben Dateien anfassen.)
@@ -27,6 +56,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 
 | Datum | Entscheidung | Warum |
 |-------|--------------|-------|
+| 18.12.2026 | Backlog in Themen: ein Thema aktiv, Gedanken in `docs/notizen.md` (Lutz, Jan bestätigt im PR) | Zu viele Einzel-Ideen, schwer abzustimmen; Notizen ohne Benachrichtigungen |
 | 16.12.2026 | Repo auf GitHub als gemeinsame Basis | Beide Claudes greifen auf denselben Stand zu |
 | 21.12.2026 | Karte isometrisch mit three.js (Prototyp, Klötzchen), drehbar und zoombar | Jan wünscht Ansicht wie Age of Empires; three.js kann frei drehen, 2D-Bibliotheken nicht ohne Aufwand |
 | 23.12.2026 | Spiellogik wird in einen Kern und Module umgebaut (#48), abgesichert durch einen Prüfstand (Jan und Lutz) | Bisher kopiert fast jedes Feature Bilanz, Fortschreiben und Stand komplett; das wird unübersichtlich und kann Änderungen still überschreiben |
@@ -74,7 +104,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 - 21.12.2026 Testversion: Grundindustrie (Stahl, Beton, Glas, Gas, Gastank), Stahl als Baukosten ab Stufe 4
 - 21.12.2026 Testversion: Hinweis am Mauszeiger, was zum Bauen fehlt; Bauaufträge-Box über der Karte; Energie, Bewohner und Lager oben in der Leiste
 - 21.12.2026 Testversion gebaut (PR offen): Arche, Stufe-0-Gebäude, Kachelfeld, Zeitbeschleuniger, Spielstand in Supabase. Anleitung und Annahmen: `docs/testversion.md`
-
+- 18.12.2026 Backlog zusammengelegt: Themen-Issues #34–#39, Ideen-Issues #8–#23, #28, #29 geschlossen
 - 16.12.2026 Repo-Grundstruktur angelegt (CLAUDE.md, konzept.md, stand.md)
 
 ---

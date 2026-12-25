@@ -19,20 +19,31 @@ Abstimmung läuft per Videocall oder Chat – Entscheidungen von dort landen in 
 
 ## Backlog
 
-- **Alle Aufgaben, Ideen und Bugs sind GitHub Issues** – nicht in `docs/stand.md` doppelt führen. Dort stehen nur Issue-Nummern (z. B. „#4 Grundgerüst“).
-- Neue Aufgabe? Issue mit passender Vorlage anlegen (Feature, Bug, Idee) und Labels setzen: Art (`feature`, `bug`, `idee`, `doku`), Bereich (`gameplay`, `grafik`, `technik`), ggf. Priorität (`prio: hoch`, `prio: später`).
+> Neues System seit 18.12.2026: **Themen statt Einzel-Ideen, immer nur ein Thema aktiv, Gedanken in `docs/notizen.md`.**
+
+### Die drei Orte
+
+| Was | Wo | Beispiel |
+|-----|----|----------|
+| Großes Thema (Rohstoffe, Gebäude …) | **Themen-Issue** mit Label `thema` | #34 Thema: Rohstoffe und Wirtschaft |
+| Konkrete Aufgabe oder Bug | **Issue** mit Vorlage (Feature, Bug) | #4 Erstes spielbares Grundgerüst |
+| Loser Gedanke, noch nicht besprochen | **Eine Zeile in `docs/notizen.md`** | „18.12. Lutz [Gebäude]: Windrad fällt bei Sturm aus“ |
+
+Das Warum (wie Dinge zusammenspielen) steht in den Konzeptdateien unter `docs/` (z. B. `rohstoffe.md`, `gebaeude.md`, `umwelt.md`). Issues beschreiben nur Aufgaben und offene Fragen und verlinken auf das Konzept.
+
+### Regeln
+
+- **Immer nur ein Thema aktiv.** Das aktive Themen-Issue hat das Label `aktiv` und steht auf dem Board in „In Arbeit“. Ein Thema ist fertig, wenn seine Konzeptdatei von beiden abgesegnet und gemerged ist. Dann bekommt das nächste Thema das Label `aktiv`. Reihenfolge: siehe `docs/stand.md`.
+- **Gedanken nebenbei → `docs/notizen.md`, kein neues Issue.** Fällt jemandem etwas ein, das nicht zum aktiven Thema gehört (oder noch nicht besprochen ist), kommt es als eine Zeile in die Notizdatei: Datum, Name, `[Thema]`, Gedanke. Änderungen an Dateien lösen keine Benachrichtigung aus – das ist gewollt. Wie jede Änderung geht auch eine neue Notiz über einen Branch und Pull Request; mehrere Notizen dürfen gesammelt in einem PR kommen.
+- **Wird ein Thema aktiv:** Notizen zu diesem Thema aus `docs/notizen.md` ins Themen-Issue oder die Konzeptdatei übernehmen und aus der Notizdatei löschen.
+- **Entscheidungen landen beim richtigen Thema.** Jede Entscheidung kommt in die Konzeptdatei des Themas, zu dem sie gehört – auch wenn gerade ein anderes Thema aktiv ist. Im aktiven Thema steht nur ein kurzer Verweis. Beispiel: Verschmutzungswert des Kohlekraftwerks → `umwelt.md`; in `rohstoffe.md` nur „siehe umwelt.md“. So gibt es jeden Wert nur an einer Stelle.
+- **Neue Issues nur für** konkrete Aufgaben (Feature, Bug, Doku) oder ein neues Thema, auf das sich beide geeinigt haben. Labels: Art (`feature`, `bug`, `doku`, `thema`), Bereich (`gameplay`, `grafik`, `technik`), ggf. Priorität (`prio: hoch`, `prio: später`).
+- **Teilaufgaben eines Themas** (z. B. ein einzelnes Gebäude bauen) hängen als **Sub-Issues** unter dem Themen-Issue. So sieht man den Fortschritt pro Thema.
 - Vor dem Start einer Aufgabe: das Issue sich selbst zuweisen und auf dem Kanban-Board nach „In Arbeit“ schieben.
-- Pull Requests verweisen auf ihr Issue mit „Closes #NR“ in der Beschreibung – dann schließt GitHub das Issue beim Merge automatisch. Das Wort muss Englisch sein (`Closes`, `Fixes` oder `Resolves`); „Schließt #NR“ erkennt GitHub nicht. Mehrere Issues: „Closes #4, closes #7“.
-- Ideen (Label `idee`) sind noch nicht entschieden. Nicht umsetzen, bevor sie im Call besprochen und zu einem Feature gemacht wurden.
-
-### Arbeitsweise mit Board und Issues
-
-- **Ein einziges Board.** Keine Unter-Boards – sonst liegen Karten doppelt oder werden vergessen.
-- **Große Themen als Sammel-Issues.** Für einen Bereich wie „Produktionsgebäude“ gibt es ein Sammel-Issue; die einzelnen Teile (z. B. jedes Gebäude) hängen als **Sub-Issues** darunter. So sieht man den Fortschritt pro Thema.
-- **Themen-Labels statt Unter-Boards.** Wird ein Thema groß, bekommt es ein Label wie `bereich: wirtschaft`. Im Board gibt es dafür eine gefilterte Ansicht als eigenen Tab – die wirkt wie ein Unter-Board.
-- **Ideen erst locker sammeln.** Nach jedem Call wird jede Idee ein Issue mit Label `idee`. Erst wenn wir uns entschieden haben, sie zu bauen, wird daraus ein Feature (Label ändern, „Fertig, wenn …“ ergänzen).
-- **Keine doppelten Ideen.** Bevor du ein neues Ideen-Issue anlegst, suche in den offenen und geschlossenen Issues nach ähnlichen Einträgen. Gibt es schon eins, ergänze dort einen Kommentar, statt ein neues anzulegen. Fallen trotzdem echte Dubletten auf: Wichtiges aus dem jüngeren Issue ins ältere übernehmen und das jüngere mit dem Kommentar „Duplikat von #X“ schließen (Grund „duplicate“), damit nichts verloren geht.
-- **Das Warum steht im Konzept.** Wie Dinge zusammenspielen (z. B. wie Produktionsgebäude sich gegenseitig beliefern), gehört in `docs/konzept.md`. Issues beschreiben nur die konkreten Aufgaben und verlinken auf den passenden Konzept-Abschnitt.
+- Pull Requests verweisen auf ihr Issue mit „Closes #NR“ in der Beschreibung – dann schließt GitHub das Issue beim Merge automatisch. Das Wort muss Englisch sein (`Closes`, `Fixes` oder `Resolves`); „Schließt #NR“ erkennt GitHub nicht. Mehrere Issues: „Closes #4, closes #7“. (Bei Themen-Issues nur „Gehört zu #NR“, damit das Thema nicht vorzeitig schließt.)
+- **Ein einziges Board.** Keine Unter-Boards. Wer nur ein Thema sehen will, filtert nach Label.
+- **Keine Dubletten.** Vor einem neuen Issue in offenen und geschlossenen Issues suchen. Echte Dubletten: Wichtiges ins ältere übernehmen, das jüngere mit „Duplikat von #X“ schließen (Grund „duplicate“).
+- Die alten Ideen-Issues (#8–#23, #28, #29) wurden am 18.12.2026 in die Themen-Issues #34–#39 zusammengelegt und geschlossen. Ihr Text bleibt lesbar; bei Bedarf einfach wieder öffnen.
 
 ## Wie du mit uns arbeitest
 
@@ -105,13 +116,14 @@ Dabei beachten:
 ├── werkzeuge/         ← Skripte, z. B. migration_erzeugen.py
 ├── assets/            ← Grafiken, Sounds
 └── docs/
-    ├── konzept.md     ← WAS wir bauen
+    ├── konzept.md     ← WAS wir bauen (Details: rohstoffe.md, gebaeude.md, umwelt.md …)
+    ├── notizen.md     ← lose Gedanken, noch nicht besprochen
     ├── architektur.md ← WIE der Code aufgebaut ist
     └── stand.md       ← WO wir gerade stehen
 ```
 
 ## Session-Ritual
 
-**Am Anfang:** `CLAUDE.md` und `docs/stand.md` lesen (vor Arbeit am Code auch `docs/architektur.md`), offene Issues ansehen, kurz zusammenfassen, was offen ist, dann fragen, woran wir heute arbeiten.
+**Am Anfang:** `CLAUDE.md` und `docs/stand.md` (vor allem „Gerade aktiv“) lesen, `docs/notizen.md` überfliegen, das aktive Themen-Issue ansehen (vor Arbeit am Code auch `docs/architektur.md` lesen), kurz zusammenfassen, was offen ist, dann fragen, woran wir heute arbeiten.
 
-**Am Ende:** `docs/stand.md` aktualisieren (was erledigt wurde, was neu offen ist, was entschieden wurde) und mit committen.
+**Am Ende:** `docs/stand.md` aktualisieren – vor allem „Gerade aktiv“ (was ist neu, welche Fragen warten auf den anderen) – und mit committen.

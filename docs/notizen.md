@@ -2,7 +2,6 @@
 
 > Hier landen spontane Gedanken, die **noch nicht besprochen** sind. Kein Issue, keine Benachrichtigung.
 > Entscheidungen gehören nicht hierher, sondern in die Konzeptdatei ihres Themas.
-> Die Regeln dazu sind ein Vorschlag von Lutz (PR #40), Jan schaut sie sich noch an.
 
 **So geht's:** Eine Zeile pro Gedanke, unter dem passenden Thema: Datum, Name, Gedanke.
 Wird ein Thema aktiv, übernimmt Claude die Notizen dazu ins Themen-Issue oder die Konzeptdatei und löscht sie hier.

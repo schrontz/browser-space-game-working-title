@@ -20,6 +20,7 @@ async function ladePlanet() {
 }
 function oeffnePlanet() {
   if (ansicht === 'kontinent') schliesseKontinent();
+  verstecktSystem();
   ansicht = 'planet'; netzModus = null;
   $('planet').hidden = false; $('karte').hidden = true; $('auftraege').hidden = true;
   $('btn-planet').textContent = 'Siedlung';
@@ -85,11 +86,18 @@ function planetPanel() {
     satellitHtml() + planet.kontinente.map((k) => `<h3>${kontinentName(k.nr)}</h3><p class="leise">Zone: ${esc(k.zone)} · ${k.felder.filter((f) => f.gelaende).length} von ${k.felder.length} Feldern bekannt` +
       (k.siedlungen && k.siedlungen.length ? ` · ${k.siedlungen.length === 1 ? '1 Siedlung' : k.siedlungen.length + ' Siedlungen'}` : '') + '</p>' +
       `<button data-planet-kontinent="${k.nr}">Karte öffnen</button>`).join('') +
-    '<h3>Steckbrief</h3><ul class="werte">' + [
-      ['Typ', esc(s.typ)], ['Temperatur', `${zahl1(s.temperatur)} °C im Mittel`], ['Luft', `${esc(s.luft)}, ${zahl1(s.druck)} bar`],
-      ['Wasser', `${zahl1(s.wasser)} % der Oberfläche`], ['Schwerkraft', `${zahl1(s.schwerkraft)} (Erde = 1)`],
-      ['Größe', `${zahl1(s.groesse)} (Erde = 1)`], ['Sonnenlicht', `${zahl1(s.einstrahlung)} (Erde = 1)`]
-    ].map(([n, w]) => `<li>${n}: <b>${w}</b></li>`).join('') + '</ul>';
+    '<h3>Steckbrief</h3>' + steckbriefHtml(s);
+}
+// Steckbrief als Liste, auch für die anderen Planeten im Sonnensystem
+function steckbriefHtml(s) {
+  // Kleine Werte (dünne Luft, wenig Licht) genauer zeigen, sonst stünde dort 0
+  const genau = (x) => (x > 0 && x < 0.1 ? (+x.toPrecision(1)).toLocaleString('de-DE', { maximumFractionDigits: 4 }) : zahl1(x));
+  const gas = s.material === 'Gas';
+  return '<ul class="werte">' + [
+    ['Typ', esc(s.typ)], ['Temperatur', `${zahl1(s.temperatur)} °C im Mittel`], ['Luft', gas ? 'nur Gas, kein fester Boden' : s.druck > 0 ? `${esc(s.luft)}, ${genau(s.druck)} bar` : esc(s.luft)],
+    ...(gas ? [] : [['Wasser', `${zahl1(s.wasser)} % der Oberfläche`]]), ['Schwerkraft', `${genau(s.schwerkraft)} (Erde = 1)`],
+    ['Größe', `${genau(s.groesse)} (Erde = 1)`], ['Sonnenlicht', `${genau(s.einstrahlung)} (Erde = 1)`]
+  ].map(([n, w]) => `<li>${n}: <b>${w}</b></li>`).join('') + '</ul>';
 }
 // Nach jedem Laden: Hat sich etwas getan oder wurde neu gestartet (Zeit springt zurück), Planet neu holen
 function planetAktualisieren() {

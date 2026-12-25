@@ -7,13 +7,14 @@ und ein Modul pro Thema, das sich über feste Andockstellen einklinkt.
 ```
 src/
   config.js            Verbindung zu Supabase
-  oberflaeche.js       Aussehen eines Planeten: Steckbrief und Klimazone → Farben und Muster (für Karte und Globus)
+  oberflaeche.js       Aussehen eines Planeten: Steckbrief und Klimazone → Farben und Muster (für Karte, Globus und Sonnensystem)
   kachelboden.js       Bodentextur, Kacheln, Schatten, leuchtende Ränder, Wald und Berge für karte.js
   einfach.js           einfache Grafikstufe: schlichte Kacheln, Masten und Farben statt Texturen
   karte.js             isometrische 3D-Darstellung (three.js), für Siedlung und Kontinent
   netzbau.js           Aussehen der Wege und Stromtrassen, abhängig von Steckbrief und Klimazone
                        (alle Varianten ansehen: werkzeuge/vorschau-netz.html)
   globus.js            Planet als drehbare Kugel (three.js)
+  sonnensystem.js      Sonne, Umlaufbahnen und Planeten (three.js)
   style.css
   kern/
     grundlagen.js      Zustand, Hilfen, Server-Aufrufe, Spielwerte (regel), Andockstellen (modul)
@@ -31,9 +32,10 @@ src/
     siedlungen.js      mehrere Siedlungen, Schwerpunkt
     kontinent.js       Kontinentkarte, Erkundungstrupps, Siedlerkapseln
     planeten.js        Planet-Ansicht und Steckbrief
+    sonnensystem.js    Sonnensystem-Ansicht: Planetenliste, Umlaufzeiten, Zeitraffer-Vorschau
     logistik.js        Transporte zwischen Siedlungen
     grafik.js          Auswahl der Grafikstufe im Menü (Detailliert oder Einfach)
-    ansichten.js       blendet Forschung, Umwelt, Kontinent, Planet und Transporte erst ein, wenn sie
+    ansichten.js       blendet Forschung, Umwelt, Kontinent, Planet, Sonnensystem und Transporte erst ein, wenn sie
                        freigeschaltet sind, mit Hinweis „Neu: …“
 ```
 
@@ -97,7 +99,7 @@ Siedlung, Kontinent und Globus malen damit je eine Textur, einmal und nur neu, w
 ## Zwei Grafikstufen
 
 Im Menü (⋯) wählt jeder „Detailliert“ oder „Einfach“, gemerkt wird das im Browser (`localStorage`, `grafikstufe`).
-`Einfach.an` sagt `karte.js` und `globus.js`, welche Stufe gilt. Gezeichnet wird immer nur diese eine.
+`Einfach.an` sagt `karte.js`, `globus.js` und `sonnensystem.js`, welche Stufe gilt. Gezeichnet wird immer nur diese eine.
 
 - Beide Stufen bekommen dieselben Daten. Was eine Kachel ist, steht in der Liste in `karte.js` (`zustand`, `weg`,
   `schatten`, `vorkommen` …), das Aussehen dazu in `kachelboden.js` und `netzbau.js` (detailliert) oder `einfach.js`.

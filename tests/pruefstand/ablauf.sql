@@ -191,6 +191,7 @@ select pruefstand.forschung('R2', 1);
 select pruefstand.forschung('R3', 1);
 select pruefstand.forschung('R5', 2);
 select pruefstand.geben('{"Ferrit": 60000, "Gestein": 40000, "Beton": 2000, "Stahl": 8000, "Silizium": 2000, "Plastik": 2000, "Treibstoff": 4000, "Nahrung": 900000, "Wasser": 900000}');
+select pruefstand.tun('sonnensystem ohne satellit', 'public.spiel_sonnensystem()');
 select pruefstand.tun('satellit ohne rampe', 'public.spiel_satellit()');
 select pruefstand.bauen('startrampe');
 select pruefstand.warten(3600);
@@ -206,6 +207,9 @@ select pruefstand.warten(86400);
 select pruefstand.tun('planet (halb aufgedeckt)', 'public.spiel_planet()', true);
 select pruefstand.warten(86400);
 select pruefstand.tun('planet', 'public.spiel_planet()', true);
+-- Sonnensystem: mit dem Satelliten sichtbar, zweimal gefragt = dasselbe System
+select pruefstand.tun('sonnensystem', 'public.spiel_sonnensystem()', true);
+select pruefstand.tun('sonnensystem (gleich geblieben)', '(select public.spiel_sonnensystem() = public.spiel_sonnensystem())', true);
 select pruefstand.tun('fähre', 'public.spiel_faehre(1)');
 select pruefstand.warten(7200);
 select pruefstand.tun('kontinent 1', 'public.spiel_kontinent(1)', true);

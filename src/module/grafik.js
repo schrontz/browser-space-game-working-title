@@ -16,7 +16,7 @@ modul({
       setzeGrafik(b.dataset.grafik);
       localStorage.setItem('grafikstufe', b.dataset.grafik);
       // Nur die offene Ansicht neu zeichnen, die anderen folgen beim Öffnen
-      if (stand) ({ siedlung: zeichneKarte, kontinent: zeichneKontinent, planet: zeichnePlanet })[ansicht]();
+      if (stand) ({ siedlung: zeichneKarte, kontinent: zeichneKontinent, planet: zeichnePlanet, sonnensystem: zeichneSystem })[ansicht]();
     }
   }
 });

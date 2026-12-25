@@ -18,6 +18,7 @@ Die Migrationen in `supabase/migrations/` bleiben das Protokoll, mit dem Änderu
 | `logistik` | Logistikzentrum, Lieferungen, Routen |
 | `netz` | Stromtrassen, Wege, Umspannwerk |
 | `planeten` | Steckbrief des Planeten, Lage und Zone der Kontinente aus dem Seed, Startrampe, Satellit, Landefähre |
+| `sonnensystem` | Sonne, Umlaufbahnen und Planeten eines Systems aus dem Seed, Zuordnung der Spieler |
 
 Jedes Modul hat bis zu drei Dateien: `tabellen.sql`, `daten.sql` (Grunddaten), `funktionen.sql`.
 `reihenfolge.txt` legt fest, in welcher Reihenfolge sie geladen werden (`werkzeuge/module_laden.sh`).

@@ -95,10 +95,11 @@ function baulisteReiter() {
 let panelInhalt = '';
 function zeichnePanel() {
   const p = $('panel');
-  const inhalt = JSON.stringify([ansicht, stand.siedlung, gewaehlt, !!netzModus, ansicht === 'kontinent' && [kNr, kFeld]]);
+  const inhalt = JSON.stringify([ansicht, stand.siedlung, gewaehlt, !!netzModus, ansicht === 'kontinent' && [kNr, kFeld], ansicht === 'sonnensystem' && sPlanet]);
   if (inhalt !== panelInhalt) { p.scrollTop = 0; panelInhalt = inhalt; }
   if (ansicht === 'kontinent') { p.innerHTML = kontinentPanel(); return; }
   if (ansicht === 'planet') { p.innerHTML = planetPanel(); return; }
+  if (ansicht === 'sonnensystem') { p.innerHTML = systemPanel(); return; }
   if (netzModus) { p.innerHTML = netzPanel(); return; }
   let html = '';
   const netzKnopf = '<p><button class="zweit" data-netz-auf="1">Stromtrassen und Wege</button></p>';

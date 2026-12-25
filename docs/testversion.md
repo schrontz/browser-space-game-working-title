@@ -335,3 +335,13 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     - Die Wahl merkt sich der Browser, nicht das Spielkonto: Auf einem anderen Gerät wählt man neu.
     - ❓ Annahmen von Claude: Masten und Leitungen sind auch bei „Einfach“ klein und gedämpft (wie von Lutz bei „Detailliert“
       gewünscht) und leuchten nur beim Verlegen. Unerkundete Kacheln sind etwas dunkler, Wege ohne Anschluss auch.
+45. **Sonnensystem ansehen** (Go von Lutz, 24.12.2026, `docs/sonnensystem.md`). Braucht die Migration `20261224222542_sonnensystem.sql`.
+    - Jeder Spieler hat sein eigenes Sonnensystem aus dem Seed: vier Arten von Sonnen, am Start drei davon, mit 5 bis 8 Planeten.
+      Bestehende Spielstände bekommen ihres automatisch dazu, an der Heimat ändert sich nichts.
+    - Knopf „Sonnensystem“ oben, sobald der eigene Satellit in der Umlaufbahn ist ❓. Vor der Migration bleibt er unsichtbar.
+    - Klick auf einen Planeten zeigt Typ, Umlaufzeit, Entfernung, nächste Annäherung und Steckbrief. „Zeitraffer ansehen“ ist nur eine Vorschau.
+    - Ein Heimatjahr dauert 14 Tage, der längste Umlauf 89 Tage (Wunsch von Lutz: höchstens 1 bis 3 Monate).
+    - Nur ansehen: Hinfliegen und Besiedeln besprechen Lutz und Jan noch.
+    - Aussehen wie die übrigen Ansichten (Wunsch von Lutz): „Detailliert“ nimmt dieselben Bodenmuster, Farben, Wolken und dieselbe
+      Lufthülle wie Karte und Planet, „Einfach“ bleibt bei einer Farbe je Planet. Wo auf einem Planeten Land und Meer liegen, ist hier nur Optik.
+    - ❓ Annahmen von Claude: Planeten heißen vorerst „Planet 1“, „Planet 2“ …; Farben und Größen in der Ansicht.

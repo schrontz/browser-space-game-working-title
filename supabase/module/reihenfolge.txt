@@ -9,3 +9,4 @@ siedlungen
 logistik
 netz
 planeten
+sonnensystem

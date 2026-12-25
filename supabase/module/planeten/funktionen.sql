@@ -21,11 +21,18 @@ CREATE FUNCTION public._planet_steckbrief(p_user uuid) RETURNS jsonb
     SET search_path TO ''
     AS $$
   -- Einzige Stelle, die andere Module nach dem Planeten fragen (docs/planeten-steckbrief.md).
-  -- Heute bekommt jeder die feste Heimat, später rechnet das Sonnensystem den Steckbrief aus dem Seed aus.
-  select h || jsonb_build_object(
-    'schwerkraft', (h->>'groesse')::float8 * (h->>'dichte')::float8,
-    'temperatur', round((255 * power((h->>'einstrahlung')::float8, 0.25) - 273 + (h->>'treibhaus')::float8)::numeric))
-  from public._planet_regel('heimat') h
+  -- Hier die feste Heimat, für alle gleich. Die übrigen Planeten rechnet das Modul sonnensystem aus dem Seed aus.
+  select public._planet_werte(public._planet_regel('heimat'))
+$$;
+
+CREATE FUNCTION public._planet_werte(p_steckbrief jsonb) RETURNS jsonb
+    LANGUAGE sql IMMUTABLE
+    SET search_path TO ''
+    AS $$
+  -- Ergänzt die beiden ausgerechneten Werte eines Steckbriefs: Schwerkraft und mittlere Temperatur in °C
+  select p_steckbrief || jsonb_build_object(
+    'schwerkraft', (p_steckbrief->>'groesse')::float8 * (p_steckbrief->>'dichte')::float8,
+    'temperatur', round((255 * power((p_steckbrief->>'einstrahlung')::float8, 0.25) - 273 + (p_steckbrief->>'treibhaus')::float8)::numeric))
 $$;
 
 CREATE FUNCTION public._planet_abstand(p_breite1 double precision, p_laenge1 double precision, p_breite2 double precision, p_laenge2 double precision) RETURNS double precision
@@ -326,6 +333,8 @@ REVOKE ALL ON FUNCTION public._planet_regel(p_name text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public._planet_seed(p_user uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._planet_steckbrief(p_user uuid) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._planet_werte(p_steckbrief jsonb) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public.spiel_planet() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.spiel_planet() TO authenticated;

@@ -2,7 +2,7 @@
 // für Vorschau und Warnungen.
 'use strict';
 
-let netzModus = null;   // { art: 'trasse' | 'weg', stufe, start: {q, r}, pfad: [{q, r}] }
+let netzModus = null;   // { art: 'trasse' | 'weg', stufe, start: {q, r}, pfad: [{q, r}], einmal: true = nach einer Strecke fertig }
 const NACHBARN = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
 const nz = () => stand.netz || { aktiv: false, felder: [], strom: [], trassen_verbunden: [], wege_verbunden: [], bonus: {}, trasse: [], weg: [] };
 const NETZ_ART = { trasse: 'Stromtrasse', weg: 'Weg' };
@@ -200,7 +200,7 @@ modul({
   name: 'netz',
   knoepfe: {
     netzAuf: () => { netzModus = { art: 'trasse', stufe: 1, start: gewaehlt, ziel: null, pfad: null }; zeichneKarte(); zeichnePanel(); },
-    netzStrecke: (b) => { netzModus = { art: b.dataset.netzStrecke, stufe: +b.dataset.netzStufe, start: gewaehlt, ziel: null, pfad: null }; zeichneKarte(); zeichnePanel(); },
+    netzStrecke: (b) => { netzModus = { art: b.dataset.netzStrecke, stufe: +b.dataset.netzStufe, start: gewaehlt, ziel: null, pfad: null, einmal: true }; zeichneKarte(); zeichnePanel(); },
     netzEnde: () => { netzModus = null; zeichneKarte(); zeichnePanel(); },
     netzArt: (b) => {
       // Die gewählte Strecke bleibt: für die neue Art neu suchen
@@ -210,8 +210,13 @@ modul({
     },
     netzNeu,
     netzBauen: () => {
-      const m = netzModus;
-      rufe('spiel_netz_bauen', { p_art: m.art, p_stufe: m.stufe, p_felder: m.pfad }).then(() => { if (netzModus) netzNeu(); });
+      const m = netzModus, vorher = stand;
+      // Aus dem Ringmenü gestartet: Nach dem Bauen ist das Verlegen vorbei, damit ein Tipp auf die Karte wieder das Menü öffnet.
+      // Hat es nicht geklappt, bleibt die Strecke stehen.
+      rufe('spiel_netz_bauen', { p_art: m.art, p_stufe: m.stufe, p_felder: m.pfad }).then(() => {
+        if (netzModus !== m || stand === vorher) return;
+        if (m.einmal) KNOEPFE.netzEnde(); else netzNeu();
+      });
     },
     netzAusbau: (b) => rufe('spiel_netz_bauen', { p_art: b.dataset.netzAusbau, p_stufe: +b.dataset.netzStufe, p_felder: [gewaehlt] }),
     netzAbriss: (b) => {

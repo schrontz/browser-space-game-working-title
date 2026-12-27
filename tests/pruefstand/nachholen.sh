@@ -31,14 +31,15 @@ gleich "Lieferungen offline wie beim Zuschauen (24 Std.)" "$(lauf 1)" "$(lauf 96
 # 2. Lange Abwesenheit: in Etappen dasselbe Ergebnis wie am Stück, und jeder Aufruf bleibt kurz
 sql -c "begin" -c "select setseed(0.2)" -c "select pruefstand.nachschub('${A}02', 3, 2)" -c "select pruefstand.zurueck(36)" -c "commit" > /dev/null
 soll=$(sql -c "begin" -c "set local test.uid = '${A}02'" -c "do 'begin perform public.spiel_laden(); end'" -c "select pruefstand.kurz('${A}02')" -c "rollback")
-etappe 0.5
+etappe 0.05  # sehr kurz, damit auch ein schneller Rechner mehrere Etappen braucht
 sql -c "update public.spielstaende set echtzeit = now() - interval '36 hours' where spieler = '${A}02'" > /dev/null
 n=0; weiter=t; laengste=0; spielzug=""
 while [[ $weiter == t && $n -lt 500 ]]; do
   start=$(date +%s%N)
   weiter=$(sql -c "set test.uid = '${A}02'" -c "set statement_timeout = '8s'" -c "$laden")
   ms=$(( ($(date +%s%N) - start) / 1000000 )); (( ms > laengste )) && laengste=$ms; n=$((n + 1))
-  if [[ $n == 1 ]]; then spielzug=$(sql -c "set test.uid = '${A}02'" -c "select public.spiel_bauen('lager', 2, 0)" 2>&1 | grep -c 'holen noch die Zeit' || true); fi
+  # Rechenzeit 0 = genau ein Zeitabschnitt je Aufruf: So ist der Rest sicher noch nicht nachgeholt, egal wie schnell der Rechner ist
+  if [[ $n == 1 ]]; then etappe 0; spielzug=$(sql -c "set test.uid = '${A}02'" -c "select public.spiel_bauen('lager', 2, 0)" 2>&1 | grep -c 'holen noch die Zeit' || true); etappe 0.05; fi
 done
 stimmt "36 Std. Abwesenheit in Etappen geschafft ($n Aufrufe, längster $laengste ms)" "$([[ $weiter == f && $n -gt 1 ]] && echo t || echo f)" "weiter=$weiter, Aufrufe=$n"
 gleich "Spielzüge warten, bis alles nachgeholt ist" "$spielzug" 1

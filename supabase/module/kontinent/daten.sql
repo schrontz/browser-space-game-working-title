@@ -25,4 +25,6 @@ INSERT INTO public.regeln (bereich, name, modul, wert, beschreibung) VALUES ('ko
 INSERT INTO public.regeln (bereich, name, modul, wert, beschreibung) VALUES ('kontinent', 'hoehle_verlust', 'kontinent', '0.08', 'ersetzt das normale Risiko der Reise');
 INSERT INTO public.regeln (bereich, name, modul, wert, beschreibung) VALUES ('kontinent', 'hoehle_menge_min', 'kontinent', '500', NULL);
 INSERT INTO public.regeln (bereich, name, modul, wert, beschreibung) VALUES ('kontinent', 'hoehle_menge_max', 'kontinent', '1500', NULL);
+INSERT INTO public.regeln (bereich, name, modul, wert, beschreibung) VALUES ('kontinent', 'hoehle_selbst_min', 'kontinent', '1000', '❓ Höhle selbst erkunden: so viel liegt mindestens darin (wie in der Probe-Höhle)');
+INSERT INTO public.regeln (bereich, name, modul, wert, beschreibung) VALUES ('kontinent', 'hoehle_selbst_max', 'kontinent', '1500', '❓ und so viel höchstens');
 INSERT INTO public.regeln (bereich, name, modul, wert, beschreibung) VALUES ('kontinent', 'hoehle_rohstoffe', 'kontinent', '["Ferrit", "Quarzit", "Gestein", "Kohle"]', '❓');

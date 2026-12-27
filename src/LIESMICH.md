@@ -17,6 +17,7 @@ src/
   sonnensystem.js      Sonne, Umlaufbahnen und Planeten (three.js)
   ringmenue.js         Ringmenü aus Sechsecken, kennt das Spiel nicht: zeichnet einen Baum von Einträgen
   kaertchen.js         kleines Feld mit Text und Knöpfen auf einer Karte, z. B. neben dem Ringmenü
+  hoehle.js            Höhle selbst erkunden: 2D-Spiel von oben, kennt das übrige Spiel nicht
   style.css
   kern/
     grundlagen.js      Zustand, Hilfen, Server-Aufrufe, Spielwerte (regel), Andockstellen (modul)
@@ -35,6 +36,7 @@ src/
     siedlungen.js      mehrere Siedlungen, Schwerpunkt
     kontinent.js       Kontinentkarte, Erkundungstrupps, Siedlerkapseln
     kontinentmenue.js  das Ringmenü an einem Feld der Kontinentkarte (Einträge: feldTeile in kontinent.js)
+    hoehlen.js         offene Höhlen: selbst erkunden (öffnet hoehle.js) oder würfeln
     planeten.js        Planet-Ansicht und Steckbrief
     sonnensystem.js    Sonnensystem-Ansicht: Planetenliste, Umlaufzeiten, Zeitraffer-Vorschau
     logistik.js        Transporte zwischen Siedlungen
@@ -44,7 +46,7 @@ src/
                        freigeschaltet sind, mit Hinweis „Neu: …“
 ```
 
-Die Modulnamen sind dieselben wie unter `supabase/module/` (nur `ansichten`, `baumenue`, `boden`, `grafik`, `kontinentmenue` und `produktion` gibt es allein im Browser).
+Die Modulnamen sind dieselben wie unter `supabase/module/` (nur `ansichten`, `baumenue`, `boden`, `grafik`, `hoehlen`, `kontinentmenue` und `produktion` gibt es allein im Browser; die Höhlen-Regeln liegen in der Datenbank bei `kontinent`).
 
 ## Wie die Dateien zusammenhängen
 

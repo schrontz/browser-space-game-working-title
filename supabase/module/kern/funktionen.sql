@@ -84,61 +84,97 @@ begin
   update public.spielstaende set vorrat = v where user_id = p_user;
 end $$;
 
-CREATE FUNCTION public._bilanz(p_user uuid, p_vorrat jsonb) RETURNS jsonb
+CREATE FUNCTION public._basis(p_ort uuid) RETURNS jsonb
     LANGUAGE plpgsql STABLE
     SET search_path TO ''
     AS $$
+  -- Kern: teure Zwischenwerte der Siedlung, wenn möglich aus dem Zwischenspeicher. Er zählt nur, wenn sein Fingerabdruck
+  -- noch passt; sonst wird neu gerechnet. Gespeichert wird in _basis_merken.
+declare neu text := public._basis_abdruck(p_ort); b jsonb;
+begin
+  select basis into b from public.bilanz_basis where ort = p_ort and abdruck = neu;
+  return coalesce(b, public._basis_rechnen(p_ort));
+end $$;
+
+CREATE FUNCTION public._basis_abdruck(p_ort uuid) RETURNS text
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Kern: Fingerabdruck von allem, wovon _basis_rechnen abhängt. Ändert sich etwas davon, gilt der Zwischenspeicher nicht mehr.
+  -- Liest ein Modul in _kontext_, _mod_ oder beim Forschungslimit eine neue Tabelle, gehört sie hier dazu.
+  -- Der Prüfstand (tests/pruefstand/basis.sh) meldet, wenn eine fehlt.
+  with sp as (select public._spieler(p_ort) as id)
+  select md5(row(
+    (select string_agg(g::text, ';' order by g.id) from public.gebaeude g where g.user_id = p_ort),
+    (select string_agg(n::text, ';' order by n.q, n.r) from public.netz n where n.user_id = p_ort),
+    (select string_agg(v::text, ';' order by v.q, v.r) from public.vorkommen v where v.user_id = p_ort),
+    -- Der Schwerpunkt wirkt ab einem Zeitpunkt, auch wenn niemand etwas baut
+    'schwerpunkt ' || coalesce(public._schwerpunkt_aktiv(p_ort), '-'),
+    -- Von Forschungsaufträgen zählt nur, was in der Liste steht, nicht die Restzeit (sie verschiebt sich bei Pausen)
+    (select string_agg(a.forschung || a.ziel_stufe, ';' order by a.id) from public.forschungsauftraege a where a.user_id = p_ort),
+    (select string_agg(f::text, ';' order by f.forschung) from public.forschungen f, sp where f.user_id = sp.id),
+    (select string_agg(s::text, ';' order by s.id) from public.siedlungen s, sp where s.user_id = sp.id),
+    (select string_agg(o::text, ';' order by o.user_id) from public.orte o, sp where o.user_id in (p_ort, sp.id)),
+    (select string_agg(f::text, ';' order by f.nr) from public.planet_funde f, sp where f.user_id = sp.id),
+    -- Spielwerte, Typen und die Funktionen selbst: Eine Migration macht alle Zwischenstände ungültig
+    (select md5(string_agg(r::text, ';' order by r.bereich, r.name)) from public.regeln r),
+    (select md5(string_agg(t::text, ';' order by t.id)) from public.gebaeude_typen t),
+    (select md5(string_agg(t::text, ';' order by t.id)) from public.forschung_typen t),
+    (select md5(string_agg(p.oid || ':' || p.xmin, ';' order by p.oid)) from pg_catalog.pg_proc p
+       where p.pronamespace = 'public'::regnamespace))::text)
+$$;
+
+CREATE FUNCTION public._basis_merken(p_ort uuid) RETURNS jsonb
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+  -- Kern: wie _basis, legt neu gerechnete Werte aber in den Zwischenspeicher. Läuft vor jedem Zeitabschnitt.
+declare neu text := public._basis_abdruck(p_ort); b jsonb;
+begin
+  select basis into b from public.bilanz_basis where ort = p_ort and abdruck = neu;
+  if b is null then
+    b := public._basis_rechnen(p_ort);
+    insert into public.bilanz_basis (ort, abdruck, basis) values (p_ort, neu, b)
+      on conflict (ort) do update set abdruck = excluded.abdruck, basis = excluded.basis;
+  end if;
+  return b;
+end $$;
+
+CREATE FUNCTION public._basis_rechnen(p_ort uuid) RETURNS jsonb
+    LANGUAGE plpgsql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Kern: alles für die Bilanz, was nur von Gebäuden, Netz, Forschung und Lage abhängt, nicht vom Vorrat. _bilanz verteilt
+  -- damit Arbeiter, Energie und Rohstoffe. Listen haben einen Eintrag je Gebäude (ids), erz und ver je Gebäude und Rohstoff.
 declare
   res text[] := array(select jsonb_array_elements_text(public._regel('rohstoffe')));
-  nr int := array_length(res, 1);
-  g record; w jsonb;
+  g record; w jsonb; k int; mult float8;
   ids bigint[] := '{}'; en float8[] := '{}'; arb float8[] := '{}'; pri int[] := '{}';
   erz float8[] := '{}'; ver float8[] := '{}';
-  nb int := 0; i int; k int; iter int; p int;
-  bew float8 := 0; arb_sum float8 := 0; lager float8 := 0; gas float8 := 0; rest float8;
-  arb_t float8[] := array[0,0,0]; wr_t float8[] := array[1,1,1];
-  ed_t float8[]; er_t float8[];
-  e_prod float8; e_bed float8; base float8; inpmin float8;
-  prod float8[]; dem float8[]; inp float8[]; inp_neu float8[];
-  bedarf jsonb := public._regel('verbrauch_pro_bewohner'); versorgung float8 := 1;
-  effs jsonb := '{}'; raten jsonb := '{}'; erz_j jsonb := '{}'; ver_j jsonb := '{}';
+  bew float8 := 0; arb_sum float8 := 0; lager float8 := 0; gas float8 := 0; arb_t float8[] := array[0,0,0];
   -- Forschungspunkte der Labore
-  labore text[] := array(select distinct labor from public.forschung_typen);
-  pkt float8[] := '{}'; f_rate float8 := 0; mult float8;
+  labore text[] := array(select distinct labor from public.forschung_typen); pkt float8[] := '{}';
   -- Zwischenergebnisse der Module (Kontext) und ihre Faktoren (Modifikatoren): Schlüssel 'gebäude|wert|rohstoff', * = alle
-  kontext jsonb := public._kontext(p_user); mods jsonb := '{}'; m record; mk text;
-  f_arbeitskraft float8; f_auftrag_en float8;
-  -- Leistung (manuell gedrosselt) und Aufträge, die Arbeiter und Energie brauchen
-  lf float8; w_rest float8; e_rest float8; a record; a_arb float8 := 0; a_en float8 := 0;
-  -- Abzüge der Module: fest gebundene Arbeiter und Energie (z. B. Trupps und Transporter unterwegs)
-  abzuege jsonb := public._abzuege(p_user); abz jsonb;
-  abz_modul jsonb := '{}'; ges_arb float8; ges_en float8;
+  kontext jsonb := public._kontext(p_ort); mods jsonb := '{}'; m record; mk text;
+  lf float8;
   -- Stillstehende Gebäude (Faktor 0 auf „alle“, z. B. ohne Strom)
   an float8; ohne bigint[] := '{}';
-  -- Laufende Aufträge der Module (Forschung, Erkundung …), die Arbeiter und Energie brauchen: je Modul die ids
-  aktiv jsonb := '{}'; pausiert jsonb := '{}';
 begin
-  for abz in select * from jsonb_array_elements(abzuege) loop
-    abz_modul := abz_modul || jsonb_build_object(abz->>'modul', abz);
-  end loop;
-  for m in select * from public._modifikatoren(p_user, kontext) loop
+  for m in select * from public._modifikatoren(p_ort, kontext) loop
     mk := coalesce(m.gebaeude_id::text, '*') || '|' || m.wert || '|' || coalesce(m.rohstoff, '*');
     mods := mods || jsonb_build_object(mk, coalesce((mods->>mk)::float8, 1) * m.faktor);
   end loop;
-  f_arbeitskraft := public._faktor(mods, null, 'arbeitskraft');
-  f_auftrag_en := public._faktor(mods, null, 'energie_minus');
 
   for g in select g2.id, g2.typ, g2.stufe, g2.prioritaet, g2.q, g2.r, g2.leistung, t.braucht_vorkommen
            from public.gebaeude g2
            join public.gebaeude_typen t on t.id = g2.typ
-           where g2.user_id = p_user and g2.stufe >= 1 order by g2.id loop
+           where g2.user_id = p_ort and g2.stufe >= 1 order by g2.id loop
     w := public._werte(g.typ, g.stufe);
     lf := g.leistung / 100.0;   -- manuell gedrosselt: Produktion, Verbrauch, Arbeiter und Energie sinken gleich stark
     -- Faktor 0 auf „alle“ (z. B. ohne Strom): Das Gebäude steht still, nichts wirkt
     an := public._faktor(mods, g.id, 'alle');
     if an = 0 then ohne := ohne || g.id; end if;
     lf := lf * an;
-    nb := nb + 1;
     ids := ids || g.id;
     pri := pri || g.prioritaet::int;
     en  := en  || lf * case when (w->>'energie')::float8 < 0 then (w->>'energie')::float8 * public._faktor(mods, g.id, 'energie_minus')
@@ -152,12 +188,54 @@ begin
     mult := an * public._faktor(mods, g.id, 'lager');
     lager := lager + (w->>'lagerplatz')::float8 * mult;
     gas := gas + (w->>'gasplatz')::float8 * mult;
-    for k in 1..nr loop
+    for k in 1..array_length(res, 1) loop
       erz := erz || case when w->'erzeugt' ? res[k] then (w->'erzeugt'->>res[k])::float8
                     * public._faktor(mods, g.id, 'erzeugt', res[k]) * lf else 0 end;
       ver := ver || case when w->'verbraucht' ? res[k] then (w->'verbraucht'->>res[k])::float8 * lf
                     * public._faktor(mods, g.id, 'verbraucht', res[k]) else 0 end;
     end loop;
+  end loop;
+
+  return jsonb_build_object('kontext', kontext, 'ids', ids, 'prioritaet', pri, 'energie', en, 'arbeiter', arb, 'punkte', pkt,
+    'erzeugt', erz, 'verbraucht', ver, 'ohne_strom', ohne, 'bewohner', bew, 'arbeiter_summe', arb_sum, 'arbeiter_prio', arb_t,
+    'lagerplatz', lager, 'gasplatz', gas,
+    'arbeitskraft', public._faktor(mods, null, 'arbeitskraft'), 'auftrag_energie', public._faktor(mods, null, 'energie_minus'),
+    'vorrat_max', public._forschung_vorrat_max(p_ort));   -- so viele Forschungspunkte passen in den Vorrat
+end $$;
+
+CREATE FUNCTION public._bilanz(p_user uuid, p_vorrat jsonb) RETURNS jsonb
+    LANGUAGE plpgsql STABLE
+    SET search_path TO ''
+    AS $$
+declare
+  res text[] := array(select jsonb_array_elements_text(public._regel('rohstoffe')));
+  nr int := array_length(res, 1);
+  -- Alles, was nicht vom Vorrat abhängt, meist aus dem Zwischenspeicher (Erklärung in _basis_rechnen)
+  basis jsonb := public._basis(p_user);
+  ids bigint[] := public._zahlen(basis->'ids'); en float8[] := public._zahlen(basis->'energie');
+  arb float8[] := public._zahlen(basis->'arbeiter'); pri int[] := public._zahlen(basis->'prioritaet');
+  erz float8[] := public._zahlen(basis->'erzeugt'); ver float8[] := public._zahlen(basis->'verbraucht');
+  nb int := cardinality(ids); i int; k int; iter int; p int;
+  bew float8 := (basis->>'bewohner')::float8; arb_sum float8 := (basis->>'arbeiter_summe')::float8; rest float8;
+  arb_t float8[] := public._zahlen(basis->'arbeiter_prio'); wr_t float8[] := array[1,1,1];
+  ed_t float8[]; er_t float8[];
+  e_prod float8; e_bed float8; base float8; inpmin float8;
+  prod float8[]; dem float8[]; inp float8[]; inp_neu float8[];
+  bedarf jsonb := public._regel('verbrauch_pro_bewohner'); versorgung float8 := 1;
+  effs jsonb := '{}'; raten jsonb := '{}'; erz_j jsonb := '{}'; ver_j jsonb := '{}';
+  -- Forschungspunkte der Labore
+  pkt float8[] := public._zahlen(basis->'punkte'); f_rate float8 := 0;
+  f_arbeitskraft float8 := (basis->>'arbeitskraft')::float8; f_auftrag_en float8 := (basis->>'auftrag_energie')::float8;
+  -- Aufträge, die Arbeiter und Energie brauchen
+  w_rest float8; e_rest float8; a record; a_arb float8 := 0; a_en float8 := 0;
+  -- Abzüge der Module: fest gebundene Arbeiter und Energie (z. B. Trupps und Transporter unterwegs)
+  abzuege jsonb := public._abzuege(p_user); abz jsonb;
+  abz_modul jsonb := '{}'; ges_arb float8; ges_en float8;
+  -- Laufende Aufträge der Module (Forschung, Erkundung …), die Arbeiter und Energie brauchen: je Modul die ids
+  aktiv jsonb := '{}'; pausiert jsonb := '{}';
+begin
+  for abz in select * from jsonb_array_elements(abzuege) loop
+    abz_modul := abz_modul || jsonb_build_object(abz->>'modul', abz);
   end loop;
 
   inp := array_fill(1::float8, array[nr]);
@@ -284,9 +362,9 @@ begin
     'forschung_aktiv', coalesce(aktiv->'forschung', '[]'), 'forschung_pausiert', coalesce(pausiert->'forschung', '[]'),
     'erkundung_aktiv', coalesce(aktiv->'erkundung', '[]'), 'erkundung_pausiert', coalesce(pausiert->'erkundung', '[]'),
     'arbeiter_anteil', case when arb_sum <= 0 then 1 else least(1, bew / arb_sum) end,
-    'lagerplatz', lager, 'gasplatz', gas, 'versorgung', versorgung, 'leistung', effs,
-    'forschung_rate', f_rate, 'ohne_strom', to_jsonb(ohne))
-    || public._bilanz_info(p_user, kontext);
+    'lagerplatz', basis->'lagerplatz', 'gasplatz', basis->'gasplatz', 'versorgung', versorgung, 'leistung', effs,
+    'forschung_rate', f_rate, 'ohne_strom', basis->'ohne_strom')
+    || public._bilanz_info(p_user, basis->'kontext');
 end $$;
 
 CREATE FUNCTION public._bilanz_info(p_ort uuid, p_kontext jsonb) RETURNS jsonb
@@ -340,6 +418,7 @@ declare
   rate float8; s float8; neu float8; k int;
   fp float8; fmax float8;
 begin
+  fmax := (public._basis_merken(p_user)->>'vorrat_max')::float8;
   select spielzeit, vorrat, forschungspunkte into t, v, fp from public.spielstaende where user_id = p_user for update;
   bil := public._bilanz(p_user, v);
   cap_lager := (bil->>'lagerplatz')::float8;
@@ -370,7 +449,6 @@ begin
   end loop;
 
   -- Forschungspunkte: wachsen bis zum Vorrat (ein höherer Stand bleibt, sinkt aber nicht durch das Limit)
-  fmax := public._forschung_vorrat_max(p_user);
   if fp < fmax then fp := least(fmax, fp + (bil->>'forschung_rate')::float8 / 3600 * (tn - t)); end if;
 
   update public.spielstaende set vorrat = v, spielzeit = tn, forschungspunkte = fp where user_id = p_user;
@@ -660,6 +738,14 @@ SET default_tablespace = '';
 
 SET default_table_access_method = heap;
 
+CREATE FUNCTION public._zahlen(p_liste jsonb) RETURNS double precision[]
+    LANGUAGE sql IMMUTABLE
+    SET search_path TO ''
+    AS $$
+  -- Kern: Liste aus dem Zwischenspeicher als Feld von Zahlen
+  select array(select x::float8 from jsonb_array_elements_text(p_liste) with ordinality e(x, nr) order by nr)
+$$;
+
 REVOKE ALL ON FUNCTION public._abzuege(p_user uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._aktualisieren(p_user uuid) FROM PUBLIC;
@@ -673,6 +759,14 @@ REVOKE ALL ON FUNCTION public._auftraege_pausieren(p_bilanz jsonb, p_dauer doubl
 REVOKE ALL ON FUNCTION public._bauzeit(n integer) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._bezahlen(p_user uuid, p_kosten jsonb) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._basis(p_ort uuid) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._basis_abdruck(p_ort uuid) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._basis_merken(p_ort uuid) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._basis_rechnen(p_ort uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._bilanz(p_user uuid, p_vorrat jsonb) FROM PUBLIC;
 
@@ -713,6 +807,8 @@ REVOKE ALL ON FUNCTION public._stand_module(p_user uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public._umkreis(p_q integer, p_r integer, p_d integer) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._werte(p_typ text, n integer) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._zahlen(p_liste jsonb) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public.spiel_laden() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.spiel_laden() TO authenticated;

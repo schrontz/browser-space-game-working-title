@@ -64,6 +64,11 @@ Funde: Plätze für neue Siedlungen, besonders rohstoffreiche Felder, Höhlen. S
 - Wer den ganzen Kontinent von der Mitte aus erkundet, verliert im Schnitt etwa 2 Trupps.
 - **Höhlen untersuchen:** 8 % Verlustrisiko, dafür 500 bis 1.500 eines Rohstoffs.
   ❓ Die 8 % ersetzen das normale Risiko der Reise.
+- **Höhlen selbst erkunden** (Lutz, 27.12.2026): Statt zu würfeln, kann man die Höhle als kleines 2D-Spiel von oben erkunden.
+  ❓ Darin liegen 1.000 bis 1.500 eines Rohstoffs, man behält aber nur, was man heil herausbringt. Wer verschüttet wird, verliert
+  Trupp und Funde. Wer keine Lust hat, würfelt wie bisher.
+- **Höhlen bleiben offen,** bis sie jemand untersucht hat, und sind auf der Kontinentkarte markiert (Lutz, 27.12.2026).
+  ❓ Später geht jeder bereite Trupp auf dem Kontinent sofort hinein, ohne neue Reise und Kosten. ❓ Nach einem Einsturz bleibt die Höhle offen.
 
 ## Gebäude
 

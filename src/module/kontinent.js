@@ -51,7 +51,7 @@ function zeichneKontinent() {
       x: f.x, y: f.y, nebel: !f.bekannt, erreichbar: !!f.reise, gelaende: f.gelaende, vorkommen: f.reich,
       rest: reise && { id: 'r' + reise.id, text: feldRest(reise) },   // Restzeit unter dem Symbol, ticken() führt sie nach
       hoehe: f.bekannt ? GELAENDE_HOEHE[f.gelaende] || 0.25 : 0.2,
-      symbol: f.siedlung ? '🏠' : frage ? '❗' : kapselZiel ? '🚀' : kNr && !f.x && !f.y ? '🛬' : f.platz ? '⛺' : unterwegs ? '🧭' : f.bekannt ? '' : '?'
+      symbol: (f.siedlung ? '🏠' : frage ? '❗' : kapselZiel ? '🚀' : kNr && !f.x && !f.y ? '🛬' : f.platz ? '⛺' : unterwegs ? '🧭' : f.bekannt ? '' : '?') + (f.hoehle ? '🕳️' : '')
     };
   });
   kKarte.zeichne({ felder, rohFarbe: ROH_FARBE, boden: bodenVon(kNr, kontinent.zone, 'k' + kNr), gewaehlt: kFeld ? { q: kFeld.x, r: kFeld.y } : null });
@@ -102,7 +102,7 @@ function feldTeile(f) {
         warum(grund) + `<button data-kapsel="${f.x},${f.y}" ${grund ? 'disabled' : ''}>Kapsel schicken</button>` });
     if (!kapseln.some((k) => k.ende == null) && !voll && kapselBaubar(ex)) l.push({ id: 'kapselBau', name: 'Kapsel bauen', kurz: 'Kapsel', icon: 'startrampe',
       karte: () => ringTitel('Siedlerkapsel bauen') + `<p>${esc(kostenText(ex.kapsel_kosten))} · ${dauer(ex.kapsel_bauzeit / stand.zeitfaktor)}</p><button data-kapsel-bauen="1">Kapsel bauen</button>` });
-  } else if (f.bekannt) info += leise('Erkundetes Feld, hier ist gerade nichts zu tun.');
+  } else if (f.bekannt) info += leise(f.hoehle ? 'Erkundetes Feld.' : 'Erkundetes Feld, hier ist gerade nichts zu tun.');
   else if (reise) {
     if (reise.hoehle && !reise.entscheidung) l.push({ id: 'hoehle', name: 'Höhle', icon: 'erkunden', farbe: '#f2b84b', karte: () => hoehleHtml(reise, ex) });
     l.push({ id: 'unterwegs', name: 'Unterwegs', icon: 'expeditionszentrum',
@@ -120,6 +120,9 @@ function feldTeile(f) {
       karte: () => ringTitel('Trupp ausbilden') + `<p>${esc(kostenText(ex.trupp_kosten))} · ${dauer(ex.trupp_ausbildung / stand.zeitfaktor)}</p>` + leise(`Du hast ${alle.trupps.length} von ${ex.trupps_max} Trupps.`) +
         '<button data-trupp-ausbilden="1">Trupp ausbilden</button>' });
   } else info += leise('Liegt im Nebel. Trupps erreichen nur Felder, die an erkundetes Gebiet grenzen.');
+  // Offene Höhle (Modul hoehlen): zuerst, zusätzlich zu dem, was am Feld sonst geht. Bleibt nach dem Würfeln stehen, solange es das Ergebnis zeigt.
+  const hoehle = hoehlenBerichtHtml(f) + offeneHoehleHtml(f);
+  if (hoehle) l.unshift({ id: 'offeneHoehle', name: 'Höhle', icon: 'erkunden', farbe: '#f2b84b', karte: () => (f.hoehle ? '' : ringTitel('Höhle')) + hoehlenBerichtHtml(f) + offeneHoehleHtml(f) });
   if (f.bekannt && f.reich) info += leise(`Reiche Lage: ${esc(f.reich)}. Eine Siedlung hier fördert davon mehr.`);
   return { titel: f.siedlung || (f.bekannt ? f.gelaende : 'Unerkundetes Feld'), info, eintraege: l };
 }
@@ -179,15 +182,16 @@ function kontinentPanel() {
   }
   return html;
 }
-// Höhle entdeckt: Der Trupp fragt, ob er sie untersuchen soll. Ohne Antwort zieht er weiter.
+// Höhle entdeckt: Der Trupp fragt, ob er sie untersuchen soll. Ohne Antwort zieht er weiter, die Höhle bleibt offen (Modul hoehlen).
 function hoehleHtml(reise, ex) {
   if (!reise.hoehle) return '';
-  if (reise.entscheidung) return `<p class="leise">Höhle: ${reise.entscheidung === 'untersuchen' ? 'wird untersucht' : 'nicht untersucht'}</p>`;
+  if (reise.entscheidung) return `<p class="leise">Höhle: ${reise.entscheidung === 'untersuchen' ? 'untersucht' : 'bleibt offen'}</p>`;
   const [mi, ma] = ex.hoehle_menge || [500, 1500];
-  return `<div class="k-hoehle"><b>Höhle entdeckt!</b> Untersuchen bringt ${zahl(mi)} bis ${zahl(ma)} eines Rohstoffs. ` +
-    `Das Risiko, den Trupp zu verlieren, ist dann ${zahl1((ex.hoehle_verlust || 0) * 100)} % statt des normalen Risikos der Reise. ` +
-    'Ohne Antwort zieht der Trupp weiter.<br>' +
-    `<button data-hoehle="${reise.id}" data-untersuchen="1">Untersuchen</button> <button class="zweit" data-hoehle="${reise.id}" data-untersuchen="0">Weiterziehen</button></div>`;
+  return `<div class="k-hoehle"><b>Höhle entdeckt!</b> ${hoehlenSelbstText()} ` +
+    `Beim Würfeln gibt es ${zahl(mi)} bis ${zahl(ma)}, mit ${zahl1((ex.hoehle_verlust || 0) * 100)} % Risiko, den Trupp zu verlieren (statt des normalen Risikos der Reise). ` +
+    'Ohne Antwort zieht der Trupp weiter, und die Höhle bleibt offen.<br>' +
+    `<button data-hoehle-selbst="${reise.nr || 0},${reise.x},${reise.y}">Selbst erkunden</button> ` +
+    `<button class="zweit" data-hoehle="${reise.id}" data-untersuchen="1">Würfeln</button> <button class="zweit" data-hoehle="${reise.id}" data-untersuchen="0">Später</button></div>`;
 }
 // Nach jedem Laden: Ist ein Trupp zurück, Karte neu holen (neues Feld aufgedeckt)
 function kontinentAktualisieren() {

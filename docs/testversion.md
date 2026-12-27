@@ -357,3 +357,9 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     - Nachbesserung (Rückmeldung von Jan, 25.12.2026): Nach dem Bau einer Strecke aus dem Ring heraus ist das Verlegen beendet, ein Tipp
       öffnet wieder das Menü. Auf einem leeren Weg gibt es „Bauen“ mit Schloss: Der Weg muss erst weg, das geht direkt dort, danach
       erscheinen die Bereiche. Ein Tipp neben die Karte hebt die Auswahl auf. Wechselt man die Siedlung oder Ansicht, ist ein begonnener Umzug abgebrochen.
+47. **Zeitrechnung repariert** (Spiel-Check vom 26.12.2026, abgesprochen von Jan und Lutz, 27.12.2026). Braucht die Migration `spielstand_nachholen`.
+    - Wer lange weg war und Routen nutzt, kann wieder laden. Dauert das Nachrechnen länger als 3 Sekunden, geht es in Etappen weiter,
+      dazu erscheint „Deine Siedlungen holen die Zeit … nach“. Bauen und andere Spielzüge gehen erst danach.
+    - Lieferungen und fertige Forschungen wirken auch offline zum richtigen Zeitpunkt in allen Siedlungen.
+    - Zwei Tabs oder Geräte gleichzeitig stören sich nicht mehr.
+    - ❓ Höchstens 20 feste Routen je Siedlung, als Schutz vor Überlast (Spielwert `routen_max`).

@@ -53,6 +53,17 @@ je Art eine kurze Sammel-Funktion mit einer Zeile pro Modul:
 
 Die genauen Ein- und Ausgaben stehen in `supabase/module/LIESMICH.md`.
 
+**So läuft die Zeit** (seit 27.12.2026): Jeder Spielzug ruft zuerst `_aktualisieren` oder `_alle_aktualisieren` auf.
+Beide rufen `_nachholen`, und das arbeitet in dieser Reihenfolge:
+
+1. **Spieler sperren** (`_spieler_sperren`). Gleichzeitige Anfragen desselben Spielers warten aufeinander. Schreibt ein
+   Spielzug schon vor `_aktualisieren` etwas, muss er selbst zuerst sperren.
+2. **Siedlungen gemeinsam vorspulen.** Dran ist immer die Siedlung, deren Uhr am weitesten zurückliegt, `_fortschreiben`
+   rechnet für sie genau einen Abschnitt. Wirkt ein Modul von einer Siedlung auf eine andere, muss sein `_ereignis_<thema>`
+   auch diesen Zeitpunkt melden (Beispiele: `_ereignis_logistik`, `_ereignis_forschung`).
+3. **Aufhören, wenn es zu lange dauert** (Spielwert `rechenzeit_max`, 3 Sekunden). Der Zwischenstand bleibt gespeichert,
+   `spiel_laden` meldet die fehlende Zeit als `aufholen`, und der Browser lädt gleich weiter. Andere Spielzüge warten so lange.
+
 **Spielwerte** stehen in der Tabelle `regeln` (Spalten `bereich`, `name`, `modul`, `wert`, `beschreibung`).
 Funktionen lesen sie mit `_regel('name')`, `_kontinent_regel('name')`, `_netz_regel('name')`,
 `_planet_regel('name')` oder `_system_regel('name')`.

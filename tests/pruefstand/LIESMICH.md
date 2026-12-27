@@ -12,6 +12,9 @@ also immer dieselben Zahlen.
 - **Von Hand:** `tests/pruefstand/pruefen.sh` (braucht einen Postgres-Server, Verbindung über `PGHOST`,
   `PGPORT`, `PGUSER`).
 
+Danach prüft `nachholen.sh`, was der feste Ablauf nicht sieht: lange Abwesenheit mit Routen, Lieferungen zwischen
+Siedlungen (offline = beim Zuschauen) und viele gleichzeitige Anfragen.
+
 ## Wenn er rot ist
 
 - Bei einem reinen Umbau: Es ist ein Fehler passiert. Nicht mergen, die Abweichung ansehen

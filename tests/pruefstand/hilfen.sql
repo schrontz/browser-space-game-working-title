@@ -5,6 +5,9 @@
 alter table public.orte alter column seed set default md5(random()::text);
 alter table public.siedlungen alter column id set default md5(random()::text)::uuid;
 
+-- Der feste Ablauf darf nicht davon abhängen, wie schnell der Rechner ist: keine Etappen (die prüft nachholen.sh)
+update public.regeln set wert = '100000' where bereich = 'spiel' and name = 'rechenzeit_max';
+
 create schema pruefstand;
 create table pruefstand.protokoll (nr serial primary key, schritt text not null, ergebnis jsonb);
 

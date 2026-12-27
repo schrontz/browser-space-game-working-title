@@ -119,7 +119,7 @@ CREATE FUNCTION public._netz_stand(p_user uuid) RETURNS jsonb
     LANGUAGE sql STABLE
     SET search_path TO ''
     AS $$
-  select public._netz(p_user) || jsonb_build_object(
+  select (public._basis(p_user)->'kontext'->'netz') || jsonb_build_object(
     'trasse', (select jsonb_agg(s || jsonb_build_object('frei', s->>'forschung' is null or public._forschung_stufe(p_user, s->>'forschung') >= 1,
                  'forschung_name', (select f.name from public.forschung_typen f where f.id = s->>'forschung')) order by i)
                from jsonb_array_elements(public._netz_regel('trasse')) with ordinality e(s, i)),

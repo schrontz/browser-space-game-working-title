@@ -47,7 +47,7 @@ je Art eine kurze Sammel-Funktion mit einer Zeile pro Modul:
 | Abzüge | `_abzug_<thema>` | Fest gebundene Arbeiter und Energie, z. B. Trupps oder Transporter unterwegs |
 | Aufträge und Pause | `_auftrag_<thema>`, `_pause_<thema>` | Laufende Aufträge, die Arbeiter und Energie brauchen und sonst pausieren |
 | Ereignisse und Abschluss | `_ereignis_<thema>` und eine Abschluss-Funktion | Wann das nächste Ereignis fällig ist und was dann passiert |
-| Kontext | `_kontext_<thema>` | Zwischenergebnis, das andere Module brauchen (z. B. das Stromnetz), einmal je Bilanz gerechnet |
+| Kontext | `_kontext_<thema>` | Zwischenergebnis, das andere Module brauchen (z. B. das Stromnetz), wird zwischengespeichert |
 | Info | `_info_<thema>` | Zusätzliche Felder in der Bilanz, damit der Browser sieht, warum ein Faktor gilt |
 | Anzeige | `_stand_<thema>` | Der eigene Abschnitt im Stand für den Browser |
 
@@ -63,6 +63,17 @@ Beide rufen `_nachholen`, und das arbeitet in dieser Reihenfolge:
    auch diesen Zeitpunkt melden (Beispiele: `_ereignis_logistik`, `_ereignis_forschung`).
 3. **Aufhören, wenn es zu lange dauert** (Spielwert `rechenzeit_max`, 3 Sekunden). Der Zwischenstand bleibt gespeichert,
    `spiel_laden` meldet die fehlende Zeit als `aufholen`, und der Browser lädt gleich weiter. Andere Spielzüge warten so lange.
+
+**Zwischenspeicher der Bilanz** (seit 27.12.2026): Stromnetz, Umwelt, Boni, Gebäudewerte und Forschungslimit hängen nicht vom
+Vorrat ab und ändern sich selten. `_basis_rechnen` rechnet sie aus (ruft `_kontext` und `_modifikatoren` auf), `_basis_merken`
+legt sie je Siedlung in die Tabelle `bilanz_basis`, `_bilanz` und die Anzeige lesen sie mit `_basis`.
+
+- Gültig ist ein Eintrag nur, solange sein **Fingerabdruck** (`_basis_abdruck`) passt. Der umfasst Gebäude, Netz, Forschung,
+  Lage, Spielwerte und die Funktionen selbst. Niemand muss den Speicher von Hand leeren, auch nicht nach einer Migration.
+- **Liest ein Modul in `_kontext_`, `_mod_` oder beim Forschungslimit eine neue Tabelle, gehört sie in `_basis_abdruck`.**
+  Der Prüfstand wird rot und nennt die Tabelle, wenn sie fehlt.
+- `_kontext_` und `_mod_` dürfen nicht vom Vorrat oder direkt von der Spielzeit abhängen. Wirkt etwas erst ab einem Zeitpunkt,
+  kommt „wirkt schon oder nicht“ in den Fingerabdruck (Beispiel: `_schwerpunkt_aktiv`).
 
 **Spielwerte** stehen in der Tabelle `regeln` (Spalten `bereich`, `name`, `modul`, `wert`, `beschreibung`).
 Funktionen lesen sie mit `_regel('name')`, `_kontinent_regel('name')`, `_netz_regel('name')`,

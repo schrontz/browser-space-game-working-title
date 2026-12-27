@@ -12,7 +12,11 @@ also immer dieselben Zahlen.
 - **Von Hand:** `tests/pruefstand/pruefen.sh` (braucht einen Postgres-Server, Verbindung über `PGHOST`,
   `PGPORT`, `PGUSER`).
 
-Danach prüft `nachholen.sh`, was der feste Ablauf nicht sieht: lange Abwesenheit mit Routen, Lieferungen zwischen
+Danach prüft `basis.sh` den Zwischenspeicher der Bilanz: Rechnet das Spiel nach jeder Änderung neu, und kennt der
+Fingerabdruck alle Tabellen, aus denen gerechnet wird? Schon während des festen Ablaufs wird jeder gespeicherte Wert mit
+einer frischen Rechnung verglichen („Zwischenspeicher veraltet“ heißt: In `_basis_abdruck` fehlt etwas).
+
+Zuletzt prüft `nachholen.sh`, was der feste Ablauf nicht sieht: lange Abwesenheit mit Routen, Lieferungen zwischen
 Siedlungen (offline = beim Zuschauen) und viele gleichzeitige Anfragen.
 
 ## Wenn er rot ist

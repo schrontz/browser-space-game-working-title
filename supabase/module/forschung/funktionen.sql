@@ -120,7 +120,7 @@ CREATE FUNCTION public._forschung_stand(p_user uuid) RETURNS jsonb
     AS $$
   select jsonb_build_object(
       'punkte', (select s.forschungspunkte from public.spielstaende s where s.user_id = p_user),
-      'vorrat_max', public._forschung_vorrat_max(p_user),
+      'vorrat_max', public._basis(p_user)->'vorrat_max',
       'warteplaetze', (select count(distinct g.typ) + 1 from public.gebaeude g where g.user_id = p_user and g.stufe >= 1
                        and g.typ in (select distinct labor from public.forschung_typen)),
       'labore', (select jsonb_agg(jsonb_build_object('typ', l.labor, 'name', t.name,

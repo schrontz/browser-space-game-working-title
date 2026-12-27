@@ -16,6 +16,7 @@ src/
   globus.js            Planet als drehbare Kugel (three.js)
   sonnensystem.js      Sonne, Umlaufbahnen und Planeten (three.js)
   ringmenue.js         Ringmenü aus Sechsecken, kennt das Spiel nicht: zeichnet einen Baum von Einträgen
+  hoehle.js            Höhle selbst erkunden: 2D-Spiel von oben, kennt das übrige Spiel nicht
   style.css
   kern/
     grundlagen.js      Zustand, Hilfen, Server-Aufrufe, Spielwerte (regel), Andockstellen (modul)
@@ -33,6 +34,7 @@ src/
     boden.js           sagt der Siedlungskarte Planet, Klimazone und unerkundete Kacheln
     siedlungen.js      mehrere Siedlungen, Schwerpunkt
     kontinent.js       Kontinentkarte, Erkundungstrupps, Siedlerkapseln
+    hoehlen.js         offene Höhlen: selbst erkunden (öffnet hoehle.js) oder würfeln
     planeten.js        Planet-Ansicht und Steckbrief
     sonnensystem.js    Sonnensystem-Ansicht: Planetenliste, Umlaufzeiten, Zeitraffer-Vorschau
     logistik.js        Transporte zwischen Siedlungen
@@ -41,7 +43,7 @@ src/
                        freigeschaltet sind, mit Hinweis „Neu: …“
 ```
 
-Die Modulnamen sind dieselben wie unter `supabase/module/` (nur `ansichten`, `baumenue`, `boden` und `grafik` gibt es allein im Browser).
+Die Modulnamen sind dieselben wie unter `supabase/module/` (nur `ansichten`, `baumenue`, `boden`, `grafik` und `hoehlen` gibt es allein im Browser; die Höhlen-Regeln liegen in der Datenbank bei `kontinent`).
 
 ## Wie die Dateien zusammenhängen
 

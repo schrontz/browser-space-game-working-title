@@ -24,7 +24,7 @@ TABELLEN = {
     "orte": "welt", "vorkommen": "welt",
     "forschung_typen": "forschung", "forschungen": "forschung", "forschungsauftraege": "forschung",
     "erkundet": "erkundung", "erkundungen": "erkundung",
-    "kontinent_erkundet": "kontinent", "trupps": "kontinent", "expeditionen": "kontinent",
+    "kontinent_erkundet": "kontinent", "trupps": "kontinent", "expeditionen": "kontinent", "hoehlen": "kontinent",
     "siedlungen": "siedlungen", "spieler_wahl": "siedlungen", "kapseln": "siedlungen",
     "transporte": "logistik", "routen": "logistik",
     "netz": "netz",
@@ -46,7 +46,7 @@ FUNKTIONEN = [
     (r"^_(logistik.*|transport.*)$|^spiel_(liefern|route.*)$", "logistik"),
     (r"^_(siedlungen|kapsel.*|gruenden_sperre|kacheln_genutzt|ort_lage|ort_nr|ort_reich|schwerpunkt.*|siedlungsplatz)$"
      r"|^spiel_(kapsel_.*|siedlung_waehlen|schwerpunkt)$", "siedlungen"),
-    (r"^_(kontinent.*|k1_ringe|reise.*|expedition.*|zentrum_stufe)$|^spiel_(expedition|hoehle|kontinent|trupp_ausbilden)$",
+    (r"^_(kontinent.*|hoehle.*|k1_ringe|reise.*|expedition.*|zentrum_stufe)$|^spiel_(expedition|hoehle.*|kontinent|trupp_ausbilden)$",
      "kontinent"),
     (r"^_(auftraege_.*|platz_in_bauliste|naechste_stufe|freigeschaltet|ring_pruefen|ringe_geplant)$"
      r"|^spiel_(bauen|ausbauen|abreissen|abbrechen|prioritaet|leistung|umziehen)$", "gebaeude"),

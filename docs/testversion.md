@@ -363,3 +363,14 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     - Lieferungen und fertige Forschungen wirken auch offline zum richtigen Zeitpunkt in allen Siedlungen.
     - Zwei Tabs oder Geräte gleichzeitig stören sich nicht mehr.
     - ❓ Höchstens 20 feste Routen je Siedlung, als Schutz vor Überlast (Spielwert `routen_max`).
+48. **Höhlen selbst erkunden** (Go von Lutz, 27.12.2026). Braucht die Migration `hoehlen_selbst_erkunden`.
+    - Offene Höhlen tragen auf der Kontinentkarte ein 🕳️. Auch früher übersprungene Höhlen sind wieder da.
+    - „Selbst erkunden“ öffnet ein 2D-Spiel von oben: Rohstoffe abbauen, Steinschlag ausweichen, rechtzeitig zum Ausgang.
+      „Würfeln“ entscheidet wie bisher der Zufall (8 % Risiko, 500 bis 1.500). „Später“ lässt die Höhle offen.
+    - ❓ Selbst erkundet liegen 1.000 bis 1.500 darin (Spielwerte `hoehle_selbst_min`, `hoehle_selbst_max`).
+    - ❓ Für eine offene Höhle braucht es nur einen bereiten Trupp auf dem Kontinent, keine neue Reise. Auf einer laufenden Reise geht
+      der Trupp vor Ort hinein und bringt die Funde bei der Rückkehr mit.
+    - ❓ Ohne Funde, nach „Abbrechen“ oder nach einem Einsturz bleibt die Höhle offen. Wer die Seite mittendrin schließt, fängt von vorn an.
+    - Das 2D-Spiel läuft im Browser. Der Server begrenzt die Beute, kann einen verschwiegenen Einsturz aber nicht erkennen.
+      Vor einer Öffnung für fremde Spieler noch einmal ansehen.
+    - Das Tor tief in der Höhle ist ein Platzhalter für spätere Artefakte.

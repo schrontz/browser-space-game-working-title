@@ -17,11 +17,13 @@ CREATE FUNCTION public._ereignis_logistik(p_user uuid, p_zeit double precision, 
     LANGUAGE sql STABLE
     SET search_path TO ''
     AS $$
-  -- Logistik: Ankunft hier, Rückkehr hierher, fällige Routen von hier
+  -- Logistik: Ankunft hier, Rückkehr hierher, fällige Routen von hier. Dazu die frühestmögliche Ankunft der nächsten Fahrt
+  -- einer Route hierher: Dort wartet diese Siedlung, bis die andere so weit gerechnet ist.
   select least(
     (select min(ankunft) from public.transporte where ort_nach = p_user and not geliefert),
     (select min(zurueck) from public.transporte where user_id = p_user and not frei),
-    (select min(naechste) from public.routen where user_id = p_user))
+    (select min(naechste) from public.routen where user_id = p_user),
+    (select min(r.naechste + public._transport_fahrzeit(r.user_id, p_user)) from public.routen r where r.ort_nach = p_user))
 $$;
 
 CREATE FUNCTION public._logistik_stand(p_ort uuid) RETURNS jsonb
@@ -59,6 +61,16 @@ CREATE FUNCTION public._stand_logistik(p_user uuid) RETURNS jsonb
   from public.spielstaende s where s.user_id = p_user
 $$;
 
+CREATE FUNCTION public._transport_fahrzeit(p_von uuid, p_nach uuid) RETURNS double precision
+    LANGUAGE plpgsql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Einfache Fahrt zwischen zwei Siedlungen in Spielsekunden, mindestens ein Feld
+declare a int[] := public._ort_lage(p_von); b int[] := public._ort_lage(p_nach);
+begin
+  return greatest(1, public._feld_abstand(a[1] - b[1], a[2] - b[2])) * (public._kontinent_regel('transport_fahrt_feld'))::text::float8;
+end $$;
+
 CREATE FUNCTION public._transport_ladung_max(p_ort uuid) RETURNS double precision
     LANGUAGE sql STABLE
     SET search_path TO ''
@@ -71,7 +83,7 @@ CREATE FUNCTION public._transport_starten(p_von uuid, p_nach uuid, p_ladung json
     LANGUAGE plpgsql
     SET search_path TO ''
     AS $$
-declare v jsonb; fr jsonb; d int; kv record; summe float8 := 0; a int[]; b int[];
+declare v jsonb; fr jsonb; d float8; kv record; summe float8 := 0;
 begin
   if p_von = p_nach then return 'Start und Ziel sind dieselbe Siedlung.'; end if;
   if public._spieler(p_von) <> public._spieler(p_nach) then return 'Diese Siedlung gehört dir nicht.'; end if;
@@ -99,11 +111,9 @@ begin
     if coalesce((v->>kv.key)::float8, 0) + 1e-6 < kv.m then return 'Nicht genug ' || kv.key || ' im Lager.'; end if;
   end loop;
   perform public._bezahlen(p_von, p_ladung);
-  a := public._ort_lage(p_von); b := public._ort_lage(p_nach);
-  d := greatest(1, public._feld_abstand(a[1] - b[1], a[2] - b[2]));
+  d := public._transport_fahrzeit(p_von, p_nach);
   insert into public.transporte (user_id, ort_nach, ladung, start, ankunft, zurueck, route_id)
-    values (p_von, p_nach, p_ladung, p_zeit, p_zeit + d * (public._kontinent_regel('transport_fahrt_feld'))::text::float8,
-            p_zeit + 2 * d * (public._kontinent_regel('transport_fahrt_feld'))::text::float8, p_route);
+    values (p_von, p_nach, p_ladung, p_zeit, p_zeit + d, p_zeit + 2 * d, p_route);
   return null;
 end $$;
 
@@ -154,6 +164,9 @@ begin
     raise exception 'Menge zwischen 1 und % (so viel fasst ein Transporter).', round(public._transport_ladung_max(u));
   end if;
   if p_stunden < 1 then raise exception 'Höchstens eine Fahrt pro Stunde.'; end if;
+  if (select count(*) from public.routen where user_id = u) >= (public._kontinent_regel('routen_max'))::text::int then
+    raise exception 'Mehr als % Routen je Siedlung gehen nicht.', public._kontinent_regel('routen_max');
+  end if;
   insert into public.routen (user_id, ort_nach, rohstoff, menge, intervall, naechste)
     values (u, p_nach, p_rohstoff, p_menge, p_stunden * 3600, st.spielzeit);
   perform public._transporte_abschliessen(u, st.spielzeit);
@@ -180,6 +193,8 @@ REVOKE ALL ON FUNCTION public._logistik_stand(p_ort uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public._logistik_stufe(p_ort uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._stand_logistik(p_user uuid) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._transport_fahrzeit(p_von uuid, p_nach uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._transport_ladung_max(p_ort uuid) FROM PUBLIC;
 

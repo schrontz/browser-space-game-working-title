@@ -16,31 +16,23 @@ CREATE FUNCTION public._aktualisieren(p_user uuid) RETURNS void
     LANGUAGE plpgsql
     SET search_path TO ''
     AS $$
-declare st record;
+  -- Kern: vor jedem Spielzug. Rechnet alle Siedlungen des Spielers bis jetzt weiter, p_user auf jeden Fall einmal.
 begin
   if p_user is null then raise exception 'Nicht eingeloggt'; end if;
-  insert into public.spielstaende (user_id, vorrat, spieler) values (p_user, public._regel('startvorrat'), public._spieler(p_user))
-    on conflict (user_id) do nothing;
-  insert into public.gebaeude (user_id, typ, q, r, stufe) values (p_user, 'arche', 0, 0, 1)
-    on conflict (user_id, q, r) do nothing;
-  select * into st from public.spielstaende where user_id = p_user for update;
-  if not exists (select 1 from public.vorkommen where user_id = p_user) then
-    perform public._vorkommen_verteilen(p_user, 1, st.ringe, (public._regel('vorkommen_start'))::text::int);
+  if public._nachholen(public._spieler(p_user), array[p_user]) > 0 then
+    raise exception 'Deine Siedlungen holen noch die Zeit seit deinem letzten Besuch nach. Bitte einen Moment warten.';
   end if;
-  perform public._fortschreiben(p_user,
-    st.spielzeit + extract(epoch from (now() - st.echtzeit)) * st.zeitfaktor);
-  update public.spielstaende set echtzeit = now() where user_id = p_user;
 end $$;
 
 CREATE FUNCTION public._alle_aktualisieren(p_spieler uuid) RETURNS void
     LANGUAGE plpgsql
     SET search_path TO ''
     AS $$
-declare o uuid;
+  -- Kern: wie _aktualisieren, aber jede Siedlung wird auf jeden Fall einmal gerechnet
 begin
-  foreach o in array public._siedlungen(p_spieler) loop
-    perform public._aktualisieren(o);
-  end loop;
+  if public._nachholen(p_spieler, public._siedlungen(p_spieler)) > 0 then
+    raise exception 'Deine Siedlungen holen noch die Zeit seit deinem letzten Besuch nach. Bitte einen Moment warten.';
+  end if;
 end $$;
 
 CREATE FUNCTION public._auftraege(p_user uuid) RETURNS TABLE(modul text, id bigint, start double precision, bedarf jsonb)
@@ -341,56 +333,52 @@ CREATE FUNCTION public._fortschreiben(p_user uuid, p_bis double precision) RETUR
     LANGUAGE plpgsql
     SET search_path TO ''
     AS $$
+  -- Kern: genau einen Zeitabschnitt weiterrechnen, höchstens bis p_bis. Die Schleife darüber ist _nachholen.
 declare
   res text[] := array(select jsonb_array_elements_text(public._regel('rohstoffe')));
   t float8; v jsonb; bil jsonb; cap float8; cap_lager float8; cap_gas float8; tn float8; te float8;
-  rate float8; s float8; neu float8; k int; runde int := 0;
+  rate float8; s float8; neu float8; k int;
   fp float8; fmax float8;
 begin
-  loop
-    runde := runde + 1;
-    select spielzeit, vorrat, forschungspunkte into t, v, fp from public.spielstaende where user_id = p_user for update;
-    bil := public._bilanz(p_user, v);
-    cap_lager := (bil->>'lagerplatz')::float8;
-    cap_gas := (bil->>'gasplatz')::float8;
-    -- Abschnitt endet beim nächsten Ereignis eines Moduls …
-    tn := p_bis;
-    te := public._naechstes_ereignis(p_user, t, bil);
-    if te is not null then tn := least(tn, greatest(te, t)); end if;
-    -- … oder wenn ein Lager leer oder voll wird
-    for k in 1..array_length(res, 1) loop
-      cap := case when public._regel('tank_rohstoffe') ? res[k] then cap_gas else cap_lager end;
-      rate := (bil->'raten'->>res[k])::float8 / 3600;
-      s := coalesce((v->>res[k])::float8, 0);
-      if rate < 0 and s > 1e-6 then tn := least(tn, t + s / -rate); end if;
-      if rate > 0 and s < cap - 1e-6 then tn := least(tn, t + (cap - s) / rate); end if;
-    end loop;
-    if tn < t then tn := t; end if;
-
-    for k in 1..array_length(res, 1) loop
-      cap := case when public._regel('tank_rohstoffe') ? res[k] then cap_gas else cap_lager end;
-      rate := (bil->'raten'->>res[k])::float8 / 3600;
-      s := coalesce((v->>res[k])::float8, 0);
-      neu := s + rate * (tn - t);
-      if rate > 0 then neu := least(neu, greatest(cap, s)); end if;
-      if neu < 1e-6 then neu := 0; end if;
-      if abs(neu - cap) < 1e-6 then neu := cap; end if;
-      v := v || jsonb_build_object(res[k], neu);
-    end loop;
-
-    -- Forschungspunkte: wachsen bis zum Vorrat (ein höherer Stand bleibt, sinkt aber nicht durch das Limit)
-    fmax := public._forschung_vorrat_max(p_user);
-    if fp < fmax then fp := least(fmax, fp + (bil->>'forschung_rate')::float8 / 3600 * (tn - t)); end if;
-
-    update public.spielstaende set vorrat = v, spielzeit = tn, forschungspunkte = fp where user_id = p_user;
-    -- Pausierte Forschungen und Erkundungen (zu wenig Arbeiter oder Energie): ihre Zeit läuft nicht weiter
-    if tn > t then
-      perform public._auftraege_pausieren(bil, tn - t);
-    end if;
-    perform public._ereignisse_abschliessen(p_user, tn, p_bis);
-
-    exit when tn >= p_bis or runde > 5000;
+  select spielzeit, vorrat, forschungspunkte into t, v, fp from public.spielstaende where user_id = p_user for update;
+  bil := public._bilanz(p_user, v);
+  cap_lager := (bil->>'lagerplatz')::float8;
+  cap_gas := (bil->>'gasplatz')::float8;
+  -- Abschnitt endet beim nächsten Ereignis eines Moduls …
+  tn := p_bis;
+  te := public._naechstes_ereignis(p_user, t, bil);
+  if te is not null then tn := least(tn, greatest(te, t)); end if;
+  -- … oder wenn ein Lager leer oder voll wird
+  for k in 1..array_length(res, 1) loop
+    cap := case when public._regel('tank_rohstoffe') ? res[k] then cap_gas else cap_lager end;
+    rate := (bil->'raten'->>res[k])::float8 / 3600;
+    s := coalesce((v->>res[k])::float8, 0);
+    if rate < 0 and s > 1e-6 then tn := least(tn, t + s / -rate); end if;
+    if rate > 0 and s < cap - 1e-6 then tn := least(tn, t + (cap - s) / rate); end if;
   end loop;
+  if tn < t then tn := t; end if;
+
+  for k in 1..array_length(res, 1) loop
+    cap := case when public._regel('tank_rohstoffe') ? res[k] then cap_gas else cap_lager end;
+    rate := (bil->'raten'->>res[k])::float8 / 3600;
+    s := coalesce((v->>res[k])::float8, 0);
+    neu := s + rate * (tn - t);
+    if rate > 0 then neu := least(neu, greatest(cap, s)); end if;
+    if neu < 1e-6 then neu := 0; end if;
+    if abs(neu - cap) < 1e-6 then neu := cap; end if;
+    v := v || jsonb_build_object(res[k], neu);
+  end loop;
+
+  -- Forschungspunkte: wachsen bis zum Vorrat (ein höherer Stand bleibt, sinkt aber nicht durch das Limit)
+  fmax := public._forschung_vorrat_max(p_user);
+  if fp < fmax then fp := least(fmax, fp + (bil->>'forschung_rate')::float8 / 3600 * (tn - t)); end if;
+
+  update public.spielstaende set vorrat = v, spielzeit = tn, forschungspunkte = fp where user_id = p_user;
+  -- Pausierte Forschungen und Erkundungen (zu wenig Arbeiter oder Energie): ihre Zeit läuft nicht weiter
+  if tn > t then
+    perform public._auftraege_pausieren(bil, tn - t);
+  end if;
+  perform public._ereignisse_abschliessen(p_user, tn, p_bis);
 end $$;
 
 CREATE FUNCTION public._gutschreiben(p_user uuid, p_menge jsonb) RETURNS void
@@ -447,6 +435,71 @@ CREATE FUNCTION public._modifikatoren(p_ort uuid, p_kontext jsonb) RETURNS TABLE
   union all select * from public._mod_netz(p_ort, p_kontext)
 $$;
 
+CREATE FUNCTION public._nachholen(p_spieler uuid, p_mindestens uuid[]) RETURNS double precision
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+  -- Kern: alle Siedlungen eines Spielers gemeinsam bis jetzt weiterrechnen. Gibt zurück, wie viele Spielsekunden noch
+  -- fehlen (0 = fertig).
+  -- * Zuerst den ganzen Spieler sperren: Gleichzeitige Anfragen warten hier und kommen sich nicht in die Quere.
+  -- * Immer ist die Siedlung dran, deren Uhr am weitesten zurückliegt. So passieren Dinge zwischen Siedlungen
+  --   (Transporte, Forschung) in der richtigen Reihenfolge.
+  -- * Dauert es zu lange (Spielwert rechenzeit_max), hört die Funktion auf. Das Geschaffte bleibt gespeichert, und
+  --   echtzeit zeigt, bis wohin gerechnet ist. Der nächste Aufruf macht dort weiter.
+  -- Siedlungen in p_mindestens bekommen auch ohne vergangene Zeit einen Abschnitt.
+declare
+  orte uuid[]; o uuid; st record; ziele jsonb := '{}'; offen uuid[] := p_mindestens; fehlt float8 := 0;
+  runde int := 0; anfang float8; schluss timestamptz;
+  grenze interval := make_interval(secs => (public._regel('rechenzeit_max'))::text::float8);
+begin
+  if p_spieler is null then raise exception 'Nicht eingeloggt'; end if;
+  perform public._spieler_sperren(p_spieler);
+  -- Rechenzeit zählt ab der Sperre. Hat die Anfrage lange darauf gewartet, bleibt weniger (Supabase zählt das Warten mit).
+  schluss := least(clock_timestamp() + grenze, statement_timestamp() + 2 * grenze);
+  orte := public._siedlungen(p_spieler);
+
+  foreach o in array orte loop
+    if o = any(p_mindestens) then  -- beim allerersten Aufruf: Spielstand und Arche anlegen
+      insert into public.spielstaende (user_id, vorrat, spieler) values (o, public._regel('startvorrat'), p_spieler)
+        on conflict (user_id) do nothing;
+      insert into public.gebaeude (user_id, typ, q, r, stufe) values (o, 'arche', 0, 0, 1)
+        on conflict (user_id, q, r) do nothing;
+    end if;
+    select * into st from public.spielstaende where user_id = o for update;
+    if not exists (select 1 from public.vorkommen where user_id = o) then
+      perform public._vorkommen_verteilen(o, 1, st.ringe, (public._regel('vorkommen_start'))::text::int);
+    end if;
+    -- now() ist der Beginn der Anfrage. Hat sie auf eine andere gewartet, kann echtzeit schon weiter sein: dann ist nichts vergangen.
+    ziele := ziele || jsonb_build_object(o::text,
+      st.spielzeit + greatest(0, extract(epoch from (now() - st.echtzeit))::float8) * st.zeitfaktor);
+  end loop;
+
+  select sum(spielzeit) into anfang from public.spielstaende where user_id = any(orte);
+  loop
+    select s.user_id into o from public.spielstaende s
+      where s.user_id = any(orte) and (s.spielzeit < (ziele->>s.user_id::text)::float8 or s.user_id = any(offen))
+      order by s.spielzeit, array_position(orte, s.user_id) limit 1;
+    exit when not found;
+    exit when runde > 0 and clock_timestamp() > schluss;
+    perform public._fortschreiben(o, (ziele->>o::text)::float8);
+    offen := array_remove(offen, o); runde := runde + 1;
+  end loop;
+
+  update public.spielstaende s
+    set echtzeit = greatest(s.echtzeit, now() - make_interval(secs => greatest(0, (ziele->>s.user_id::text)::float8 - s.spielzeit) / s.zeitfaktor))
+    where s.user_id = any(orte);
+  select max(greatest(0, (ziele->>s.user_id::text)::float8 - s.spielzeit)) into fehlt
+    from public.spielstaende s where s.user_id = any(orte);
+  -- Notausgang: Tritt die Rechnung auf der Stelle, überspringt sie die fehlende Zeit, damit der Spielstand nicht feststeckt
+  if fehlt > 0 and runde >= 50 and (select sum(spielzeit) from public.spielstaende where user_id = any(orte)) <= anfang then
+    raise warning 'Zeitrechnung kommt nicht voran, Spieler %, % Spielsekunden übersprungen', p_spieler, fehlt;
+    update public.spielstaende s set spielzeit = greatest(s.spielzeit, (ziele->>s.user_id::text)::float8), echtzeit = greatest(s.echtzeit, now())
+      where s.user_id = any(orte);
+    return 0;
+  end if;
+  return fehlt;
+end $$;
+
 CREATE FUNCTION public._naechstes_ereignis(p_user uuid, p_zeit double precision, p_bilanz jsonb) RETURNS double precision
     LANGUAGE sql STABLE
     SET search_path TO ''
@@ -482,6 +535,15 @@ CREATE FUNCTION public._spieler(p_ort uuid) RETURNS uuid
     SET search_path TO ''
     AS $$
   select coalesce((select s.user_id from public.siedlungen s where s.id = p_ort), p_ort)
+$$;
+
+CREATE FUNCTION public._spieler_sperren(p_spieler uuid) RETURNS void
+    LANGUAGE sql
+    SET search_path TO ''
+    AS $$
+  -- Kern: ein Spielzug je Spieler zur selben Zeit. Gilt bis zum Ende der Anfrage, mehrfaches Sperren schadet nicht.
+  -- Immer vor allen anderen Änderungen aufrufen. Später bei mehreren Spielern: in fester Reihenfolge (kleinste ID zuerst).
+  select pg_advisory_xact_lock(hashtextextended('spieler ' || p_spieler::text, 0))
 $$;
 
 CREATE FUNCTION public._stand(p_user uuid) RETURNS jsonb
@@ -547,9 +609,12 @@ CREATE FUNCTION public.spiel_laden() RETURNS jsonb
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO ''
     AS $$
+  -- Nach langer Abwesenheit reicht ein Aufruf eventuell nicht: Dann steht im Stand 'aufholen' (fehlende Spielsekunden),
+  -- und der Browser lädt gleich weiter.
+declare sp uuid := public._spieler(public._ort()); fehlt float8;
 begin
-  perform public._alle_aktualisieren(public._spieler(public._ort()));
-  return public._stand(public._ort());
+  fehlt := public._nachholen(sp, public._siedlungen(sp));
+  return public._stand(public._ort()) || case when fehlt > 0 then jsonb_build_object('aufholen', fehlt) else '{}' end;
 end $$;
 
 CREATE FUNCTION public.spiel_neustart() RETURNS jsonb
@@ -558,6 +623,7 @@ CREATE FUNCTION public.spiel_neustart() RETURNS jsonb
     AS $$
 begin
   if auth.uid() is null then raise exception 'Nicht eingeloggt'; end if;
+  perform public._spieler_sperren(auth.uid());
   -- Weitere Siedlungen zuerst (ihre Spielstände), dann die Hauptsiedlung
   delete from public.bauauftraege where user_id in (select id from public.siedlungen where user_id = auth.uid());
   delete from public.forschungsauftraege where user_id in (select id from public.siedlungen where user_id = auth.uid());
@@ -628,6 +694,8 @@ REVOKE ALL ON FUNCTION public._kosten(p_typ text, n integer) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._modifikatoren(p_ort uuid, p_kontext jsonb) FROM PUBLIC;
 
+REVOKE ALL ON FUNCTION public._nachholen(p_spieler uuid, p_mindestens uuid[]) FROM PUBLIC;
+
 REVOKE ALL ON FUNCTION public._naechstes_ereignis(p_user uuid, p_zeit double precision, p_bilanz jsonb) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._ort() FROM PUBLIC;
@@ -635,6 +703,8 @@ REVOKE ALL ON FUNCTION public._ort() FROM PUBLIC;
 REVOKE ALL ON FUNCTION public._regel(p_name text) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._spieler(p_ort uuid) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._spieler_sperren(p_spieler uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._stand(p_user uuid) FROM PUBLIC;
 

@@ -33,3 +33,6 @@ if [[ "${1:-}" == "--soll-neu" ]]; then
 else
   python3 tests/pruefstand/vergleichen.py tests/pruefstand/soll.json "$ERGEBNIS"
 fi
+
+# Lange Abwesenheit, Lieferungen zwischen Siedlungen und gleichzeitige Anfragen
+tests/pruefstand/nachholen.sh "$DB"

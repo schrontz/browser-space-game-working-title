@@ -24,9 +24,14 @@ function zeichneRohstoffe() {
 function zeichneStatus() {
   document.querySelectorAll('#zeitfaktor button').forEach((btn) => btn.classList.toggle('an', +btn.dataset.f === stand.zeitfaktor));
 }
+function zeichneAufholen() {
+  const el = $('aufholen');
+  el.hidden = !stand.aufholen;
+  if (stand.aufholen) el.textContent = `Deine Siedlungen holen die Zeit seit deinem letzten Besuch nach. Noch ${dauer(stand.aufholen)} Spielzeit …`;
+}
 // Nach jedem Laden alles neu zeichnen: erst der Kern, dann jedes Modul (Andockstelle zeichnen)
 function zeichneAlles() {
-  zeichneRohstoffe(); zeichneKarte(); zeichnePanel(); zeichneAuftraege(); zeichneStatus();
+  zeichneRohstoffe(); zeichneKarte(); zeichnePanel(); zeichneAuftraege(); zeichneStatus(); zeichneAufholen();
   MODULE.forEach((m) => m.zeichnen && m.zeichnen());
 }
 
@@ -61,8 +66,11 @@ $('panel').addEventListener('click', aktion);
 $('auftraege').addEventListener('click', aktion);
 
 // Jede Sekunde: Zahlen hochzählen. Wenn bei einem Modul etwas fertig wird oder 20 Sekunden vorbei sind: neu laden.
+// Nach langer Abwesenheit rechnet der Server in Etappen (stand.aufholen = fehlende Spielsekunden): gleich weiterladen.
 setInterval(() => {
   if (!stand || $('spiel').hidden) return;
+  zeichneAufholen();
+  if (stand.aufholen) { laden(); return; }
   if (MODULE.some((m) => m.faellig && m.faellig()) || Date.now() - geladenUm > 20000) { laden(); return; }
   MODULE.forEach((m) => m.ticken && m.ticken());
   zeichneRohstoffe(); zeichneStatus();

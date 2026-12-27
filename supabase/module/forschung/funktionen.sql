@@ -15,9 +15,13 @@ CREATE FUNCTION public._ereignis_forschung(p_user uuid, p_zeit double precision,
     LANGUAGE sql STABLE
     SET search_path TO ''
     AS $$
-  -- Forschung: nächste fertige Forschung (pausierte zählen nicht, ihre Zeit läuft nicht)
-  select min(ende) from public.forschungsauftraege where user_id = p_user and ende is not null
-    and id <> all(array(select jsonb_array_elements_text(p_bilanz->'forschung_pausiert'))::bigint[])
+  -- Forschung: nächste fertige Forschung (pausierte zählen nicht, ihre Zeit läuft nicht). Forschungen der anderen
+  -- Siedlungen wirken auch hier, deshalb hält die Zeitrechnung auch dort an.
+  select least(
+    (select min(ende) from public.forschungsauftraege where user_id = p_user and ende is not null
+       and id <> all(array(select jsonb_array_elements_text(p_bilanz->'forschung_pausiert'))::bigint[])),
+    (select min(ende) from public.forschungsauftraege where user_id <> p_user and ende > p_zeit
+       and user_id = any(public._siedlungen(public._spieler(p_user)))))
 $$;
 
 CREATE FUNCTION public._forschung_abschliessen(p_user uuid, p_zeit double precision) RETURNS void

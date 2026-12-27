@@ -363,3 +363,6 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     - Lieferungen und fertige Forschungen wirken auch offline zum richtigen Zeitpunkt in allen Siedlungen.
     - Zwei Tabs oder Geräte gleichzeitig stören sich nicht mehr.
     - ❓ Höchstens 20 feste Routen je Siedlung, als Schutz vor Überlast (Spielwert `routen_max`).
+48. **Nachholen und Laden schneller** (vorgeschlagen und von Jan und Lutz freigegeben, 27.12.2026). Braucht die Migration `bilanz_zwischenspeicher`.
+    - Der Server merkt sich Stromnetz, Umwelt, Boni und Gebäudewerte, bis sich etwas daran ändert. Keine Spielregel und keine Zahl geändert.
+    - Lange Abwesenheit mit vielen Routen ist im Test etwa 4-mal so schnell nachgeholt.

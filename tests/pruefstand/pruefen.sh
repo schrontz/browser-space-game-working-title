@@ -34,5 +34,8 @@ else
   python3 tests/pruefstand/vergleichen.py tests/pruefstand/soll.json "$ERGEBNIS"
 fi
 
+# Zwischenspeicher der Bilanz: Merkt er jede Änderung?
+tests/pruefstand/basis.sh "$DB"
+
 # Lange Abwesenheit, Lieferungen zwischen Siedlungen und gleichzeitige Anfragen
 tests/pruefstand/nachholen.sh "$DB"

@@ -11,6 +11,19 @@ update public.regeln set wert = '100000' where bereich = 'spiel' and name = 'rec
 create schema pruefstand;
 create table pruefstand.protokoll (nr serial primary key, schritt text not null, ergebnis jsonb);
 
+-- Zwischenspeicher der Bilanz überwachen: Bei jeder Benutzung wird zusätzlich frisch gerechnet. Weicht der gespeicherte
+-- Wert ab, fehlt etwas in _basis_abdruck, und der Schritt endet mit dieser Fehlermeldung. basis.sh schaltet das wieder ab.
+alter function public._basis(uuid) rename to _basis_echt;
+create function public._basis(p_ort uuid) returns jsonb
+language plpgsql stable set search_path to '' as $$
+declare b jsonb := public._basis_echt(p_ort);
+begin
+  if b is distinct from public._basis_rechnen(p_ort) then
+    raise exception 'Zwischenspeicher veraltet: In _basis_abdruck fehlt etwas, das sich gerade geändert hat.';
+  end if;
+  return b;
+end $$;
+
 -- Einen Spielzug ausführen und das Ergebnis festhalten. Bei Spielzügen nur „ok“ oder die Fehlermeldung,
 -- damit die Sollwerte nicht riesig werden; den vollen Stand halten warten() und Ansichten (p_voll) fest.
 create function pruefstand.tun(p_name text, p_aufruf text, p_voll boolean default false) returns void

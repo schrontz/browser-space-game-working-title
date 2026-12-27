@@ -29,6 +29,14 @@ ALTER TABLE public.expeditionen ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY
     CACHE 1
 );
 
+CREATE TABLE public.hoehlen (
+    user_id uuid NOT NULL,
+    nr integer DEFAULT 0 NOT NULL,
+    x integer NOT NULL,
+    y integer NOT NULL,
+    menge double precision NOT NULL
+);
+
 CREATE TABLE public.kontinent_erkundet (
     user_id uuid NOT NULL,
     x integer NOT NULL,
@@ -58,6 +66,9 @@ ALTER TABLE public.trupps ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
 ALTER TABLE ONLY public.expeditionen
     ADD CONSTRAINT expeditionen_pkey PRIMARY KEY (id);
 
+ALTER TABLE ONLY public.hoehlen
+    ADD CONSTRAINT hoehlen_pkey PRIMARY KEY (user_id, nr, x, y);
+
 ALTER TABLE ONLY public.kontinent_erkundet
     ADD CONSTRAINT kontinent_erkundet_pkey PRIMARY KEY (user_id, nr, x, y);
 
@@ -74,6 +85,9 @@ ALTER TABLE ONLY public.expeditionen
 ALTER TABLE ONLY public.expeditionen
     ADD CONSTRAINT expeditionen_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.spielstaende(user_id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY public.hoehlen
+    ADD CONSTRAINT hoehlen_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.spielstaende(user_id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY public.kontinent_erkundet
     ADD CONSTRAINT kontinent_erkundet_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.spielstaende(user_id) ON DELETE CASCADE;
 
@@ -83,6 +97,8 @@ ALTER TABLE ONLY public.trupps
 CREATE POLICY "Eigene erkundete Kontinentfelder lesen" ON public.kontinent_erkundet FOR SELECT TO authenticated USING ((( SELECT auth.uid() AS uid) = user_id));
 
 ALTER TABLE public.expeditionen ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public.hoehlen ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.kontinent_erkundet ENABLE ROW LEVEL SECURITY;
 

@@ -124,6 +124,35 @@ language sql as $$
   order by split_part(f, ',', 1)::int, split_part(f, ',', 2)::int limit 1
 $$;
 
+-- Trupp zu einem Feld mit Höhle bringen (Abkürzung): p_alt = Reise von früher, die Höhle wurde übersprungen,
+-- sonst steht der Trupp gerade davor. Gibt „x, y, nr“ zurück, wie es die Spielzüge brauchen.
+create function pruefstand.hoehle(p_alt boolean) returns text
+language plpgsql as $$
+declare u uuid := auth.uid(); o uuid := public._expeditionsort(auth.uid()); fx int; fy int; t bigint; z float8;
+begin
+  select split_part(f, ',', 1)::int, split_part(f, ',', 2)::int into fx, fy from unnest(public._kontinent_felder(u)) f
+    where not public._kontinent_bekannt(u, split_part(f, ',', 1)::int, split_part(f, ',', 2)::int)
+      and public._kontinent_hoehle(public._kontinent_seed(u, 0), split_part(f, ',', 1)::int, split_part(f, ',', 2)::int) is not null
+    order by 1, 2 limit 1;
+  select spielzeit into z from public.spielstaende where user_id = o;
+  insert into public.trupps (user_id, fertig, kosten) values (u, z - 10, '{}') returning id into t;
+  insert into public.expeditionen (user_id, trupp_id, x, y, start, ende, ergebnis, kosten, abgeschlossen, bericht)
+    values (u, t, fx, fy, z - 90000, case when p_alt then z - 1 else z + 5000 end, 'gut', '{}', p_alt, case when p_alt then 'früher' end);
+  if p_alt then insert into public.kontinent_erkundet (user_id, x, y) values (u, fx, fy); end if;
+  return fx || ', ' || fy || ', 0';
+end $$;
+
+-- Was sich durch eine Höhle ändert: offen, Zahl der Trupps, Vorrat der Rohstoffe aus Höhlen, letzter Bericht
+create function pruefstand.hoehle_stand(p_feld text) returns jsonb
+language sql as $$
+  select jsonb_build_object(
+    'offen', public._hoehle_offen(auth.uid(), 0, split_part(p_feld, ',', 1)::int, split_part(p_feld, ',', 2)::int),
+    'trupps', (select count(*) from public.trupps where user_id = auth.uid()),
+    'rohstoffe', (select floor(sum((s.vorrat->>r)::float8)) from public.spielstaende s, jsonb_array_elements_text(public._kontinent_regel('hoehle_rohstoffe')) r
+                  where s.user_id = public._expeditionsort(auth.uid())),
+    'bericht', (select bericht from public.expeditionen where user_id = auth.uid() and abgeschlossen order by id desc limit 1))
+$$;
+
 -- Alle Kacheln der Siedlung als Liste {q, r} (für Trassen überall)
 create function pruefstand.alle_kacheln() returns jsonb
 language sql as $$

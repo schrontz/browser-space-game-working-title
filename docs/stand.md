@@ -3,7 +3,7 @@
 > Die wichtigste Datei für jede neue Session. Am Ende jeder Session aktualisieren.
 > Kurz halten: Stichpunkte, keine Romane. Erledigtes wandert nach einer Weile ins Archiv unten.
 
-**Zuletzt aktualisiert:** 27.12.2026 von Jans Claude (Zwischenspeicher der Bilanz)
+**Zuletzt aktualisiert:** 27.12.2026 von Lutz' Claude (Höhlen selbst erkunden)
 
 ## In Arbeit
 
@@ -41,6 +41,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 
 ## Erledigt
 
+- 27.12.2026 Testversion: Höhlen als 2D-Spiel selbst erkunden, offene Höhlen bleiben auf der Kontinentkarte (Go von Lutz, `docs/testversion.md` Punkt 49). Braucht nach dem Merge die Supabase-Migration `20261227161950_hoehlen_selbst_erkunden.sql`.
 - 27.12.2026 Nachholen und Laden schneller: Zwischenspeicher für Stromnetz, Umwelt, Boni und Gebäudewerte im Kern (abgesprochen von Jan und Lutz, `docs/testversion.md` Punkt 48, Regeln in `docs/architektur.md` „Zwischenspeicher der Bilanz“). Braucht die Supabase-Migration `bilanz_zwischenspeicher`. Der Prüfstand meldet veraltete Werte.
 - 27.12.2026 Zeitrechnung im Kern repariert (abgesprochen von Jan und Lutz, `docs/testversion.md` Punkt 47, `docs/architektur.md` „So läuft die Zeit“): Laden nach langer Abwesenheit mit Routen, Lieferungen zwischen Siedlungen offline, gleichzeitige Anfragen. Braucht die Supabase-Migration `spielstand_nachholen`. Der Prüfstand testet diese Fälle jetzt mit.
 - 25.12.2026 Testversion: Ringmenü nachgebessert, Menü auf leeren Wegen und nach dem Bau einer Strecke (Rückmeldung von Jan, `docs/testversion.md` Punkt 46). Nur Browser, keine Migration.

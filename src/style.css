@@ -254,3 +254,28 @@ button.mini { min-height: 26px; padding: 2px 8px; font-size: 12px; }
 .ring-karte h3 { margin: 0 0 6px; } .ring-karte h3 ~ h3 { margin-top: 14px; }
 .ring-karte p { margin: 4px 0; }
 .ring-karte button { width: 100%; margin: 8px 0 4px; }
+
+/* Höhle selbst erkunden: 2D-Spiel im Vollbild (src/hoehle.js) */
+@font-face { font-family: Pixel; src: url(../assets/schrift/press-start-2p.woff2) format("woff2"); }
+.hoehle-ebene { position: fixed; inset: 0; z-index: 9000; background: #1a1122; overflow: auto; padding: 14px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+.hoehle-geraet { display: grid; grid-template-columns: 170px auto 170px; align-items: center; background: linear-gradient(#38a39d, #2c8c88);
+  border-radius: 56px; padding: 18px 8px; box-shadow: inset 0 4px 0 #7fd6cd, inset 0 -8px 0 #23716f; user-select: none; -webkit-user-select: none; }
+.hoehle-rahmen { background: #241a2b; border-radius: 14px 14px 34px 14px; padding: 14px 18px 18px; }
+.hoehle-rahmen canvas { display: block; image-rendering: pixelated; background: #12281e; touch-action: none; }
+.hoehle-kreuz { display: grid; grid-template: repeat(3, 46px) / repeat(3, 46px); justify-content: center; }
+.hoehle-kreuz button, .hoehle-kreuz i { background: #241a2b; }
+.hoehle-kreuz button { padding: 0; color: #a99ab4; border-radius: 0; touch-action: none; }
+.hoehle-kreuz [data-t=hoch] { grid-area: 1/2; border-radius: 9px 9px 0 0; } .hoehle-kreuz [data-t=links] { grid-area: 2/1; border-radius: 9px 0 0 9px; }
+.hoehle-kreuz i { grid-area: 2/2; } .hoehle-kreuz [data-t=rechts] { grid-area: 2/3; border-radius: 0 9px 9px 0; }
+.hoehle-kreuz [data-t=runter] { grid-area: 3/2; border-radius: 0 0 9px 9px; }
+.hoehle-knoepfe { display: grid; justify-items: center; gap: 14px; }
+.hoehle-knoepfe button { background: #241a2b; color: #f3e6d0; border-radius: 22px; padding: 0 18px; min-height: 44px; touch-action: none; }
+.hoehle-knoepfe .rund { width: 74px; height: 74px; padding: 0; border-radius: 50%; background: #ff7a45; color: #3a1206; font-weight: 700; box-shadow: inset 0 -5px 0 #c94f20; }
+.hoehle-fuss { max-width: 720px; text-align: center; color: #cfc2d8; font-size: 14px; } .hoehle-fuss p { margin: 0 0 8px; }
+.hoehle-meldung { color: var(--warn); } .hoehle-meldung:empty { display: none; }
+@media (max-width: 820px) {
+  .hoehle-ebene { justify-content: flex-start; }
+  .hoehle-geraet { grid-template-columns: 1fr 1fr; gap: 14px; border-radius: 34px; padding: 14px 10px 20px; }
+  .hoehle-rahmen { grid-column: 1 / -1; grid-row: 1; justify-self: center; }
+}

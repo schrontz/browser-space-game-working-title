@@ -223,6 +223,33 @@ select pruefstand.tun('liefern über das meer', format('public.spiel_liefern(%L,
 select pruefstand.tun('siedlung wählen', format('public.spiel_siedlung_waehlen(%L)', (select id from public.siedlungen where user_id = auth.uid() and nr = 1)));
 select pruefstand.warten(3600);
 
+-- Höhlen: früher übersprungene bleiben offen, selbst erkunden, würfeln, Einsturz
+select pruefstand.tun('siedlung wählen', format('public.spiel_siedlung_waehlen(%L)', auth.uid()));
+select pruefstand.tun('höhle, wo keine ist', 'public.spiel_hoehle_betreten(0, 0)');
+select pruefstand.hoehle(true) as feld \gset
+select pruefstand.tun('höhle offen', format('pruefstand.hoehle_stand(%L)', :'feld'), true);
+select pruefstand.tun('höhle betreten', format('public.spiel_hoehle_betreten(%s)', :'feld'), true);
+select pruefstand.tun('höhle ohne beute verlassen', format('public.spiel_hoehle_ende(%s, true, 0)', :'feld'));
+select pruefstand.tun('höhle noch offen', format('pruefstand.hoehle_stand(%L)', :'feld'), true);
+select pruefstand.tun('höhle eingestürzt', format('public.spiel_hoehle_ende(%s, false, 500)', :'feld'));
+select pruefstand.tun('höhle offen, trupp weg', format('pruefstand.hoehle_stand(%L)', :'feld'), true);
+select pruefstand.tun('höhle mit zu viel beute', format('public.spiel_hoehle_ende(%s, true, 999999)', :'feld'));
+select pruefstand.tun('höhle leer, beute begrenzt', format('pruefstand.hoehle_stand(%L)', :'feld'), true);
+select pruefstand.tun('höhle ein zweites mal', format('public.spiel_hoehle_ende(%s, true, 500)', :'feld'));
+select pruefstand.hoehle(true) as feld \gset
+select pruefstand.tun('höhle würfeln', format('public.spiel_hoehle_wuerfeln(%s)', :'feld'));
+select pruefstand.tun('höhle gewürfelt', format('pruefstand.hoehle_stand(%L)', :'feld'), true);
+-- Trupp steht gerade davor: Funde kommen erst mit der Rückkehr
+select pruefstand.hoehle(false) as feld \gset
+select pruefstand.tun('höhle auf der reise', format('public.spiel_hoehle_ende(%s, true, 700)', :'feld'));
+select pruefstand.tun('trupp noch unterwegs', format('pruefstand.hoehle_stand(%L)', :'feld'), true);
+select pruefstand.warten(6000);
+select pruefstand.tun('trupp zurück', format('pruefstand.hoehle_stand(%L)', :'feld'), true);
+select pruefstand.hoehle(false) as feld \gset
+select pruefstand.tun('einsturz auf der reise', format('public.spiel_hoehle_ende(%s, false, 700)', :'feld'));
+select pruefstand.tun('trupp verschüttet', format('pruefstand.hoehle_stand(%L)', :'feld'), true);
+select pruefstand.tun('kontinent', 'public.spiel_kontinent()', true);
+
 -- Ergebnis als JSON ausgeben
 \pset tuples_only on
 \pset format unaligned

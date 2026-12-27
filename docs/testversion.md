@@ -366,3 +366,14 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
 48. **Nachholen und Laden schneller** (vorgeschlagen und von Jan und Lutz freigegeben, 27.12.2026). Braucht die Migration `bilanz_zwischenspeicher`.
     - Der Server merkt sich Stromnetz, Umwelt, Boni und Gebäudewerte, bis sich etwas daran ändert. Keine Spielregel und keine Zahl geändert.
     - Lange Abwesenheit mit vielen Routen ist im Test etwa 4-mal so schnell nachgeholt.
+49. **Höhlen selbst erkunden** (Go von Lutz, 27.12.2026). Braucht die Migration `hoehlen_selbst_erkunden`.
+    - Offene Höhlen tragen auf der Kontinentkarte ein 🕳️. Auch früher übersprungene Höhlen sind wieder da.
+    - „Selbst erkunden“ öffnet ein 2D-Spiel von oben: Rohstoffe abbauen, Steinschlag ausweichen, rechtzeitig zum Ausgang.
+      „Würfeln“ entscheidet wie bisher der Zufall (8 % Risiko, 500 bis 1.500). „Später“ lässt die Höhle offen.
+    - ❓ Selbst erkundet liegen 1.000 bis 1.500 darin (Spielwerte `hoehle_selbst_min`, `hoehle_selbst_max`).
+    - ❓ Für eine offene Höhle braucht es nur einen bereiten Trupp auf dem Kontinent, keine neue Reise. Auf einer laufenden Reise geht
+      der Trupp vor Ort hinein und bringt die Funde bei der Rückkehr mit.
+    - ❓ Ohne Funde, nach „Abbrechen“ oder nach einem Einsturz bleibt die Höhle offen. Wer die Seite mittendrin schließt, fängt von vorn an.
+    - Das 2D-Spiel läuft im Browser. Der Server begrenzt die Beute, kann einen verschwiegenen Einsturz aber nicht erkennen.
+      Vor einer Öffnung für fremde Spieler noch einmal ansehen.
+    - Das Tor tief in der Höhle ist ein Platzhalter für spätere Artefakte.

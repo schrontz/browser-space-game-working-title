@@ -41,6 +41,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 
 ## Erledigt
 
+- 27.12.2026 Testversion: Bestätigen direkt am Ringmenü, Fenster „Produktion“, Menü an den Feldern des Kontinents, Reiter „Aufträge“ auf allen Ebenen (Go von Lutz, `docs/testversion.md` Punkt 49). Nur Browser, keine Migration.
 - 27.12.2026 Zeitrechnung im Kern repariert (abgesprochen von Jan und Lutz, `docs/testversion.md` Punkt 47, `docs/architektur.md` „So läuft die Zeit“): Laden nach langer Abwesenheit mit Routen, Lieferungen zwischen Siedlungen offline, gleichzeitige Anfragen. Braucht die Supabase-Migration `spielstand_nachholen`. Der Prüfstand testet diese Fälle jetzt mit.
 - 25.12.2026 Testversion: Ringmenü nachgebessert, Menü auf leeren Wegen und nach dem Bau einer Strecke (Rückmeldung von Jan, `docs/testversion.md` Punkt 46). Nur Browser, keine Migration.
 - 25.12.2026 Testversion: Ringmenü auf der Karte statt Bauliste in der Seitenleiste (Idee von Jan, von Lutz freigegeben, `docs/testversion.md` Punkt 46). Nur Browser, keine Migration. Den Planeten gibt es im Mockup als Beispiel, im Spiel noch nicht.

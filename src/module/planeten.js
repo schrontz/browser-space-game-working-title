@@ -22,7 +22,7 @@ function oeffnePlanet() {
   if (ansicht === 'kontinent') schliesseKontinent();
   verstecktSystem();
   ansicht = 'planet'; netzModus = null;
-  $('planet').hidden = false; $('karte').hidden = true; $('auftraege').hidden = true;
+  $('planet').hidden = false; $('karte').hidden = true;
   $('btn-planet').textContent = 'Siedlung';
   zeichnePlanet(); zeichnePanel();
   ladePlanet();
@@ -35,7 +35,7 @@ function verstecktPlanet() {
 function schliessePlanet() {
   ansicht = 'siedlung';
   verstecktPlanet();
-  $('karte').hidden = false; $('auftraege').hidden = false;
+  $('karte').hidden = false;
   zeichneAlles();
 }
 function zeichnePlanet() {

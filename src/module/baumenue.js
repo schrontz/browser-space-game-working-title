@@ -1,6 +1,7 @@
 // Modul baumenue: das Ringmenü der Siedlung. Hier steht nur, WAS im Ring liegt; wie er gezeichnet wird, steht in src/ringmenue.js.
 // Freie Kachel: sechs Bereiche, dann die Gebäude. Gebäude und Wege: was man damit tun kann.
-// Ein Tipp auf ein Gebäude oder eine Aktion zeigt Kosten und Knopf oben in der Seitenleiste (baumenueKarte).
+// Ein Tipp auf ein Gebäude oder eine Aktion zeigt Kosten und Knopf im Kärtchen neben dem Ring (karte) und die ausführlichen
+// Werte in der Seitenleiste (mehr). Ist die Karte zu schmal für das Kärtchen, steht beides in der Seitenleiste (baumenueKarte).
 'use strict';
 
 // Neues Gebäude: hier in den passenden Bereich eintragen, dazu ein Symbol in src/ringmenue.js.
@@ -30,10 +31,13 @@ function ringGebaeude(b) {
     id: b.typ, name: b.name, kurz: RING_KURZ[b.typ] || aus[0], farbe: RING_FARBE[b.typ] || aus[1], hinweis: kostenText(b.kosten),
     zu: sperre[0] || '', arm: pruefeBau(b, vk).fehlt.length > 0,
     karte: () => {
-      const pr = pruefeBau(b, vk), roh = foerdert(b.werte, b.braucht_vorkommen), gk = gehaltAuf(q, r);
+      const pr = pruefeBau(b, vk);
       return ringTitel(b.name) + `<p>${esc(kostenText(b.kosten))} · ${dauer(b.bauzeit / stand.zeitfaktor)}</p>` + gruendeHtml(sperre.length ? { fehlt: sperre, warnung: [] } : pr) +
-        (sperre.length ? '' : `<button data-bauen="${esc(b.typ)}"${knopfAttr(pr)}>Bauen</button>`) +
-        (roh && gk ? `<p class="leise">${esc(roh)}-Gehalt dieser Kachel: ${gehaltMarke(gk[roh])}</p>` : '') +
+        (sperre.length ? '' : `<button data-bauen="${esc(b.typ)}"${knopfAttr(pr)}>Bauen</button>`);
+    },
+    mehr: () => {
+      const roh = foerdert(b.werte, b.braucht_vorkommen), gk = gehaltAuf(q, r);
+      return (roh && gk ? `<p class="leise">${esc(roh)}-Gehalt dieser Kachel: ${gehaltMarke(gk[roh])}</p>` : '') +
         werteListe(mitGehalt(b.werte, b.braucht_vorkommen, q, r), b.typ, 1);
     }
   };
@@ -73,8 +77,9 @@ function ringFuerGebaeude(g, trasse) {
       id: 'ausbauen', name: 'Ausbauen', arm: !!n && pr.fehlt.length > 0, hinweis: n ? `Stufe ${n.stufe}: ${kostenText(n.kosten)}` : '', zu: n ? '' : 'Höchste Stufe erreicht.',
       karte: () => (!n ? ringTitel('Ausbauen') + '<p class="leise">Höchste Stufe erreicht.</p>'
         : ringTitel(`Ausbau auf Stufe ${n.stufe}`) + `<p>${esc(kostenText(n.kosten))} · ${dauer(n.bauzeit / stand.zeitfaktor)}</p>` + gruendeHtml(pr) +
-          `<button data-ausbauen="${g.id}"${knopfAttr(pr)}>In die Bauliste</button>` +
-          (g.typ === 'arche' ? `<p>Bringt einen neuen Ring: ${n.stufe + 2} Ringe bebaubar.</p>` : werteListe(mitGehalt(n.werte, g.braucht_vorkommen, g.q, g.r), g.typ, n.stufe)) +
+          `<button data-ausbauen="${g.id}"${knopfAttr(pr)}>In die Bauliste</button>`),
+      mehrTitel: n ? `Werte auf Stufe ${n.stufe}` : '',
+      mehr: () => (!n ? '' : (g.typ === 'arche' ? `<p>Bringt einen neuen Ring: ${n.stufe + 2} Ringe bebaubar.</p>` : werteListe(mitGehalt(n.werte, g.braucht_vorkommen, g.q, g.r), g.typ, n.stufe)) +
           (g.typ === 'umspannwerk' ? `<p class="leise">Trassen wirken dann bis ${uwReichweite(n.stufe)} Felder weit.</p>` : ''))
     });
     const betrieb = ringBetrieb(g);
@@ -137,16 +142,16 @@ function oeffneBaumenue() {
   ringFuer = [ringOrt(), ringInhalt()];
   const von = karte.ort(gewaehlt.q, gewaehlt.r) || [$('karte').clientWidth / 2, $('karte').clientHeight / 2], nach = bauRing.oeffne(von);
   zeichnePanel();
-  schiebeKarte(nach[0] - von[0], nach[1] - von[1]);
+  schiebeKarte(karte, bauRing, nach[0] - von[0], nach[1] - von[1]);
 }
 // Karte sanft so verschieben, dass die Kachel unter der Mitte des Rings liegt
 let schiebeNr = 0;
-function schiebeKarte(dx, dy) {
+function schiebeKarte(karte, ring, dx, dy) {
   const nr = ++schiebeNr, start = performance.now(), dauerMs = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220;
   let war = 0;
   if (Math.hypot(dx, dy) < 1) return;
   const schritt = (jetzt) => {
-    if (nr !== schiebeNr || !bauRing.offen()) return;
+    if (nr !== schiebeNr || !ring.offen()) return;
     const t = dauerMs ? Math.min(1, Math.max(0, (jetzt - start) / dauerMs)) : 1, x = t * (2 - t);
     karte.verschieben(dx * (x - war), dy * (x - war)); war = x;
     if (t < 1) requestAnimationFrame(schritt);
@@ -159,12 +164,38 @@ karte.horche('klick', (kachel) => {
   else if (bauRing.offen()) { bauRing.schliesse(); zeichnePanel(); }
   else if (!kachel && !zeichnetStrecke && gewaehlt) { gewaehlt = null; zeichneKarte(); zeichnePanel(); }   // daneben getippt: Übersicht der Siedlung
 });
-karte.horche('bild', () => { if (bauRing.offen() && gewaehlt) bauRing.stelle(karte.ort(gewaehlt.q, gewaehlt.r)); });
+karte.horche('bild', () => {
+  if (bauRing.offen() && gewaehlt) bauRing.stelle(karte.ort(gewaehlt.q, gewaehlt.r));
+  schrittKaertchen.stelle(schrittOrt());
+});
+$('karte').addEventListener('click', aktion);   // Knöpfe in den Kärtchen
+
+// ---------- Umzug und Strecke: der nächste Schritt auch auf der Karte ----------
+// Dabei ist der Ring zu. Hinweise stehen unten in der Mitte, die fertige Strecke wird an ihrem Ende bestätigt.
+const schrittKaertchen = window.Kaertchen.erstelle($('karte'));
+function schrittOrt() {
+  const p = netzModus && netzModus.pfad && netzModus.pfad[netzModus.pfad.length - 1], o = p && karte.ort(p.q, p.r);
+  if (!o) return null;
+  // Auf die Seite, die von der Strecke weg zeigt
+  const s = karte.ort(netzModus.start.q, netzModus.start.r) || o;
+  return { x: o[0], y: o[1], halb: 34, ziel: [o[0] + (o[0] < s[0] ? -1 : 1), o[1]] };
+}
+function schrittHtml() {
+  if (ansicht !== 'siedlung') return '';
+  const g = umzug && stand.gebaeude.find((x) => x.id === umzug.id);
+  if (g) return umzugHtml(g);
+  if (!netzModus) return '';
+  const plan = netzPlan(), x = nz()[netzModus.art][netzModus.stufe - 1], ende = '<button class="zweit" data-netz-ende="1">Abbrechen</button>';
+  return ringTitel(x.name) + (plan ? netzPlanHtml(plan, ende)
+    : `<p>${!netzModus.start ? 'Tippe auf den Anfang der Strecke.' : netzModus.pfad ? 'Dahin geht keine Strecke. Tippe auf einen neuen Anfang.' : 'Tippe jetzt auf das Ende der Strecke.'}</p>` + ende);
+}
 
 // ---------- Für die Seitenleiste ----------
 // Bei jedem Zeichnen der Seitenleiste: Ring nachführen oder schließen, wenn er nicht mehr passt
 function baumenueAbgleich() {
   if (umzug && ansicht !== 'siedlung') umzug = null;   // wer die Ansicht wechselt, bricht den Umzug ab
+  const schritt = schrittHtml();
+  schrittKaertchen.zeige(schritt && `<div class="ring-karte">${schritt}</div>`, schrittOrt());
   if (!bauRing.offen()) return;
   if (ansicht !== 'siedlung' || netzModus || umzug || !gewaehlt || ringOrt() !== ringFuer[0]) { bauRing.schliesse(); return; }
   const inhalt = ringInhalt();
@@ -173,10 +204,16 @@ function baumenueAbgleich() {
   else { ringFuer[1] = inhalt; bauRing.oeffne(karte.ort(gewaehlt.q, gewaehlt.r)); }
 }
 const baumenueZeigt = (id) => (bauRing.gewaehlt() || {}).id === id;
-// Das Gewählte mit Kosten und Knopf, oder der Knopf, der den Ring wieder öffnet
+// Was im Ring gewählt ist: Steht das Kärtchen auf der Karte, hier nur die ausführlichen Werte, sonst alles
+function ringSeite(e, sichtbar) {
+  const mehr = e.mehr ? e.mehr() : '';
+  if (sichtbar) return mehr ? `<section class="ring-karte">${ringTitel(e.mehrTitel || e.name)}${mehr}</section>` : '';
+  return `<section class="ring-karte${e.zu ? ' zu' : ''}">${e.karte ? e.karte() + mehr : ringTitel(e.name)}</section>`;
+}
+// Das Gewählte, oder der Knopf, der den Ring wieder öffnet
 function baumenueKarte() {
   const e = bauRing.gewaehlt();
-  if (e) return `<section class="ring-karte${e.zu ? ' zu' : ''}">${e.karte ? e.karte() : ringTitel(e.name)}</section>`;
+  if (e) return ringSeite(e, bauRing.karteSichtbar());
   if (!bauRing.offen()) return '<p><button data-baumenue-auf="1">Menü der Kachel öffnen</button></p>';
   return gewaehltesGebaeude() || (netzFelder()[gewaehlt.q + ',' + gewaehlt.r] || {}).weg ? '' : `<p class="leise">${listeVoll() ? 'Die Bauliste ist voll.' : 'Was soll hier entstehen? Wähle im Ring auf der Karte.'}</p>`;
 }

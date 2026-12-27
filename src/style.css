@@ -24,7 +24,9 @@ input { font: inherit; font-size: 16px; width: 100%; padding: 10px; border-radiu
 
 .kopf { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
   padding: 10px 14px; background: var(--flaeche); border-bottom: 1px solid var(--rand); }
+.rohstoff-zeile { display: flex; align-items: center; gap: 14px; }
 .rohstoffe { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+#btn-produktion { flex: none; }
 .roh { display: flex; flex-direction: column; font-size: 13px; color: var(--leise); }
 .roh b { color: var(--text); font-size: 16px; font-variant-numeric: tabular-nums; }
 .roh .rate { font-size: 12px; }
@@ -57,6 +59,7 @@ input { font: inherit; font-size: 16px; width: 100%; padding: 10px; border-radiu
   .kopf { gap: 8px; padding: 8px 10px; }
   .rohstoffe { display: grid; grid-auto-flow: column; grid-auto-columns: max-content; grid-template-rows: auto auto;
     gap: 4px 14px; width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+  .rohstoff-zeile { width: 100%; gap: 8px; } #btn-produktion { padding: 6px 8px; font-size: 14px; }
   .roh { font-size: 12px; line-height: 1.25; } .roh b { font-size: 14px; } .roh .rate { font-size: 11px; }
   .roh.trenner { padding-left: 0; border-left: 0; }
   .steuerung { gap: 6px; } .steuerung .label { display: none; }
@@ -199,6 +202,8 @@ button.mini { min-height: 26px; padding: 2px 8px; font-size: 12px; }
 
 /* Kontinent: große Sechseck-Felder, unerkundete im Nebel */
 .k-symbol { position: absolute; left: 0; top: 0; font-size: 22px; pointer-events: none; text-shadow: 0 1px 3px #000; }
+.k-symbol { text-align: center; line-height: 1.1; }
+.k-symbol small { display: block; padding: 1px 5px; border-radius: 6px; background: #0b1020cc; font-size: 11px; font-weight: 600; white-space: nowrap; text-shadow: none; }
 .k-frage { position: absolute; left: 0; top: 0; font-size: 14px; font-weight: 700; color: #6c78a8; pointer-events: none; }
 .k-liste { margin: 4px 0 10px; padding-left: 18px; }
 .k-liste li { margin: 2px 0; }
@@ -248,9 +253,29 @@ button.mini { min-height: 26px; padding: 2px 8px; font-size: 12px; }
 .sechseck.neu { animation: ring-auf .16s ease-out; }
 @keyframes ring-auf { from { opacity: 0; transform: scale(.7); } }
 @media (prefers-reduced-motion: reduce) { .sechseck.neu { animation: none; } .ring-dunkel { transition: none; } }
-/* Gewählter Eintrag mit Kosten und Knopf, oben in der Seitenleiste */
+/* Kärtchen auf der Karte (src/kaertchen.js), z. B. Kosten und Knopf neben dem Ringmenü */
+.kaertchen { position: absolute; left: 0; top: 0; z-index: 17; width: 228px; max-height: calc(100% - 16px); overflow-y: auto; font-size: 14px; line-height: 1.35; }
+.kaertchen .ring-karte { margin: 0; background: #141b33; box-shadow: 0 6px 22px #000a; }
+.ring-karte .balken { background: var(--rand); }
+.kaertchen .knopf-reihe { display: flex; gap: 6px; }
+.kaertchen .knopf-reihe button { padding: 6px; margin: 4px 0 0; font-size: 13px; }
+.kaertchen .leise { color: var(--leise); }
+.kaertchen .k-hoehle { margin: 0; padding: 0; border: 0; }
+/* Gewählter Eintrag mit Kosten und Knopf, im Kärtchen oder oben in der Seitenleiste */
 .ring-karte { margin: 0 0 14px; padding: 12px; background: var(--bg); border: 1px solid var(--akzent); border-radius: 10px; }
 .ring-karte.zu { border-color: var(--warn); }
 .ring-karte h3 { margin: 0 0 6px; } .ring-karte h3 ~ h3 { margin-top: 14px; }
 .ring-karte p { margin: 4px 0; }
 .ring-karte button { width: 100%; margin: 8px 0 4px; }
+
+/* Fenster Produktion: Tabelle, die am Handy zur Seite wischt */
+.p-rahmen { overflow-x: auto; overscroll-behavior-x: contain; }
+.p-tabelle { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.p-tabelle th, .p-tabelle td { padding: 6px 8px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--rand); }
+.p-tabelle th:first-child { text-align: left; font-weight: 600; }
+.p-tabelle thead th { color: var(--leise); font-size: 13px; font-weight: 600; }
+.p-tabelle .leise, #produktion p.leise { color: var(--leise); }
+.p-tabelle .p-teil th, .p-tabelle .p-teil td { padding-block: 3px; font-size: 13px; background: var(--bg); }
+.p-tabelle .p-teil th:first-child { padding-left: 26px; font-weight: 400; }
+.p-auf { all: unset; box-sizing: border-box; cursor: pointer; padding: 4px 0; }
+.p-auf:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; }

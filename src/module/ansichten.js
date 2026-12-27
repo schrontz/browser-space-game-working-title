@@ -98,7 +98,7 @@ modul({
   knoepfe: {
     ansichtZeigen: (b) => {
       const id = b.dataset.ansichtZeigen;
-      $('forschung').hidden = true; $('transporte').hidden = true;   // sonst läge das Fenster über der Karte
+      $('forschung').hidden = true; $('transporte').hidden = true; $('produktion').hidden = true;   // sonst läge das Fenster über der Karte
       ansichtGesehen(id); ANSICHTEN[id].zeigen();
     },
     ansichtOk: (b) => ansichtGesehen(b.dataset.ansichtOk)

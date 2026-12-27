@@ -230,7 +230,7 @@
     }
 
     // ---------- Kontinent ----------
-    // daten.felder: [{ x, y, gelaende, hoehe, symbol, nebel, erreichbar, vorkommen }], daten.gewaehlt: { q, r }, daten.boden wie setzeBoden
+    // daten.felder: [{ x, y, gelaende, hoehe, symbol, rest: { id, text }, nebel, erreichbar, vorkommen }], daten.gewaehlt: { q, r }, daten.boden wie setzeBoden
     function zeichneFelder() {
       // Der Kontinent liegt nicht mittig um die Hauptsiedlung: Ansicht beim ersten Mal auf seine Mitte setzen
       const punkte = daten.felder.map((f) => weltPunkt(f.x, f.y));
@@ -257,6 +257,7 @@
           const el = document.createElement('div');
           el.className = f.nebel && f.symbol === '?' ? 'k-frage' : 'k-symbol';
           el.textContent = f.symbol;
+          if (f.rest) { const r = document.createElement('small'); r.dataset.feldrest = f.rest.id; r.textContent = f.rest.text; el.append(r); }
           schildEbene.appendChild(el);
           schilder.push({ el, pos: new THREE.Vector3(x, oben + 0.05, z), mitte: true });
         }

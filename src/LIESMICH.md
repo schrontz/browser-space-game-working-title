@@ -16,6 +16,7 @@ src/
   globus.js            Planet als drehbare Kugel (three.js)
   sonnensystem.js      Sonne, Umlaufbahnen und Planeten (three.js)
   ringmenue.js         Ringmenü aus Sechsecken, kennt das Spiel nicht: zeichnet einen Baum von Einträgen
+  kaertchen.js         kleines Feld mit Text und Knöpfen auf einer Karte, z. B. neben dem Ringmenü
   style.css
   kern/
     grundlagen.js      Zustand, Hilfen, Server-Aufrufe, Spielwerte (regel), Andockstellen (modul)
@@ -33,15 +34,17 @@ src/
     boden.js           sagt der Siedlungskarte Planet, Klimazone und unerkundete Kacheln
     siedlungen.js      mehrere Siedlungen, Schwerpunkt
     kontinent.js       Kontinentkarte, Erkundungstrupps, Siedlerkapseln
+    kontinentmenue.js  das Ringmenü an einem Feld der Kontinentkarte (Einträge: feldTeile in kontinent.js)
     planeten.js        Planet-Ansicht und Steckbrief
     sonnensystem.js    Sonnensystem-Ansicht: Planetenliste, Umlaufzeiten, Zeitraffer-Vorschau
     logistik.js        Transporte zwischen Siedlungen
+    produktion.js      Fenster mit Produktion, Boni und Verbrauch je Rohstoff
     grafik.js          Auswahl der Grafikstufe im Menü (Detailliert oder Einfach)
     ansichten.js       blendet Forschung, Umwelt, Kontinent, Planet, Sonnensystem und Transporte erst ein, wenn sie
                        freigeschaltet sind, mit Hinweis „Neu: …“
 ```
 
-Die Modulnamen sind dieselben wie unter `supabase/module/` (nur `ansichten`, `baumenue`, `boden` und `grafik` gibt es allein im Browser).
+Die Modulnamen sind dieselben wie unter `supabase/module/` (nur `ansichten`, `baumenue`, `boden`, `grafik`, `kontinentmenue` und `produktion` gibt es allein im Browser).
 
 ## Wie die Dateien zusammenhängen
 
@@ -74,14 +77,16 @@ direkt auf, z. B. `gehaltText` (welt) oder `netzKachelHtml` (netz).
 
 ## Ringmenü
 
-Tippt man auf eine Kachel, öffnet sich um sie herum ein Ring aus Sechsecken. Die Seitenleiste zeigt weiter die Eigenschaften
-der Kachel, dazu oben Kosten und Knopf für das, was im Ring gewählt ist.
+Tippt man auf eine Kachel, öffnet sich um sie herum ein Ring aus Sechsecken. Kosten und Knopf für das, was im Ring gewählt ist,
+stehen im Kärtchen daneben (`karte()` des Eintrags, `kaertchen.js`). Die Seitenleiste zeigt weiter die Eigenschaften der Kachel,
+dazu oben ausführliche Werte (`mehr()`). Ist die Karte zu schmal für das Kärtchen (Handy), steht alles in der Seitenleiste.
 
 - **Neues Gebäude:** Typ in `BAU_BEREICHE` (`module/baumenue.js`) in den passenden Bereich eintragen und ein Symbol in `SYMBOLE`
   (`ringmenue.js`) ergänzen. Ohne Eintrag erscheint es unter „Wohnen und Lager“, ohne Symbol mit einem Hammer.
 - **Neue Aktion** für Gebäude oder Wege: Eintrag in `ringFuerGebaeude` bzw. `ringFuerWeg`. Welche Felder ein Eintrag hat, steht oben in `ringmenue.js`.
 - Mehr Einträge, als in einen Ring passen, landen von selbst hinter „Mehr“; mehr Ebenen machen die Sechsecke kleiner.
-- **Andere Ansichten** (z. B. Planet) können dasselbe Menü nutzen: `Ringmenue.erstelle(container, { eintraege, geaendert })` mit eigenem Baum.
+- **Neue Möglichkeit an einem Feld des Kontinents:** Eintrag in `feldTeile` (`module/kontinent.js`).
+- **Andere Ansichten** (z. B. Planet, Vorbild: `module/kontinentmenue.js`) können dasselbe Menü nutzen: `Ringmenue.erstelle(container, { eintraege, geaendert })` mit eigenem Baum.
   Von der Karte braucht es dafür `ort(q, r)`, `verschieben(dx, dy)` und `horche('klick' | 'bild', …)`.
 
 ## Aufteilung des Bildschirms
@@ -139,6 +144,11 @@ sondern von dort oder aus dem Stand (`spiel_laden`) holen.
 Noch doppelt (stehen in Datenbank-Funktionen statt in `regeln`, der Browser rechnet sie nach):
 die Labor-Formeln in `laborWerte` (forschung.js), das Forschungstempo 0,9 je Stufe in `erkundenText`
 (erkundung.js) und die Laborstufen 1, 3, 6 und 10 im Forschungsbaum.
+
+## Neuer Bonus auf die Produktion
+
+Das Fenster „Produktion“ rechnet nach, was jeder Bonus bringt (`PRODUKTION_BONI` in `module/produktion.js`). Kommt in der
+Datenbank ein `_mod_…` auf `erzeugt` dazu, dort eine Zeile ergänzen. Fehlt sie, erscheint die Differenz als „Sonstiges“.
 
 ## Ein neues Modul anlegen
 

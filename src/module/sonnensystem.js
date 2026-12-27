@@ -36,7 +36,7 @@ function oeffneSystem() {
   if (ansicht === 'kontinent') schliesseKontinent();
   verstecktPlanet();
   ansicht = 'sonnensystem'; netzModus = null; sPlanet = null; sVorschau = null;
-  $('sonnensystem').hidden = false; $('karte').hidden = true; $('auftraege').hidden = true;
+  $('sonnensystem').hidden = false; $('karte').hidden = true;
   $('btn-sonnensystem').textContent = 'Siedlung';
   zeichneSystem(); zeichnePanel();
   if (!sonnen) ladeSystem();
@@ -50,7 +50,7 @@ function verstecktSystem() {
 function schliesseSystem() {
   ansicht = 'siedlung';
   verstecktSystem();
-  $('karte').hidden = false; $('auftraege').hidden = false;
+  $('karte').hidden = false;
   zeichneAlles();
 }
 function zeichneSystem() {

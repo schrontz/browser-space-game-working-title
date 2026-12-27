@@ -323,6 +323,22 @@ begin
   return public._stand(u);
 end $function$;
 
+CREATE OR REPLACE FUNCTION public.spiel_siedlung_waehlen(p_ort uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare sp uuid := auth.uid();
+begin
+  if sp is null then raise exception 'Nicht eingeloggt'; end if;
+  perform public._spieler_sperren(sp);  -- vor dem Schreiben, sonst blockieren sich gleichzeitige Anfragen
+  if not (p_ort = any(public._siedlungen(sp))) then raise exception 'Diese Siedlung gibt es nicht.'; end if;
+  insert into public.spieler_wahl (user_id, ort) values (sp, p_ort) on conflict (user_id) do update set ort = excluded.ort;
+  perform public._alle_aktualisieren(sp);
+  return public._stand(p_ort);
+end $function$;
+
 insert into public.regeln (bereich, name, modul, wert, beschreibung) values
   ('kontinent', 'routen_max', 'logistik', '20', 'feste Routen je Siedlung (Schutz vor Überlast, keine Spielregel)')
   on conflict (bereich, name) do update

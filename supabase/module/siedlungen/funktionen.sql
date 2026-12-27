@@ -254,6 +254,8 @@ CREATE FUNCTION public.spiel_siedlung_waehlen(p_ort uuid) RETURNS jsonb
     AS $$
 declare sp uuid := auth.uid();
 begin
+  if sp is null then raise exception 'Nicht eingeloggt'; end if;
+  perform public._spieler_sperren(sp);  -- vor dem Schreiben, sonst blockieren sich gleichzeitige Anfragen
   if not (p_ort = any(public._siedlungen(sp))) then raise exception 'Diese Siedlung gibt es nicht.'; end if;
   insert into public.spieler_wahl (user_id, ort) values (sp, p_ort) on conflict (user_id) do update set ort = excluded.ort;
   perform public._alle_aktualisieren(sp);

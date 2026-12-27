@@ -105,6 +105,35 @@ function stromVerlust(q, r) {
   return stand.gebaeude.filter((g) => g.typ !== 'arche' && vorher.has(g.q + ',' + g.r) && !nachher.has(g.q + ',' + g.r)).map((g) => g.name);
 }
 const mengenText = (namen) => [...new Set(namen)].map((n) => { const z = namen.filter((x) => x === n).length; return z > 1 ? `${z}× ${n}` : n; }).join(', ');
+// Kosten und Prüfung der gezeichneten Strecke, oder null, solange es keine gibt
+function netzPlan() {
+  const m = netzModus;
+  if (!m || !m.pfad || !m.pfad.length) return null;
+  const felder = netzFelder(), k = {};
+  let neu = 0;
+  m.pfad.forEach((p) => {
+    const schl = p.q + ',' + p.r, alt = (felder[schl] || {})[m.art] || 0;
+    if (alt < m.stufe) {
+      neu++;
+      Object.entries(netzKosten(m.art, alt, m.stufe)).forEach(([r, z]) => (k[r] = (k[r] || 0) + z));
+      felder[schl] = { q: p.q, r: p.r, trasse: 0, weg: 0, ...felder[schl], [m.art]: m.stufe };
+    }
+  });
+  const pr = { fehlt: [], warnung: [] };
+  if (!neu) pr.fehlt.push('Auf dieser Strecke liegt schon alles.');
+  Object.entries(k).forEach(([r, z]) => { const da = vorratJetzt(r); if (da < z) pr.fehlt.push(`Es fehlen ${zahl(Math.ceil(z - da))} ${r}.`); });
+  if (m.art === 'trasse') {
+    const vt = stromBerechnen(felder).vt;
+    if (m.pfad.some((p) => !vt.has(p.q + ',' + p.r))) pr.warnung.push(`Ein Teil der Strecke hängt nicht an der Arche oder liegt weiter als ${nz().quelle_reichweite} Felder von Arche und Umspannwerken: Dort kommt kein Strom an.`);
+  } else {
+    const vw = wegeBerechnen(felder);
+    if (m.pfad.some((p) => !vw.has(p.q + ',' + p.r))) pr.warnung.push('Der Weg hängt nicht an der Arche oder einem Lager: Er bringt noch keinen Bonus.');
+  }
+  return { laenge: m.pfad.length, neu, k, pr };
+}
+const netzPlanHtml = ({ laenge, neu, k, pr }, zusatz = '') =>
+  `<p>${laenge === 1 ? '1 Kachel' : laenge + ' Kacheln'}, davon ${neu} neu. Kosten: ${esc(kostenText(k) || 'nichts')}</p>` + gruendeHtml(pr) +
+  `<button data-netz-bauen="1"${knopfAttr(pr)}>Bauen</button> <span class="knopf-reihe"><button class="zweit" data-netz-neu="1">Andere Strecke</button>${zusatz}</span>`;
 function netzPanel() {
   const n = nz(), m = netzModus;
   let html = '<h2>Stromtrassen und Wege</h2>' +
@@ -125,31 +154,7 @@ function netzPanel() {
   if (!m.start) html += '<p>Tippe auf den Anfang der Strecke.</p>';
   else if (!m.pfad) html += '<p>Tippe auf das Ende der Strecke. Für eine einzelne Kachel tippe sie noch einmal an.</p>';
   else if (!m.pfad.length) html += '<p class="minus">Dahin geht keine Strecke. Wege brauchen freie Kacheln und gehen nicht über Gebäude.</p>';
-  else {
-    const felder = netzFelder(), k = {};
-    let neu = 0;
-    m.pfad.forEach((p) => {
-      const schl = p.q + ',' + p.r, alt = (felder[schl] || {})[m.art] || 0;
-      if (alt < m.stufe) {
-        neu++;
-        Object.entries(netzKosten(m.art, alt, m.stufe)).forEach(([r, z]) => (k[r] = (k[r] || 0) + z));
-        felder[schl] = { q: p.q, r: p.r, trasse: 0, weg: 0, ...felder[schl], [m.art]: m.stufe };
-      }
-    });
-    const pr = { fehlt: [], warnung: [] };
-    if (!neu) pr.fehlt.push('Auf dieser Strecke liegt schon alles.');
-    Object.entries(k).forEach(([r, z]) => { const da = vorratJetzt(r); if (da < z) pr.fehlt.push(`Es fehlen ${zahl(Math.ceil(z - da))} ${r}.`); });
-    if (m.art === 'trasse') {
-      const vt = stromBerechnen(felder).vt;
-      if (m.pfad.some((p) => !vt.has(p.q + ',' + p.r))) pr.warnung.push(`Ein Teil der Strecke hängt nicht an der Arche oder liegt weiter als ${nz().quelle_reichweite} Felder von Arche und Umspannwerken: Dort kommt kein Strom an.`);
-    } else {
-      const vw = wegeBerechnen(felder);
-      if (m.pfad.some((p) => !vw.has(p.q + ',' + p.r))) pr.warnung.push('Der Weg hängt nicht an der Arche oder einem Lager: Er bringt noch keinen Bonus.');
-    }
-    html += `<p>${m.pfad.length === 1 ? '1 Kachel' : m.pfad.length + ' Kacheln'}, davon ${neu} neu. Kosten: ${esc(kostenText(k) || 'nichts')}</p>` +
-      pr.warnung.map((w) => `<p class="minus">${esc(w)}</p>`).join('') +
-      `<button data-netz-bauen="1"${knopfAttr(pr)}>Bauen</button> <button class="zweit" data-netz-neu="1">Andere Strecke</button>`;
-  }
+  else html += netzPlanHtml(netzPlan());
   return html + '<p><button class="zweit" data-netz-ende="1">Fertig</button></p>';
 }
 // Trasse und Weg auf einer gewählten Kachel: Wirkung. Ausbauen und Abreißen liegen im Ringmenü (baumenue.js).

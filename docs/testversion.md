@@ -377,3 +377,14 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     - Das 2D-Spiel läuft im Browser. Der Server begrenzt die Beute, kann einen verschwiegenen Einsturz aber nicht erkennen.
       Vor einer Öffnung für fremde Spieler noch einmal ansehen.
     - Das Tor tief in der Höhle ist ein Platzhalter für spätere Artefakte.
+50. **Bestätigen am Ringmenü, Produktionsübersicht, Menü auf dem Kontinent** (Wünsche und Go von Lutz, 27.12.2026). Nur Browser, keine Migration, keine Spielregel geändert.
+    - Kosten und Knopf stehen jetzt in einem Kärtchen direkt neben dem Ringmenü, für alle Aktionen: bauen, ausbauen, abbrechen, umziehen,
+      abreißen, erkunden, Wege und Trassen. Eine gezeichnete Strecke bestätigt man an ihrem Ende. Rechts stehen weiter die ausführlichen Werte.
+    - Knopf „Produktion“ neben den Rohstoffen: je Rohstoff, was die Gebäude fördern, was Kachel, Weg, Forschung, Umwelt und Schwerpunkt oder
+      reiche Lage dazu bringen, was durch Drosselung oder Mangel verloren geht, der Verbrauch und was übrig bleibt, auch bei vollem Lager.
+      Ein Tipp auf den Rohstoff zeigt die einzelnen Gebäude. Es gilt immer die gerade gezeigte Siedlung.
+    - Kontinent: Ein Tipp auf ein Feld öffnet dort das Menü mit den Möglichkeiten des Feldes, z. B. „Erkunden“ mit Dauer, Kosten und Risiko.
+      Ist ein Trupp unterwegs, steht die Restzeit direkt am Feld.
+    - Der Reiter „Aufträge“ ist auf allen Ebenen oben links: Siedlung, Kontinent, Planet und Sonnensystem.
+    - Am Handy hat das Kärtchen keinen Platz, dort bleiben Kosten und Knopf in der Seitenleiste unter der Karte.
+    - ❓ Annahmen von Claude: Zum zweiten Tipp auf das Haus („zur Siedlung“) gibt es jetzt den Eintrag „Besuchen“ im Menü.

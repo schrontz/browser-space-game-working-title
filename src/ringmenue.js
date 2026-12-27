@@ -7,7 +7,8 @@
 //   kinder    Einträge im nächsten Ring             ersetzt      true: die Kinder ersetzen den Ring, statt außen dazuzukommen
 //   zu        Grund, warum es nicht geht (Schloss)  arm          true: geht, aber es fehlen Rohstoffe
 //   an        true: ist gerade eingestellt          tun()        sofort ausführen
-//   karte()   HTML für die Seitenleiste, wenn der Eintrag gewählt ist
+//   karte()   HTML mit Kosten und Knopf, wenn der Eintrag gewählt ist: im Kärtchen neben dem Ring (src/kaertchen.js)
+//   mehr()    HTML mit ausführlichen Werten, nur für die Seitenleiste
 //   immerKurz true: auch groß nur den kurzen Namen zeigen
 //   hinweis   Text am Mauszeiger, zusätzlich zum Namen
 // Mehr Einträge, als in einen Ring passen, landen hinter „Mehr“. Neue Einträge brauchen also keinen festen Platz.
@@ -50,9 +51,11 @@
     dunkel.className = 'ring-dunkel'; el.className = 'ringmenue'; el.hidden = true;
     el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Menü der Kachel');
     container.append(dunkel, el);
+    const kaertchen = window.Kaertchen.erstelle(container);
 
     let offen = false, pfad = [], seite = 0, detail = null;   // pfad: ids der geöffneten Einträge, detail: id des gewählten Blatts
     let mass = 40, ringe = 2, ziel = null, zuletzt = '', neu = false, seit = 0;
+    let gezeigt = { breite: 0, platz: [0, 0] };   // halbe Breite des Sichtbaren und Platz des gewählten Eintrags, für das Kärtchen
 
     // Je Ring die Einträge mit ihrem Platz. Kinder liegen außen neben ihrem Eintrag.
     function ebenen() {
@@ -91,7 +94,7 @@
     function zeichne() {
       container.classList.toggle('ring-offen', offen);
       el.hidden = !offen;
-      if (!offen) { el.innerHTML = zuletzt = ''; return; }
+      if (!offen) { el.innerHTML = zuletzt = ''; kaertchen.zeige('', null); return; }
       ringe = Math.max(2, tiefe(eintraege()));
       mass = Math.min(GROESSE_MAX, (container.clientWidth - 8) / (WURZEL3 * (2 * ringe + 1)), (container.clientHeight - 8) / (3 * ringe + 2));
       const eb = ebenen(), oben = eb.length - 1;
@@ -106,6 +109,9 @@
         el.innerHTML = zuletzt = html;
         if (fokus) (el.querySelector(`[data-eintrag="${CSS.escape(fokus)}"]`) || el.querySelector('.mitte')).focus({ preventScroll: true });
       }
+      const oberste = eb[oben], w = oberste.liste.find((x) => x.e.id === detail && x.e.karte);
+      gezeigt = { breite: Math.max(...eb.flatMap((l) => l.liste.map((x) => Math.abs(platz(l.ring, x.i)[0])))) + WURZEL3 / 2, platz: w ? platz(oberste.ring, w.i) : [0, 0] };
+      kaertchen.zeige(w ? `<div class="ring-karte${w.e.zu ? ' zu' : ''}">${w.e.karte()}</div>` : '', null);
       stelle(ziel);
     }
     // Mittelpunkt in Pixeln. Das Menü bleibt immer ganz im Bild; zurück kommt der Punkt, an dem es wirklich steht.
@@ -116,9 +122,11 @@
       const klemme = (x, halb, ganz) => (2 * halb >= ganz ? ganz / 2 : Math.min(ganz - halb, Math.max(halb, x)));
       const ort = [klemme(punkt[0], halbB, b), klemme(punkt[1], halbH, h)];
       el.style.transform = `translate(${ort[0].toFixed(1)}px, ${ort[1].toFixed(1)}px)`;
+      kaertchen.stelle({ x: ort[0], y: ort[1], halb: mass * gezeigt.breite, ziel: [ort[0] + gezeigt.platz[0] * mass, ort[1] + gezeigt.platz[1] * mass] });
       return ort;
     }
-    function oeffne(punkt) { offen = true; pfad = []; seite = 0; detail = null; neu = true; ziel = punkt; seit = performance.now(); zeichne(); return stelle(punkt); }
+    // vorwahl: id eines Eintrags im ersten Ring, der gleich gewählt ist
+    function oeffne(punkt, vorwahl) { offen = true; pfad = []; seite = 0; detail = vorwahl || null; neu = true; ziel = punkt; seit = performance.now(); zeichne(); return stelle(punkt); }
     function schliesse() { if (!offen) return; offen = false; pfad = []; detail = null; zeichne(); }
 
     function waehle(id, t) {
@@ -137,9 +145,14 @@
       if (b && performance.now() - seit > TIPP_SPERRE) waehle(b.dataset.eintrag, +b.dataset.tiefe || 0);
     });
     document.addEventListener('keydown', (ev) => { if (offen && ev.key === 'Escape') { schliesse(); geaendert(); } });
-    new ResizeObserver(() => { if (offen) zeichne(); }).observe(container);
+    new ResizeObserver(() => {
+      if (!offen) return;
+      const war = kaertchen.sichtbar();
+      zeichne();
+      if (war !== kaertchen.sichtbar()) geaendert();   // die Seitenleiste übernimmt oder gibt ab
+    }).observe(container);
 
-    return { oeffne, schliesse, zeichne, stelle, gewaehlt, offen: () => offen };
+    return { oeffne, schliesse, zeichne, stelle, gewaehlt, offen: () => offen, karteSichtbar: kaertchen.sichtbar };
   }
 
   window.Ringmenue = { erstelle };

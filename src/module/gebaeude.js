@@ -5,6 +5,7 @@
 const PRIO = { 1: 'hoch', 2: 'normal', 3: 'niedrig' };
 
 let umzug = null;       // Gebäude, das gerade umziehen soll
+const umzugHtml = (g) => `<h3>${esc(g.name)} umziehen</h3><p>Tippe jetzt auf eine freie Kachel${g.braucht_vorkommen ? ' mit ' + esc(g.braucht_vorkommen) + '-Feld' : ''}.</p><button class="zweit" data-umzug-ab="1">Umzug abbrechen</button>`;
 
 // Warum lässt sich das hier gar nicht bauen (egal, wie viele Rohstoffe da sind)? Leer, wenn es geht.
 function sperreBau(b, vk) {
@@ -109,7 +110,7 @@ function zeichnePanel() {
       if (roh && gk) html += `<p class="leise">${esc(roh)}-Gehalt dieser Kachel: ${gehaltMarke(gk[roh])}</p>`;
       if (!kachelBekannt(g.q, g.r)) html += '<p class="leise">Die Kachel ist noch nicht ganz erkundet.</p>' + erkundenText(g.q, g.r);
       if (umzug && umzug.id === g.id) {
-        html = `<section class="ring-karte"><h3>${esc(g.name)} umziehen</h3><p>Tippe jetzt auf eine freie Kachel${g.braucht_vorkommen ? ' mit ' + esc(g.braucht_vorkommen) + '-Feld' : ''}.</p><button class="zweit" data-umzug-ab="1">Umzug abbrechen</button></section>` + html;
+        html = `<section class="ring-karte">${umzugHtml(g)}</section>` + html;
       }
       html += netzKachelHtml(g.q, g.r) + netzKnopf;
     }

@@ -3,14 +3,17 @@
 'use strict';
 
 let funde = null;                 // Antwort von spiel_funde, neueste zuerst
-let fundeKennung = '';            // letzter Fund, zu dem die geladene Liste passt
+let fundeKennung = '';            // letzter Fund und Sprachstufe, zu denen die geladene Liste passt
 const fundeOffen = new Set();     // aufgeklappte Funde
 const fundeStand = () => stand.funde || { neu: 0, letzter: null };
+// Forschung „Alte Sprache“, fehlt bis zum ersten lückenhaften Fund
+const alteSprache = () => ((stand.forschung || {}).liste || []).find((x) => x.id === 'K8');
+const fundeSoll = () => (fundeStand().letzter || {}).id + '/' + (alteSprache() || {}).stufe;
 
 // Text eines Fundes. Zeilen bleiben Absätze, Kästchen dürfen umbrechen.
 const fundText = (f) => (f.quelle ? `<p class="leise">${esc(f.quelle)}</p>` : '') +
   f.text.split('\n').map((z) => `<p>${esc(z)}</p>`).join('') +
-  (f.text.includes('▒') ? '<p class="leise">Teile davon können wir noch nicht lesen.</p>' : '');
+  (f.text.includes('▒') ? '<p class="leise">Teile davon können wir noch nicht lesen. Die Forschung „Alte Sprache“ im Kolonielabor hilft weiter.</p>' : '');
 // Der Fund, der gerade aus dieser Höhle kam (Bericht am Feld auf dem Kontinent), sonst leer
 function fundAusHoehle(ort) {
   const f = fundeStand().letzter;
@@ -18,7 +21,7 @@ function fundAusHoehle(ort) {
 }
 
 async function ladeFunde() {
-  const kennung = String((fundeStand().letzter || {}).id);
+  const kennung = fundeSoll();
   const { data, error } = await db.rpc('spiel_funde');
   if (error) { fehler(error.message); return; }
   funde = data; fundeKennung = kennung;
@@ -28,7 +31,7 @@ function zeichneFunde() {
   $('btn-funde').textContent = 'Funde' + (fundeStand().neu ? ` (${fundeStand().neu} neu)` : '');
   const el = $('funde');
   if (el.hidden) return;
-  if (String((fundeStand().letzter || {}).id) !== fundeKennung) { funde = null; fundeKennung = String((fundeStand().letzter || {}).id); ladeFunde(); }
+  if (fundeSoll() !== fundeKennung) { funde = null; fundeKennung = fundeSoll(); ladeFunde(); }
   const oben = el.scrollTop, fokus = el.contains(document.activeElement) && document.activeElement.dataset.fund;
   const eintrag = (f) => {
     const auf = fundeOffen.has(f.id);
@@ -37,7 +40,7 @@ function zeichneFunde() {
   };
   el.innerHTML = '<div class="fenster"><div class="kopfzeile"><h2>Funde</h2><button class="zweit klein" data-funde-zu="1">Schließen</button></div>' +
     (!funde ? '<p class="leise">Wird geladen …</p>' :
-      `<p>Wissen über die Stillen: <b>${zahl1(funde.wissen)} %</b></p><div class="fund-stufen">` +
+      `<p>Wissen über die Stillen: <b>${zahl1(funde.wissen)} %</b>${alteSprache() ? ` · Alte Sprache: <b>Stufe ${alteSprache().stufe} von ${alteSprache().hoechststufe}</b>` : ''}</p><div class="fund-stufen">` +
       (regel('stufen', 'lore') || []).map((s, i) => {
         const liste = funde.liste.filter((f) => f.stufe === i + 1);
         return `<section><h3>${esc(s.name)} <small class="leise">${liste.length} von ${funde.gesamt[i]}</small></h3>` +

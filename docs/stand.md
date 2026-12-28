@@ -42,6 +42,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 
 ## Erledigt
 
+- 28.12.2026 Testversion: Forschung „Alte Sprache“, Schritt 3 von 4 der Funde (Go von Lutz, `docs/testversion.md` Punkt 53). Braucht nach dem Merge die Supabase-Migration `alte_sprache`.
 - 28.12.2026 Testversion: Das Tor in der 2D-Höhle geht auf, Schritt 2 von 4 der Funde (Go von Lutz, `docs/testversion.md` Punkt 52). Nur Browser, keine Migration.
 - 28.12.2026 Testversion: Funde aus Höhlen, Schritt 1 von 4 (Go von Lutz, mit Jan besprochen, `docs/funde.md`, `docs/testversion.md` Punkt 51). Migration `funde_aus_hoehlen` ist eingespielt, die echten Texte sind geladen (stehen absichtlich nicht im Repo).
 - 27.12.2026 Testversion: Bestätigen direkt am Ringmenü, Fenster „Produktion“, Menü an den Feldern des Kontinents, Reiter „Aufträge“ auf allen Ebenen (Go von Lutz, `docs/testversion.md` Punkt 50). Nur Browser, keine Migration.

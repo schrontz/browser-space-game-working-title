@@ -77,6 +77,8 @@ select pruefstand.basis_nach(t, neu, s) from (values
   ('Forschung fertig', true, 'update public.forschungen set stufe = stufe + 1 where user_id = auth.uid()'),
   ('Forschung in der Warteliste', true, 'insert into public.forschungsauftraege (user_id, forschung, ziel_stufe, labor, kosten, punkte) values (:ort, ''W1'', 2, ''wirtschaftslabor'', ''{}'', 0)'),
   ('Zone des Kontinents bekannt', true, 'update public.planet_funde set zone = ''arktisch'' where user_id = auth.uid()'),
+  ('Erster lückenhafter Fund', true, 'insert into public.lore_funde (user_id, stufe, nummer, nr, x, y) values (auth.uid(), 4, 1, 0, 1, 1)'),
+  ('Gewöhnlicher Fund', false, 'insert into public.lore_funde (user_id, stufe, nummer, nr, x, y) values (auth.uid(), 1, 1, 0, 1, 1)'),
   ('Lage der Siedlung geändert', true, 'update public.siedlungen set x = x + 1 where id = :ort'),
   ('Seed geändert', true, 'update public.orte set seed = ''anders'' where user_id = :ort'),
   ('Schwerpunkt gewählt', true, 'update public.spielstaende set schwerpunkt = ''Bergbau'', schwerpunkt_ab = 0 where user_id = :ort'),

@@ -116,6 +116,8 @@ CREATE FUNCTION public._basis_abdruck(p_ort uuid) RETURNS text
     (select string_agg(s::text, ';' order by s.id) from public.siedlungen s, sp where s.user_id = sp.id),
     (select string_agg(o::text, ';' order by o.user_id) from public.orte o, sp where o.user_id in (p_ort, sp.id)),
     (select string_agg(f::text, ';' order by f.nr) from public.planet_funde f, sp where f.user_id = sp.id),
+    -- „Alte Sprache“ taucht mit dem ersten lückenhaften Fund auf und zählt dann beim Punktevorrat mit
+    public._lore_forschung_offen(p_ort, 'K8'),
     -- Spielwerte, Typen und die Funktionen selbst: Eine Migration macht alle Zwischenstände ungültig
     (select md5(string_agg(r::text, ';' order by r.bereich, r.name)) from public.regeln r),
     (select md5(string_agg(t::text, ';' order by t.id)) from public.gebaeude_typen t),

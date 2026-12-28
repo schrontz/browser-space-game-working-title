@@ -18,7 +18,8 @@
 ## Schritte
 
 1. Finden und Nachlesen: Ansicht „Funde“, Nachtrag für schon untersuchte Höhlen. **Gebaut.**
-2. Das Tor in der 2D-Höhle öffnet sich und zeigt den Fund.
+2. Das Tor in der 2D-Höhle lässt sich öffnen, dahinter liegen der Fund und ein Teil der Rohstoffe ❓. **Gebaut.** Wer am Tor vorbeiläuft,
+   bekommt den Fund trotzdem, wenn die Höhle erfolgreich untersucht ist. Was gefunden wurde, steht erst im Bericht.
 3. Forschung „Alte Sprache“ füllt die Lücken Stufe für Stufe.
 4. Funde der Stufe „Technik“ machen eine passende Forschung einmalig billiger ❓.
 

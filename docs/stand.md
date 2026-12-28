@@ -3,7 +3,7 @@
 > Die wichtigste Datei für jede neue Session. Am Ende jeder Session aktualisieren.
 > Kurz halten: Stichpunkte, keine Romane. Erledigtes wandert nach einer Weile ins Archiv unten.
 
-**Zuletzt aktualisiert:** 27.12.2026 von Lutz' Claude (Höhlen selbst erkunden)
+**Zuletzt aktualisiert:** 28.12.2026 von Lutz' Claude (Funde aus Höhlen)
 
 ## In Arbeit
 
@@ -34,6 +34,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 | 23.12.2026 | Neue Features melden ihre Wirkung über Andockstellen und bekommen eigene Ordner; der Kern wird nur in eigenen, abgesprochenen PRs erweitert (Folge von #48) | So können Jan und Lutz parallel an Features arbeiten, ohne sich zu überschreiben. Regeln in `docs/architektur.md` |
 | 23.12.2026 | Jeder Spieler hat einen eigenen Planeten und ein eigenes Startsystem, der Startplanet immer 5 Kontinente (Lutz, laut ihm mit Jan abgestimmt) | Fairer Start; andere Spieler besucht man später auf anderen Planeten |
 | 22.12.2026 | Weltgestaltung läuft über Seeds statt `random()` (Jan) | Welt ist reproduzierbar, braucht kaum Speicher und lässt sich später um Planeten usw. erweitern. Regeln in `CLAUDE.md` |
+| 28.12.2026 | Texte der Geschichte stehen nur in der Datenbank, im Repo nur Platzhalter (Lutz) | Das Repo ist öffentlich, die Geschichte soll eine Überraschung bleiben |
 
 ## Bekannte Probleme
 
@@ -41,6 +42,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 
 ## Erledigt
 
+- 28.12.2026 Testversion: Funde aus Höhlen, Schritt 1 von 4 (Go von Lutz, mit Jan besprochen, `docs/funde.md`, `docs/testversion.md` Punkt 51). Braucht nach dem Merge die Supabase-Migration `funde_aus_hoehlen`, danach einmal die echten Texte laden (stehen absichtlich nicht im Repo).
 - 27.12.2026 Testversion: Bestätigen direkt am Ringmenü, Fenster „Produktion“, Menü an den Feldern des Kontinents, Reiter „Aufträge“ auf allen Ebenen (Go von Lutz, `docs/testversion.md` Punkt 50). Nur Browser, keine Migration.
 - 27.12.2026 Testversion: Höhlen als 2D-Spiel selbst erkunden, offene Höhlen bleiben auf der Kontinentkarte (Go von Lutz, `docs/testversion.md` Punkt 49). Braucht nach dem Merge die Supabase-Migration `20261227161950_hoehlen_selbst_erkunden.sql`.
 - 27.12.2026 Nachholen und Laden schneller: Zwischenspeicher für Stromnetz, Umwelt, Boni und Gebäudewerte im Kern (abgesprochen von Jan und Lutz, `docs/testversion.md` Punkt 48, Regeln in `docs/architektur.md` „Zwischenspeicher der Bilanz“). Braucht die Supabase-Migration `bilanz_zwischenspeicher`. Der Prüfstand meldet veraltete Werte.

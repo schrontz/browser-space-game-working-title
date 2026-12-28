@@ -10,3 +10,4 @@ logistik
 netz
 planeten
 sonnensystem
+lore

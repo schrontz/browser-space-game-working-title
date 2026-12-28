@@ -83,6 +83,7 @@ begin
                       (h->>'menge')::float8);
         perform public._gutschreiben(p_user, jsonb_build_object(h->>'rohstoff', m));
         txt := txt || ' Höhle untersucht: ' || replace(to_char(m::numeric, 'FM999,999'), ',', '.') || ' ' || (h->>'rohstoff') || ' mitgebracht.';
+        perform public._fund_aus_hoehle(e.user_id, e.nr, e.x, e.y);
       elsif h is not null then
         txt := txt || ' Hier ist eine Höhle, sie bleibt offen.';
       end if;
@@ -438,6 +439,7 @@ begin
       update public.expeditionen set entscheidung = 'untersuchen' where id = (z->>'reise')::bigint;
     else
       perform public._gutschreiben(u, jsonb_build_object(h->>'rohstoff', m));
+      perform public._fund_aus_hoehle(sp, p_nr, p_x, p_y);
     end if;
   end if;
   return public._stand(public._ort());
@@ -459,6 +461,7 @@ begin
   if gut then
     insert into public.hoehlen (user_id, nr, x, y, menge) values (public._spieler(u), p_nr, p_x, p_y, (h->>'menge')::float8);
     perform public._gutschreiben(u, jsonb_build_object(h->>'rohstoff', (h->>'menge')::float8));
+    perform public._fund_aus_hoehle(public._spieler(u), p_nr, p_x, p_y);
   else
     delete from public.trupps where id = (z->>'trupp')::bigint;
   end if;

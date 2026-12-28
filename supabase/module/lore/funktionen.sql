@@ -1,0 +1,117 @@
+-- Modul lore: Funktionen und ihre Rechte.
+-- Aktueller Stand. Bei Änderungen diese Datei anpassen UND eine Migration anlegen;
+-- die Prüfung module_pruefen.sh stellt sicher, dass beides dasselbe ergibt.
+
+CREATE FUNCTION public._fund_anzeigen(p_fund public.lore_funde) RETURNS jsonb
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Ein Fund, wie ihn der Browser zeigen darf. Unlesbare Wörter ersetzt schon der Server.
+  -- Die 0 ist die Stufe der Alten Sprache, die Forschung dazu gibt es noch nicht.
+  select jsonb_build_object('id', p_fund.id, 'stufe', p_fund.stufe, 'nummer', p_fund.nummer,
+    'nr', p_fund.nr, 'x', p_fund.x, 'y', p_fund.y, 'gelesen', p_fund.gelesen,
+    'titel', public._lore_lesbar(s.titel, 0), 'quelle', public._lore_lesbar(s.quelle, 0), 'text', public._lore_lesbar(s.text, 0))
+  from public.lore_schnipsel s where s.stufe = p_fund.stufe and s.nummer = p_fund.nummer
+$$;
+
+CREATE FUNCTION public._fund_aus_hoehle(p_spieler uuid, p_nr integer, p_x integer, p_y integer) RETURNS void
+    LANGUAGE sql
+    SET search_path TO ''
+    AS $$
+  -- Aufrufen, sobald eine Höhle erfolgreich untersucht und der Trupp zurück ist. Jede Höhle gibt höchstens einen Fund,
+  -- jeder Schnipsel kommt je Spieler einmal vor. Sind alle gefunden, passiert nichts.
+  with chancen as (
+    select t.nr::int as stufe, sum((t.s->>'chance')::float8) over (order by t.nr) as bis, sum((t.s->>'chance')::float8) over () as summe
+    from jsonb_array_elements(public._lore_regel('stufen')) with ordinality t(s, nr)
+  ), hoehle as (
+    -- Die Stufe steht für jede Höhle fest
+    select min(stufe) as stufe from chancen
+    where public._zufall(public._kontinent_seed(p_spieler, p_nr), 'lore_stufe', p_x, p_y) * summe < bis
+  )
+  insert into public.lore_funde (user_id, stufe, nummer, nr, x, y)
+  select p_spieler, s.stufe, s.nummer, p_nr, p_x, p_y
+  from public.lore_schnipsel s, hoehle h
+  where not exists (select 1 from public.lore_funde f where f.user_id = p_spieler and f.stufe = s.stufe and f.nummer = s.nummer)
+  -- Ist die Stufe leer: die nächstniedrigere, sonst die nächsthöhere. Innerhalb der Stufe hat jeder Spieler seine eigene Reihenfolge.
+  order by s.stufe > h.stufe, abs(s.stufe - h.stufe),
+    public._zufall((select o.seed from public.orte o where o.user_id = p_spieler), 'lore_reihenfolge', s.stufe, s.nummer)
+  limit 1
+  on conflict (user_id, nr, x, y) do nothing
+$$;
+
+CREATE FUNCTION public._lore_lesbar(p_text text, p_sprache integer) RETURNS text
+    LANGUAGE plpgsql IMMUTABLE
+    SET search_path TO ''
+    AS $$
+  -- wort{3} wird ab Sprachstufe 3 zu „wort“, vorher zu Kästchen in derselben Länge
+declare t text := p_text; m text[];
+begin
+  loop
+    m := regexp_match(t, '([^[:space:]{}„“»«(]+)\{([0-9])\}');
+    exit when m is null;
+    t := replace(t, m[1] || '{' || m[2] || '}', case when m[2]::int <= p_sprache then m[1] else repeat('▒', length(m[1])) end);
+  end loop;
+  return t;
+end $$;
+
+CREATE FUNCTION public._lore_regel(p_name text) RETURNS jsonb
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  select wert from public.regeln where bereich = 'lore' and name = p_name
+$$;
+
+CREATE FUNCTION public._lore_wissen(p_spieler uuid) RETURNS double precision
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Wie viel Prozent der Geschichte der Spieler kennt
+  select coalesce(sum((public._lore_regel('stufen')->(f.stufe - 1)->>'wissen')::float8), 0) from public.lore_funde f where f.user_id = p_spieler
+$$;
+
+CREATE FUNCTION public._stand_lore(p_user uuid) RETURNS jsonb
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Nur das Nötigste, damit der Stand klein bleibt; die ganze Liste holt spiel_funde. Ohne Fund steht nichts darin.
+  select coalesce((select jsonb_build_object('funde', jsonb_build_object(
+      'neu', (select count(*) from public.lore_funde n where n.user_id = f.user_id and not n.gelesen),
+      'letzter', public._fund_anzeigen(f)))
+    from public.lore_funde f where f.user_id = public._spieler(p_user) order by f.id desc limit 1), '{}')
+$$;
+
+CREATE FUNCTION public.spiel_fund_gelesen(p_id bigint) RETURNS void
+    LANGUAGE sql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  update public.lore_funde set gelesen = true where id = p_id and user_id = auth.uid()
+$$;
+
+CREATE FUNCTION public.spiel_funde() RETURNS jsonb
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  -- Alles für die Ansicht „Funde“, neueste zuerst
+  select jsonb_build_object(
+    'wissen', public._lore_wissen(auth.uid()),
+    'gesamt', (select jsonb_agg(z.anzahl order by z.stufe) from (select s.stufe, count(*) as anzahl from public.lore_schnipsel s group by s.stufe) z),
+    'liste', coalesce((select jsonb_agg(public._fund_anzeigen(f) order by f.id desc) from public.lore_funde f where f.user_id = auth.uid()), '[]'))
+$$;
+
+REVOKE ALL ON FUNCTION public._fund_anzeigen(p_fund public.lore_funde) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._fund_aus_hoehle(p_spieler uuid, p_nr integer, p_x integer, p_y integer) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._lore_lesbar(p_text text, p_sprache integer) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._lore_regel(p_name text) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._lore_wissen(p_spieler uuid) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._stand_lore(p_user uuid) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public.spiel_fund_gelesen(p_id bigint) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.spiel_fund_gelesen(p_id bigint) TO authenticated;
+
+REVOKE ALL ON FUNCTION public.spiel_funde() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.spiel_funde() TO authenticated;

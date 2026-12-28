@@ -32,7 +32,7 @@ werkzeuge/
 ```
 
 Die Themen heißen in der Datenbank und im Browser gleich: `kern`, `gebaeude`, `welt`, `forschung`, `umwelt`,
-`erkundung`, `kontinent`, `siedlungen`, `logistik`, `netz`, `planeten`, `sonnensystem`.
+`erkundung`, `kontinent`, `siedlungen`, `logistik`, `netz`, `planeten`, `sonnensystem`, `lore` (im Browser `funde.js`).
 
 ## Datenbank: Kern und Andockstellen
 

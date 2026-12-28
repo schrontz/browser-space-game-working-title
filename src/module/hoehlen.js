@@ -49,11 +49,16 @@ async function hoehleSelbst(text) {
     window.Hoehle.oeffne({
       plan, farben: HOEHLEN_FARBEN[kontinentZone(ort.p_nr)],
       // Ohne Funde heraus: nichts zu speichern, die Höhle bleibt offen
-      melden: ({ gut, beute }) => (gut && !beute ? Promise.resolve() : hoehlenStand('spiel_hoehle_ende', { ...ort, p_gut: gut, p_beute: beute }))
+      melden: async ({ gut, beute }) => {
+        if (gut && !beute) return;
+        await hoehlenStand('spiel_hoehle_ende', { ...ort, p_gut: gut, p_beute: beute });
+        hoehlenBericht = gut && fundAusHoehle(text) ? { ort: text, text: 'Der Trupp hat noch etwas mitgebracht.' } : null;
+        zeichnePanel();
+      }
     });
   } catch (e) { fehler(e.message || String(e)); } finally { hoehleStartet = false; }
 }
-let hoehlenBericht = null;                  // Ergebnis des letzten Würfelns, steht am gewählten Feld
+let hoehlenBericht = null;                  // Ergebnis der letzten Höhle, steht am gewählten Feld
 async function hoehleWuerfeln(text) {
   const ort = hoehlenZiel(text);
   try {
@@ -62,7 +67,7 @@ async function hoehleWuerfeln(text) {
     zeichnePanel();
   } catch (e) { fehler(e.message || String(e)); }
 }
-const hoehlenBerichtHtml = (f) => (hoehlenBericht && hoehlenBericht.ort === `${kNr},${f.x},${f.y}` ? `<p>${esc(hoehlenBericht.text)}</p>` : '');
+const hoehlenBerichtHtml = (f) => (hoehlenBericht && hoehlenBericht.ort === `${kNr},${f.x},${f.y}` ? `<p>${esc(hoehlenBericht.text)}</p>` + fundAusHoehle(hoehlenBericht.ort) : '');
 
 modul({
   name: 'hoehlen',

@@ -388,3 +388,9 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     - Der Reiter „Aufträge“ ist auf allen Ebenen oben links: Siedlung, Kontinent, Planet und Sonnensystem.
     - Am Handy hat das Kärtchen keinen Platz, dort bleiben Kosten und Knopf in der Seitenleiste unter der Karte.
     - ❓ Annahmen von Claude: Zum zweiten Tipp auf das Haus („zur Siedlung“) gibt es jetzt den Eintrag „Besuchen“ im Menü.
+51. **Funde aus Höhlen, Schritt 1** (Go von Lutz, mit Jan besprochen, 28.12.2026, `docs/funde.md`). Braucht die Migration `funde_aus_hoehlen`,
+    danach werden die echten Texte direkt in Supabase geladen (nicht im Repo, damit niemand sie vorab liest).
+    - Jede erfolgreich untersuchte Höhle gibt zusätzlich einen Schnipsel der Geschichte. Er steht gleich im Bericht am Feld, auf einer
+      Reise erst nach der Rückkehr des Trupps.
+    - Neue Ansicht „Funde“ ab dem ersten Fund, mit Wissen in Prozent und allen gefundenen Texten.
+    - ❓ Schon untersuchte Höhlen bekommen ihren Fund nachträglich.

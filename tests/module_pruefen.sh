@@ -42,6 +42,8 @@ select 'Grunddaten gebaeude_typen', md5(coalesce(string_agg(t::text, ',' order b
 union all
 select 'Grunddaten forschung_typen', md5(coalesce(string_agg(t::text, ',' order by t.id), '')) from public.forschung_typen t
 union all
+select 'Grunddaten lore_schnipsel', md5(coalesce(string_agg(t::text, ',' order by t.stufe, t.nummer), '')) from public.lore_schnipsel t
+union all
 select 'Spielwert ' || bereich || '.' || name, md5(t::text) from public.regeln t
 order by 1"
 

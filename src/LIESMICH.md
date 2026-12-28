@@ -40,6 +40,7 @@ src/
     planeten.js        Planet-Ansicht und Steckbrief
     sonnensystem.js    Sonnensystem-Ansicht: Planetenliste, Umlaufzeiten, Zeitraffer-Vorschau
     logistik.js        Transporte zwischen Siedlungen
+    funde.js           Ansicht „Funde“: gefundene Schnipsel der Geschichte nachlesen
     produktion.js      Fenster mit Produktion, Boni und Verbrauch je Rohstoff
     grafik.js          Auswahl der Grafikstufe im Menü (Detailliert oder Einfach)
     ansichten.js       blendet Forschung, Umwelt, Kontinent, Planet, Sonnensystem und Transporte erst ein, wenn sie

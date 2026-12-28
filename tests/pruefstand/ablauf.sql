@@ -250,6 +250,16 @@ select pruefstand.tun('einsturz auf der reise', format('public.spiel_hoehle_ende
 select pruefstand.tun('trupp verschüttet', format('pruefstand.hoehle_stand(%L)', :'feld'), true);
 select pruefstand.tun('kontinent', 'public.spiel_kontinent()', true);
 
+-- Funde aus Höhlen: je Höhle einer, keiner doppelt, leere Stufe, alles gefunden, lesen, Lücken im Text
+select pruefstand.tun('funde', 'public.spiel_funde()', true);
+select pruefstand.tun('fund gelesen', format('public.spiel_fund_gelesen(%s)', (select max(id) from public.lore_funde where user_id = auth.uid())));
+select pruefstand.tun('noch neu', 'public._stand_lore(auth.uid())', true);
+select pruefstand.tun('dieselbe höhle noch einmal', '(select count(public._fund_aus_hoehle(f.user_id, f.nr, f.x, f.y)::text) from (select * from public.lore_funde where user_id = auth.uid()) f)');
+select pruefstand.tun('90 weitere höhlen', '(select count(public._fund_aus_hoehle(auth.uid(), 1, n, 0)::text) from generate_series(100, 189) n)');
+select pruefstand.tun('jeder schnipsel einmal', '(select jsonb_object_agg(stufe, anzahl) from (select stufe, count(*) as anzahl from public.lore_funde where user_id = auth.uid() group by stufe) z)', true);
+select pruefstand.tun('wissen', 'public._lore_wissen(auth.uid())', true);
+select pruefstand.tun('lücken', '(select jsonb_agg(public._lore_lesbar(''Der Fluss{2}, „Größe{4}“.'', n)) from generate_series(0, 5) n)', true);
+
 -- Ergebnis als JSON ausgeben
 \pset tuples_only on
 \pset format unaligned

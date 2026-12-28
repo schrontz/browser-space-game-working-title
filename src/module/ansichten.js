@@ -1,5 +1,5 @@
-// Modul ansichten: Neue Spieler sehen am Anfang nur ihre Siedlung. Forschung, Umwelt, Kontinent, Planet, Sonnensystem und
-// Transporte erscheinen erst, wenn man etwas damit anfangen kann, jeweils mit einem Hinweis „Neu: …“.
+// Modul ansichten: Neue Spieler sehen am Anfang nur ihre Siedlung. Forschung, Umwelt, Kontinent, Planet, Sonnensystem,
+// Transporte und Funde erscheinen erst, wenn man etwas damit anfangen kann, jeweils mit einem Hinweis „Neu: …“.
 // Das ist reine Anzeige: Was man bauen und tun darf, prüft weiterhin die Datenbank.
 'use strict';
 
@@ -48,6 +48,11 @@ const ANSICHTEN = {
     name: 'Transporte', knopf: 'btn-transporte', text: 'Du hast zwei Siedlungen auf einem Kontinent und kannst Rohstoffe zwischen ihnen verschicken.',
     offen: () => stand.siedlungen.some((a) => stand.siedlungen.some((b) => a.id !== b.id && ortNr(a.id) === ortNr(b.id))),
     zeigen: () => { $('transporte').hidden = false; zeichneTransporte(); }
+  },
+  funde: {
+    name: 'Funde', knopf: 'btn-funde', text: 'In den Höhlen lag etwas, das nicht von uns stammt. Hier kannst du alles nachlesen.',
+    offen: () => !!stand.funde,
+    zeigen: () => fundeAuf()
   }
 };
 const ansichtOffen = (id) => ANSICHTEN[id].offen();
@@ -84,6 +89,7 @@ function zeichneAnsichten() {
   // Nach einem Neustart kann die gezeigte Ansicht wieder gesperrt sein
   if (!offen.includes('forschung')) $('forschung').hidden = true;
   if (!offen.includes('transporte')) $('transporte').hidden = true;
+  if (!offen.includes('funde')) $('funde').hidden = true;
   if (ANSICHTEN[ansicht] && !offen.includes(ansicht)) ANSICHTEN[ansicht].schliessen();
 }
 function ansichtGesehen(id) {
@@ -98,7 +104,7 @@ modul({
   knoepfe: {
     ansichtZeigen: (b) => {
       const id = b.dataset.ansichtZeigen;
-      $('forschung').hidden = true; $('transporte').hidden = true; $('produktion').hidden = true;   // sonst läge das Fenster über der Karte
+      $('forschung').hidden = true; $('transporte').hidden = true; $('produktion').hidden = true; $('funde').hidden = true;   // sonst läge das Fenster über der Karte
       ansichtGesehen(id); ANSICHTEN[id].zeigen();
     },
     ansichtOk: (b) => ansichtGesehen(b.dataset.ansichtOk)

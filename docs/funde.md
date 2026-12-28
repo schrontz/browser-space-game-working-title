@@ -22,7 +22,9 @@
    bekommt den Fund trotzdem, wenn die Höhle erfolgreich untersucht ist. Was gefunden wurde, steht erst im Bericht.
 3. Forschung „Alte Sprache“ (K8, Kolonielabor, 5 Stufen) füllt die Lücken Stufe für Stufe, auch in alten Funden. Sie erscheint erst mit
    dem ersten Fund der Stufe „Stimmen“. Kosten und Laborstufen wie bei den anderen Forschungen mit Stufen ❓. **Gebaut.**
-4. Funde der Stufe „Technik“ machen eine passende Forschung einmalig billiger ❓.
+4. Jeder Fund der Stufe „Technik“ passt zu einer Forschung und macht ihre nächste Stufe einmalig 20 % billiger (Punkte und Rohstoffe, die
+   Dauer bleibt). Beim Abbrechen kommt der Rabatt zurück. Ist dort nichts mehr zu erforschen, gibt es Forschungspunkte: 20 % von dem,
+   was ihre höchste Stufe kostet ❓. **Gebaut.** Werte in `regeln`, Bereich `lore`, Name `technik`.
 
 ## Texte laden und ändern
 

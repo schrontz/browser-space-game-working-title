@@ -274,6 +274,26 @@ select pruefstand.forschung('K8', 5);
 select pruefstand.tun('stimme auf stufe 5', '(select public._fund_anzeigen(f) from public.lore_funde f where f.user_id = auth.uid() and f.stufe = 4 order by f.id limit 1)', true);
 select pruefstand.tun('alte sprache höchststufe', '(select to_jsonb(public._forschung_sperre(auth.uid(), ''K8'')))', true);
 
+-- Technik-Funde: Rabatt anzeigen, einmal nutzen, beim Abbrechen zurück, Punkte bei fertiger Forschung (3-05 gehört zu K2)
+create function pruefstand.k2() returns jsonb language sql as $$
+  select jsonb_build_object('naechste', (select x->'naechste' from jsonb_array_elements(public._forschung_stand(public._forschungsort(auth.uid()))->'liste') x where x->>'id' = 'K2'),
+    'punkte', (select round(forschungspunkte) from public.spielstaende where user_id = public._forschungsort(auth.uid())),
+    'fund', (select public._fund_anzeigen(f)->'hilft' from public.lore_funde f where f.user_id = auth.uid() and f.stufe = 3 and f.nummer = 5)) $$;
+select pruefstand.forschung('K2', 0);
+update public.lore_funde set punkte = null, rabatt_stufe = null where user_id = auth.uid() and stufe = 3 and nummer = 5;
+update public.spielstaende set forschungspunkte = 1000 where user_id = public._forschungsort(auth.uid());
+select public._technik_auswerten(id) from public.lore_funde where user_id = auth.uid() and stufe = 3 and nummer = 5;
+select pruefstand.tun('rabatt offen', 'pruefstand.k2()', true);
+select pruefstand.tun('forschen mit rabatt', 'public.spiel_forschen(''K2'')');
+select pruefstand.tun('rabatt genutzt', 'pruefstand.k2()', true);
+select pruefstand.tun('abbrechen', format('public.spiel_forschung_abbrechen(%s)', (select max(id) from public.forschungsauftraege where forschung = 'K2')));
+select pruefstand.tun('rabatt wieder da', 'pruefstand.k2()', true);
+select pruefstand.forschung('K2', 10);
+select public._technik_auswerten(id) from public.lore_funde where user_id = auth.uid() and stufe = 3 and nummer = 5;
+select pruefstand.tun('punkte statt rabatt', 'pruefstand.k2()', true);
+select public._technik_auswerten(id) from public.lore_funde where user_id = auth.uid() and stufe = 3 and nummer = 5;
+select pruefstand.tun('punkte nur einmal', 'pruefstand.k2()', true);
+
 -- Ergebnis als JSON ausgeben
 \pset tuples_only on
 \pset format unaligned

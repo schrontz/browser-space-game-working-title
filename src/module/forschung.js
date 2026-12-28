@@ -84,6 +84,7 @@ function zeichneForschung() {
         if (x.naechste) {
           const n = x.naechste;
           details.push(`${stufen ? 'Stufe ' + n.stufe + ': ' : 'Kosten: '}${zahl(n.punkte)} Punkte, ${kostenText(n.kosten)}`);
+          if (n.rabatt) details.push(`Ein Fund aus einer Höhle hilft: ${Math.round(n.rabatt * 100)} % billiger, gilt einmal.`);
           details.push('Dauer: ' + dauer(n.dauer / stand.zeitfaktor));
           if (n.bedarf) details.push(bedarfText(n.bedarf));
         } else if (x.stufe >= x.hoechststufe) details.push('Fertig erforscht.');
@@ -91,6 +92,7 @@ function zeichneForschung() {
         if (status) details.push(status.charAt(0).toUpperCase() + status.slice(1) + '.');
         let k = `<div class="f-knoten ${zustand}" data-knoten="${esc(x.id)}" data-hinweis="${esc(details.join('\n'))}" style="grid-column:${sp + 1};grid-row:${zeile}">` +
           `<div class="zeile1"><b>${esc(x.name)}</b><small class="leise">${esc(stand_)}</small></div>`;
+        if (x.naechste && x.naechste.rabatt) k += `<small class="plus">Fund: ${Math.round(x.naechste.rabatt * 100)} % billiger</small>`;
         if (status) k += `<small class="plus">${status}</small>`;
         if (x.naechste) {
           k += `<button class="mini-knopf" data-forschen="${esc(x.id)}"${knopfAttr(pruefeForschung(x))}>${imAuftrag.length ? 'Nächste Stufe' : 'Erforschen'}</button>`;

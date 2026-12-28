@@ -97,6 +97,18 @@ CREATE FUNCTION public._forschung_naechste(p_user uuid, p_forschung text) RETURN
     coalesce((select max(ziel_stufe) from public.forschungsauftraege where user_id = p_user and forschung = p_forschung), 0)) + 1
 $$;
 
+CREATE FUNCTION public._forschung_preis(p_user uuid, p_forschung text, n integer) RETURNS jsonb
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- Was der Spieler für seine nächste Stufe zahlt: die Kosten, mit einem offenen Fund der Stufe Technik um den Rabatt billiger.
+  -- Die Dauer bleibt gleich.
+  select case when public._technik_rabatt(p_user, p_forschung) is null then k else k || jsonb_build_object('rabatt', r,
+      'punkte', round((k->>'punkte')::numeric * (1 - r)),
+      'kosten', (select jsonb_object_agg(key, round(value::numeric * (1 - r))) from jsonb_each_text(k->'kosten'))) end
+  from (select public._forschung_kosten(p_forschung, n) as k, (public._lore_regel('technik')->>'rabatt')::numeric as r) x
+$$;
+
 CREATE FUNCTION public._forschung_sperre(p_user uuid, p_forschung text) RETURNS text
     LANGUAGE sql STABLE
     SET search_path TO ''
@@ -136,7 +148,7 @@ CREATE FUNCTION public._forschung_stand(p_user uuid) RETURNS jsonb
             from unnest(f.voraussetzungen) v join public.forschung_typen t on t.id = v),
           'baumstufe', f.baumstufe,
           'naechste', case when n.stufe <= f.hoechststufe then
-            public._forschung_kosten(f.id, n.stufe) || jsonb_build_object('stufe', n.stufe,
+            public._forschung_preis(p_user, f.id, n.stufe) || jsonb_build_object('stufe', n.stufe,
               'bedarf', public._forschung_bedarf(f.id, n.stufe),
               'dauer', public._forschung_dauer(p_user, f.id, n.stufe)) end,
           'sperre', public._forschung_sperre(p_user, f.id)) order by f.labor, f.reihenfolge)
@@ -268,7 +280,7 @@ begin
       from (select coalesce((select g.user_id from public.gebaeude g where g.typ = 'kolonielabor'
               and g.user_id = any(public._siedlungen(public._spieler(u))) limit 1), u) as o) x;
   end if;
-  k := public._forschung_kosten(p_forschung, n);
+  k := public._forschung_preis(u, p_forschung, n);
   if st.forschungspunkte < (k->>'punkte')::float8 then
     raise exception 'Nicht genug Forschungspunkte (% von % da).', floor(st.forschungspunkte), k->>'punkte';
   end if;
@@ -276,6 +288,8 @@ begin
   update public.spielstaende set forschungspunkte = forschungspunkte - (k->>'punkte')::float8 where user_id = u;
   insert into public.forschungsauftraege (user_id, forschung, ziel_stufe, labor, kosten, punkte)
     values (u, p_forschung, n, f.labor, k->'kosten', (k->>'punkte')::float8);
+  -- Der Rabatt aus einem Fund gilt einmal, beim Abbrechen kommt er zurück
+  update public.lore_funde set rabatt_stufe = n where id = public._technik_rabatt(u, p_forschung);
   perform public._forschung_starten(u, st.spielzeit);
   select count(*) into wartend from public.forschungsauftraege where user_id = u and start is null;
   select count(distinct typ) + 1 into plaetze from public.gebaeude where user_id = u and stufe >= 1
@@ -303,6 +317,8 @@ begin
   perform public._gutschreiben(u, a.kosten);
   update public.spielstaende set forschungspunkte = forschungspunkte + a.punkte where user_id = u;
   delete from public.forschungsauftraege where id = a.id;
+  update public.lore_funde set rabatt_stufe = null
+    where user_id = public._spieler(u) and stufe = 3 and rabatt_stufe = a.ziel_stufe and public._technik_forschung(nummer) = a.forschung;
   perform public._forschung_starten(u, st.spielzeit);
   perform public._aktualisieren(public._ort());
   return public._stand(public._ort());
@@ -323,6 +339,8 @@ REVOKE ALL ON FUNCTION public._forschung_kosten(p_forschung text, n integer) FRO
 REVOKE ALL ON FUNCTION public._forschung_laborstufe_noetig(p_user uuid, p_forschung text) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._forschung_naechste(p_user uuid, p_forschung text) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._forschung_preis(p_user uuid, p_forschung text, n integer) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._forschung_sperre(p_user uuid, p_forschung text) FROM PUBLIC;
 

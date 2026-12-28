@@ -399,3 +399,7 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
       Trupp heil zurück ist.
     - ❓ Die Gesamtmenge an Rohstoffen bleibt gleich, ein Teil davon liegt jetzt hinter dem Tor.
     - ❓ Wer das Tor nicht findet, bekommt den Fund trotzdem.
+53. **Forschung „Alte Sprache“, Schritt 3 der Funde** (Go von Lutz, mit Jan besprochen, 28.12.2026, `docs/funde.md`). Migration `alte_sprache`.
+    - Fünf Stufen im Kolonielabor. Mit jeder Stufe werden mehr Wörter in lückenhaften Funden lesbar, auch in schon gefundenen.
+    - Sie erscheint erst, wenn man den ersten lückenhaften Fund hat.
+    - ❓ Kosten, Dauer und Laborstufe folgen den Regeln der anderen Forschungen mit Stufen (Stufe 5 braucht Kolonielabor Stufe 5).

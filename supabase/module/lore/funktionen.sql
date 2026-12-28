@@ -7,11 +7,12 @@ CREATE FUNCTION public._fund_anzeigen(p_fund public.lore_funde) RETURNS jsonb
     SET search_path TO ''
     AS $$
   -- Ein Fund, wie ihn der Browser zeigen darf. Unlesbare Wörter ersetzt schon der Server.
-  -- Die 0 ist die Stufe der Alten Sprache, die Forschung dazu gibt es noch nicht.
+  -- Wie viel lesbar ist, bestimmt die Forschung K8 „Alte Sprache“, auch bei alten Funden.
   select jsonb_build_object('id', p_fund.id, 'stufe', p_fund.stufe, 'nummer', p_fund.nummer,
     'nr', p_fund.nr, 'x', p_fund.x, 'y', p_fund.y, 'gelesen', p_fund.gelesen,
-    'titel', public._lore_lesbar(s.titel, 0), 'quelle', public._lore_lesbar(s.quelle, 0), 'text', public._lore_lesbar(s.text, 0))
-  from public.lore_schnipsel s where s.stufe = p_fund.stufe and s.nummer = p_fund.nummer
+    'titel', public._lore_lesbar(s.titel, k.stufe), 'quelle', public._lore_lesbar(s.quelle, k.stufe), 'text', public._lore_lesbar(s.text, k.stufe))
+  from public.lore_schnipsel s cross join (select public._forschung_stufe(p_fund.user_id, 'K8') as stufe) k
+  where s.stufe = p_fund.stufe and s.nummer = p_fund.nummer
 $$;
 
 CREATE FUNCTION public._fund_aus_hoehle(p_spieler uuid, p_nr integer, p_x integer, p_y integer) RETURNS void
@@ -37,6 +38,14 @@ CREATE FUNCTION public._fund_aus_hoehle(p_spieler uuid, p_nr integer, p_x intege
     public._zufall((select o.seed from public.orte o where o.user_id = p_spieler), 'lore_reihenfolge', s.stufe, s.nummer)
   limit 1
   on conflict (user_id, nr, x, y) do nothing
+$$;
+
+CREATE FUNCTION public._lore_forschung_offen(p_user uuid, p_forschung text) RETURNS boolean
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  -- „Alte Sprache“ erscheint erst mit dem ersten lückenhaften Fund, alle anderen Forschungen immer
+  select p_forschung <> 'K8' or exists (select 1 from public.lore_funde f where f.user_id = public._spieler(p_user) and f.stufe = 4)
 $$;
 
 CREATE FUNCTION public._lore_lesbar(p_text text, p_sprache integer) RETURNS text
@@ -101,6 +110,8 @@ $$;
 REVOKE ALL ON FUNCTION public._fund_anzeigen(p_fund public.lore_funde) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._fund_aus_hoehle(p_spieler uuid, p_nr integer, p_x integer, p_y integer) FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION public._lore_forschung_offen(p_user uuid, p_forschung text) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public._lore_lesbar(p_text text, p_sprache integer) FROM PUBLIC;
 

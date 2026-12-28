@@ -102,6 +102,7 @@ CREATE FUNCTION public._forschung_sperre(p_user uuid, p_forschung text) RETURNS 
     SET search_path TO ''
     AS $$
   select case
+    when not public._lore_forschung_offen(p_user, f.id) then 'Dafür fehlt noch ein Fund aus einer Höhle.'
     when public._forschung_stufe(p_user, f.id) >= f.hoechststufe then 'Höchststufe erreicht.'
     when public._forschung_naechste(p_user, f.id) > f.hoechststufe then 'Ist schon in der Warteliste.'
     when public._labor_stufe(p_user, f.labor) < 1 then 'Braucht ein ' || l.name || '.'
@@ -139,7 +140,8 @@ CREATE FUNCTION public._forschung_stand(p_user uuid) RETURNS jsonb
               'bedarf', public._forschung_bedarf(f.id, n.stufe),
               'dauer', public._forschung_dauer(p_user, f.id, n.stufe)) end,
           'sperre', public._forschung_sperre(p_user, f.id)) order by f.labor, f.reihenfolge)
-        from public.forschung_typen f cross join lateral (select public._forschung_naechste(p_user, f.id) as stufe) n),
+        from public.forschung_typen f cross join lateral (select public._forschung_naechste(p_user, f.id) as stufe) n
+        where public._lore_forschung_offen(p_user, f.id)),
       'auftraege', coalesce((select jsonb_agg(jsonb_build_object(
           'id', a.id, 'forschung', a.forschung, 'name', f.name, 'ziel_stufe', a.ziel_stufe, 'labor', a.labor,
           'start', a.start, 'ende', a.ende, 'kosten', a.kosten, 'punkte', a.punkte,

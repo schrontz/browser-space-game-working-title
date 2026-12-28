@@ -260,6 +260,20 @@ select pruefstand.tun('jeder schnipsel einmal', '(select jsonb_object_agg(stufe,
 select pruefstand.tun('wissen', 'public._lore_wissen(auth.uid())', true);
 select pruefstand.tun('lücken', '(select jsonb_agg(public._lore_lesbar(''Der Fluss{2}, „Größe{4}“.'', n)) from generate_series(0, 5) n)', true);
 
+-- Alte Sprache: erst mit einem Fund der Stufe 4 da, füllt Lücken auch in alten Funden
+create temp table stimmen as select * from public.lore_funde where user_id = auth.uid() and stufe = 4;
+delete from public.lore_funde where user_id = auth.uid() and stufe = 4;
+select pruefstand.tun('alte sprache ohne fund', '(select jsonb_build_object(''sichtbar'', count(*), ''sperre'', public._forschung_sperre(auth.uid(), ''K8'')) from jsonb_array_elements(public._forschung_stand(auth.uid())->''liste'') x where x->>''id'' = ''K8'')', true);
+select pruefstand.tun('alte sprache forschen ohne fund', 'public.spiel_forschen(''K8'')');
+insert into public.lore_funde overriding system value select * from stimmen;
+select pruefstand.tun('alte sprache mit fund', '(select x from jsonb_array_elements(public._forschung_stand(public._forschungsort(auth.uid()))->''liste'') x where x->>''id'' = ''K8'')', true);
+select pruefstand.tun('stimme ohne forschung', '(select public._fund_anzeigen(f) from public.lore_funde f where f.user_id = auth.uid() and f.stufe = 4 order by f.id limit 1)', true);
+select pruefstand.forschung('K8', 3);
+select pruefstand.tun('stimme auf stufe 3', '(select public._fund_anzeigen(f) from public.lore_funde f where f.user_id = auth.uid() and f.stufe = 4 order by f.id limit 1)', true);
+select pruefstand.forschung('K8', 5);
+select pruefstand.tun('stimme auf stufe 5', '(select public._fund_anzeigen(f) from public.lore_funde f where f.user_id = auth.uid() and f.stufe = 4 order by f.id limit 1)', true);
+select pruefstand.tun('alte sprache höchststufe', '(select to_jsonb(public._forschung_sperre(auth.uid(), ''K8'')))', true);
+
 -- Ergebnis als JSON ausgeben
 \pset tuples_only on
 \pset format unaligned

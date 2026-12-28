@@ -10,10 +10,17 @@ const fundeStand = () => stand.funde || { neu: 0, letzter: null };
 const alteSprache = () => ((stand.forschung || {}).liste || []).find((x) => x.id === 'K8');
 const fundeSoll = () => (fundeStand().letzter || {}).id + '/' + (alteSprache() || {}).stufe;
 
+// Was ein Fund der Stufe „Technik“ für die Forschung bringt
+const hilftText = (h) => {
+  const name = `„${esc(h.forschung)}“`, prozent = Math.round((regel('technik', 'lore') || {}).rabatt * 100);
+  if (h.zustand === 'punkte') return `${name} kennen wir schon. Dafür gab es ${zahl(h.punkte)} Forschungspunkte.`;
+  if (h.zustand === 'genutzt') return `Das hat uns bei der Forschung ${name} geholfen: ${prozent} % billiger.`;
+  return `Das hilft uns: Die Forschung ${name} ist einmalig ${prozent} % billiger.`;
+};
 // Text eines Fundes. Zeilen bleiben Absätze, Kästchen dürfen umbrechen.
 const fundText = (f) => (f.quelle ? `<p class="leise">${esc(f.quelle)}</p>` : '') +
   f.text.split('\n').map((z) => `<p>${esc(z)}</p>`).join('') +
-  (f.text.includes('▒') ? '<p class="leise">Teile davon können wir noch nicht lesen. Die Forschung „Alte Sprache“ im Kolonielabor hilft weiter.</p>' : '');
+  (f.text.includes('▒') ? '<p class="leise">Teile davon können wir noch nicht lesen. Die Forschung „Alte Sprache“ im Kolonielabor hilft weiter.</p>' : '') + (f.hilft ? `<p class="plus">${hilftText(f.hilft)}</p>` : '');
 // Der Fund, der gerade aus dieser Höhle kam (Bericht am Feld auf dem Kontinent), sonst leer
 function fundAusHoehle(ort) {
   const f = fundeStand().letzter;

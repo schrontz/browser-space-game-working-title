@@ -403,3 +403,7 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     - Fünf Stufen im Kolonielabor. Mit jeder Stufe werden mehr Wörter in lückenhaften Funden lesbar, auch in schon gefundenen.
     - Sie erscheint erst, wenn man den ersten lückenhaften Fund hat.
     - ❓ Kosten, Dauer und Laborstufe folgen den Regeln der anderen Forschungen mit Stufen (Stufe 5 braucht Kolonielabor Stufe 5).
+54. **Technik-Funde helfen der Forschung, Schritt 4 der Funde** (Go von Lutz, mit Jan besprochen, 28.12.2026, `docs/funde.md`). Migration `technik_funde`.
+    - Jeder der 12 Funde der Stufe „Technik“ macht eine bestimmte Forschung einmalig 20 % billiger. Der Rabatt steht am Fund und im Forschungsbaum.
+    - ❓ Er gilt für Punkte und Rohstoffe der nächsten Stufe, nicht für die Dauer. Wer abbricht, bekommt ihn zurück.
+    - ❓ Ist die Forschung schon fertig, gibt es Forschungspunkte: 20 % der Punkte ihrer höchsten Stufe. Das gilt auch für schon gefundene.

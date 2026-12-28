@@ -13,7 +13,8 @@ CREATE TABLE public.lore_schnipsel (
     text text NOT NULL
 );
 
--- Was ein Spieler gefunden hat und in welcher Höhle
+-- Was ein Spieler gefunden hat und in welcher Höhle. Nur Technik (Stufe 3): rabatt_stufe ist die Forschungsstufe, für die der
+-- Rabatt verbraucht ist, punkte sind die Forschungspunkte, wenn es nichts mehr zu verbilligen gab. Beides leer: Rabatt ist noch offen.
 CREATE TABLE public.lore_funde (
     id bigint NOT NULL,
     user_id uuid NOT NULL,
@@ -22,7 +23,9 @@ CREATE TABLE public.lore_funde (
     nr integer NOT NULL,
     x integer NOT NULL,
     y integer NOT NULL,
-    gelesen boolean DEFAULT false NOT NULL
+    gelesen boolean DEFAULT false NOT NULL,
+    rabatt_stufe integer,
+    punkte integer
 );
 
 ALTER TABLE public.lore_funde ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (

@@ -182,4 +182,11 @@
 {"nr": 182, "schritt": "stimme ohne forschung", "ergebnis": {"x": -2, "y": 0, "id": 1, "nr": 0, "text": "Hier ▒▒▒▒▒ ein ▒▒▒▒▒▒▒▒▒▒▒, der ▒▒▒▒▒ ▒▒▒▒ liegt nur in der ▒▒▒▒▒▒▒▒▒.", "stufe": 4, "titel": "▒▒▒▒ 4-01", "nummer": 1, "quelle": "▒▒▒▒▒▒▒▒▒▒ ▒▒▒▒▒▒", "gelesen": false}},
 {"nr": 183, "schritt": "stimme auf stufe 3", "ergebnis": {"x": -2, "y": 0, "id": 1, "nr": 0, "text": "Hier steht ein Platzhalter, der ▒▒▒▒▒ Text liegt nur in der ▒▒▒▒▒▒▒▒▒.", "stufe": 4, "titel": "Fund 4-01", "nummer": 1, "quelle": "Unbekannte Quelle", "gelesen": false}},
 {"nr": 184, "schritt": "stimme auf stufe 5", "ergebnis": {"x": -2, "y": 0, "id": 1, "nr": 0, "text": "Hier steht ein Platzhalter, der echte Text liegt nur in der Datenbank.", "stufe": 4, "titel": "Fund 4-01", "nummer": 1, "quelle": "Unbekannte Quelle", "gelesen": false}},
-{"nr": 185, "schritt": "alte sprache höchststufe", "ergebnis": "Höchststufe erreicht."}]
+{"nr": 185, "schritt": "alte sprache höchststufe", "ergebnis": "Höchststufe erreicht."},
+{"nr": 186, "schritt": "rabatt offen", "ergebnis": {"fund": {"punkte": null, "zustand": "offen", "forschung": "Wohnkomfort"}, "punkte": 1000, "naechste": {"dauer": 1200, "stufe": 1, "bedarf": {"energie": 20, "arbeiter": 5}, "kosten": {"Ferrit": 120, "Quarzit": 80}, "punkte": 40, "rabatt": 0.2}}},
+{"nr": 187, "schritt": "forschen mit rabatt", "ergebnis": "ok"},
+{"nr": 188, "schritt": "rabatt genutzt", "ergebnis": {"fund": {"punkte": null, "zustand": "genutzt", "forschung": "Wohnkomfort"}, "punkte": 960, "naechste": {"dauer": 1800, "stufe": 2, "bedarf": {"energie": 20, "arbeiter": 5}, "kosten": {"Ferrit": 225, "Quarzit": 150}, "punkte": 75}}},
+{"nr": 189, "schritt": "abbrechen", "ergebnis": "ok"},
+{"nr": 190, "schritt": "rabatt wieder da", "ergebnis": {"fund": {"punkte": null, "zustand": "offen", "forschung": "Wohnkomfort"}, "punkte": 1000, "naechste": {"dauer": 1200, "stufe": 1, "bedarf": {"energie": 20, "arbeiter": 5}, "kosten": {"Ferrit": 120, "Quarzit": 80}, "punkte": 40, "rabatt": 0.2}}},
+{"nr": 191, "schritt": "punkte statt rabatt", "ergebnis": {"fund": {"punkte": 384, "zustand": "punkte", "forschung": "Wohnkomfort"}, "punkte": 1384, "naechste": null}},
+{"nr": 192, "schritt": "punkte nur einmal", "ergebnis": {"fund": {"punkte": 384, "zustand": "punkte", "forschung": "Wohnkomfort"}, "punkte": 1384, "naechste": null}}]

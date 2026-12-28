@@ -4,6 +4,7 @@
 //   linke Maustaste ziehen = drehen (links/rechts) und neigen (hoch/runter)
 //   rechte Maustaste ziehen = verschieben, Mausrad = zoomen, Klick = Kachel wählen
 //   Touch: ein Finger drehen, zwei Finger zoomen und verschieben
+//   Handy-Ansicht (window.HANDY): ein Finger verschieben, zwei Finger zoomen, verschieben und drehen
 // Die Datei ist ein normales Skript (kein Modul), damit index.html auch per Doppelklick läuft.
 // three.js wird erst beim Start aus dem Netz nachgeladen.
 (function () {
@@ -16,8 +17,10 @@
   const KACHEL_HOEHE = 0.25;
   const NEIGUNG_START = Math.atan(1 / Math.SQRT2); // ≈ 35,3° = klassische Isometrie
   const NEIGUNG_MIN = 0.35, NEIGUNG_MAX = 1.35;
-  const ZOOM_MIN = 0.5, ZOOM_MAX = 4;
-  const KLICK_TOLERANZ = 5;   // Pixel: weniger Bewegung gilt als Klick, nicht als Ziehen
+  const HANDY = !!window.HANDY; // siehe src/handy-weiche.js; ohne sie gilt überall das Bisherige
+  const ZOOM_MIN = HANDY ? 0.8 : 0.5, ZOOM_MAX = HANDY ? 6 : 4;
+  const DREH_AB = 0.2;        // Handy: erst ab gut zehn Grad drehen, sonst dreht sich die Karte bei jedem Zoomen mit
+  const KLICK_TOLERANZ = HANDY ? 10 : 5;   // Pixel: weniger Bewegung gilt als Klick, nicht als Ziehen
 
   // Zustand einer Kachel als leuchtender Rand über der Bodentextur: Rot, Grün, Blau (0 bis 1), Stärke
   const RAND = {
@@ -33,7 +36,7 @@
   function erstelle(container, beiWahl) {
     let THREE = null;
     let daten = null;            // { ringe, gebaeude, gewaehlt, aussehen }
-    const ansicht = { winkel: Math.PI / 4, neigung: NEIGUNG_START, zoom: 1, mitteX: 0, mitteZ: 0 };
+    const ansicht = HANDY ? { winkel: 0.52, neigung: 0.95, zoom: 2.5, mitteX: 0, mitteZ: 0 } : { winkel: Math.PI / 4, neigung: NEIGUNG_START, zoom: 1, mitteX: 0, mitteZ: 0 };
     let szene, kamera, renderer, gruppe, raycaster, schildEbene;
     let hover = null;            // "q,r" der Kachel unter der Maus
     let kartenRadius = 5;
@@ -58,7 +61,7 @@
 
     function aufbauen() {
       renderer = new THREE.WebGLRenderer({ antialias: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, HANDY ? 2 : 1.5));
       renderer.setClearColor(0x0b1020);
       container.appendChild(renderer.domElement);
       schildEbene = document.createElement('div');
@@ -237,7 +240,7 @@
       const xs = punkte.map((p) => p[0]), zs = punkte.map((p) => p[1]);
       const mx = (Math.min(...xs) + Math.max(...xs)) / 2, mz = (Math.min(...zs) + Math.max(...zs)) / 2;
       const radiusNeu = Math.max(...punkte.map((p) => Math.hypot(p[0] - mx, p[1] - mz))) + GROESSE * 1.5;
-      if (!zeichneFelder.mitteGesetzt) { zeichneFelder.mitteGesetzt = true; ansicht.mitteX = mx; ansicht.mitteZ = mz; ansicht.zoom = 1.3; }
+      if (!zeichneFelder.mitteGesetzt) { zeichneFelder.mitteGesetzt = true; ansicht.mitteX = mx; ansicht.mitteZ = mz; ansicht.zoom = HANDY ? 1.9 : 1.3; }
       if (Math.abs(radiusNeu - kartenRadius) > 0.01) { kartenRadius = radiusNeu; groesseAnpassen(); }
       if (daten.boden) boden = daten.boden;
       const liste = daten.felder.map((f) => {
@@ -272,7 +275,7 @@
       const istArche = g.typ === 'arche';
       const stufe = Math.max(g.stufe, 0);
       const geplant = g.stufe === 0;        // noch nicht fertig gebaut → halb durchsichtig
-      const hoehe = istArche ? 1.6 : 0.5 + stufe * 0.25;
+      const hoehe = istArche ? 1.6 : HANDY ? 0.5 + Math.min(stufe, 4) * 0.2 : 0.5 + stufe * 0.25;   // Handy: niedriger, sonst verdecken sie die Kacheln dahinter
       const breite = istArche ? 1.1 : 0.9;
       const imBau = !!auftrag;             // Neubau oder Ausbau in der Bauliste → gelbes Gerüst
       const form = istArche
@@ -298,7 +301,7 @@
       el.firstChild.textContent = kurz;
       el.lastChild.textContent = geplant
         ? (auftrag && auftrag.bau_ende ? 'im Bau' : 'geplant')
-        : 'Stufe ' + g.stufe + (auftrag ? ' ↑' : '') + (ohneStrom ? ' · kein Strom' : '');
+        : (HANDY ? '' : 'Stufe ') + g.stufe + (auftrag ? ' ↑' : '') + (ohneStrom ? ' · kein Strom' : '');
       schildEbene.appendChild(el);
       schilder.push({ el, pos: new THREE.Vector3(x, boden + hoehe + 0.15, z) });
     }
@@ -347,6 +350,20 @@
         s.el.style.transform = `translate(${((v.x + 1) / 2) * b}px, ${((1 - v.y) / 2) * h}px) translate(-50%, ${s.mitte ? '-50%' : '-100%'})`;
         // Weiter hinten liegende Schilder unter die vorderen legen
         s.el.style.zIndex = String(Math.round((1 - v.z) * 1000));
+        if (HANDY) {
+          if (!s.b) { s.b = s.el.offsetWidth; s.h = s.el.offsetHeight; }
+          s.x = ((v.x + 1) / 2) * b - s.b / 2; s.y = ((1 - v.y) / 2) * h - (s.mitte ? s.h / 2 : s.h); s.vorn = -v.z - (s.mitte ? 10 : 0);
+        }
+      });
+      if (HANDY && zeigen) schilderLichten();
+    }
+    // Handy: Schilder, die sich überdecken würden, weglassen. Vorn geht vor hinten, Gebäude vor Vorkommen.
+    function schilderLichten() {
+      const da = [];
+      [...schilder].sort((p, q) => q.vorn - p.vorn).forEach((s) => {
+        const zu = da.some((d) => s.x < d.x + d.b + 3 && s.x + s.b > d.x - 3 && s.y < d.y + d.h + 2 && s.y + s.h > d.y - 2);
+        s.el.style.visibility = zu ? 'hidden' : '';
+        if (!zu) da.push(s);
       });
     }
 
@@ -368,6 +385,7 @@
       let start = null;          // für die Klick-Erkennung
       let gezogen = false;
       let pinchAbstand = 0;
+      let fingerWinkel = 0, gedreht = 0;   // nur Handy-Ansicht
 
       el.addEventListener('contextmenu', (e) => e.preventDefault());
 
@@ -375,7 +393,7 @@
         el.setPointerCapture(e.pointerId);
         zeiger.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (zeiger.size === 1) { start = { x: e.clientX, y: e.clientY }; gezogen = false; }
-        if (zeiger.size === 2) { pinchAbstand = pinchMass(); gezogen = true; }
+        if (zeiger.size === 2) { pinchAbstand = pinchMass(); fingerWinkel = pinchWinkel(); gedreht = 0; gezogen = true; }
       });
 
       el.addEventListener('pointermove', (e) => {
@@ -388,10 +406,11 @@
 
         if (zeiger.size === 2) {
           const neu = pinchMass();
-          if (pinchAbstand > 0) zoomen(neu / pinchAbstand);
+          if (HANDY && pinchAbstand > 0) zweiFinger(neu / pinchAbstand);
+          else if (pinchAbstand > 0) zoomen(neu / pinchAbstand);
           pinchAbstand = neu;
           verschieben(dx / 2, dy / 2);
-        } else if (e.buttons & 2 || e.shiftKey) {
+        } else if (HANDY || e.buttons & 2 || e.shiftKey) {
           verschieben(dx, dy);
         } else {
           ansicht.winkel -= dx * 0.008;
@@ -424,6 +443,17 @@
       function pinchMass() {
         const [a, b] = [...zeiger.values()];
         return Math.hypot(a.x - b.x, a.y - b.y);
+      }
+      function pinchWinkel() { const [a, b] = [...zeiger.values()]; return Math.atan2(b.y - a.y, b.x - a.x); }
+      // Zoomen um den Punkt zwischen den Fingern, drehen mit den Fingern
+      function zweiFinger(faktor) {
+        const [a, b] = [...zeiger.values()], rand = el.getBoundingClientRect(), vorher = ansicht.zoom;
+        zoomen(faktor);
+        const f = 1 - ansicht.zoom / vorher;
+        verschieben(((a.x + b.x) / 2 - rand.left - rand.width / 2) * f, ((a.y + b.y) / 2 - rand.top - rand.height / 2) * f);
+        const d = pinchWinkel() - fingerWinkel, dreh = Math.atan2(Math.sin(d), Math.cos(d));
+        fingerWinkel += dreh; gedreht += dreh;
+        if (Math.abs(gedreht) > DREH_AB) { ansicht.winkel += dreh; kameraSetzen(); }
       }
     }
 

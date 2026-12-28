@@ -3,7 +3,7 @@
 > Die wichtigste Datei für jede neue Session. Am Ende jeder Session aktualisieren.
 > Kurz halten: Stichpunkte, keine Romane. Erledigtes wandert nach einer Weile ins Archiv unten.
 
-**Zuletzt aktualisiert:** 28.12.2026 von Lutz' Claude (Funde aus Höhlen)
+**Zuletzt aktualisiert:** 28.12.2026 von Lutz' Claude (Handy-Ansicht)
 
 ## In Arbeit
 
@@ -42,6 +42,7 @@ Was wurde beschlossen – und warum? (Damit niemand in drei Wochen fragt „Wies
 
 ## Erledigt
 
+- 28.12.2026 Testversion: Eigene, vereinfachte Ansicht am Handy (Go von Lutz, mit Jan abgestimmt, `docs/testversion.md` Punkt 55). Am Laptop ändert sich nichts. Nur Browser, keine Migration. Noch nicht auf einem echten Handy geprüft.
 - 28.12.2026 Testversion: Technik-Funde machen Forschung billiger, Schritt 4 von 4 der Funde (Go von Lutz, `docs/testversion.md` Punkt 54). Braucht nach dem Merge die Supabase-Migration `technik_funde`.
 - 28.12.2026 Testversion: Forschung „Alte Sprache“, Schritt 3 von 4 der Funde (Go von Lutz, `docs/testversion.md` Punkt 53). Braucht nach dem Merge die Supabase-Migration `alte_sprache`.
 - 28.12.2026 Testversion: Das Tor in der 2D-Höhle geht auf, Schritt 2 von 4 der Funde (Go von Lutz, `docs/testversion.md` Punkt 52). Nur Browser, keine Migration.

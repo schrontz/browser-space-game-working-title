@@ -1,0 +1,83 @@
+/* Handy-Ansicht, ergänzt src/style.css. Wird nur am Handy geladen (src/handy-weiche.js), am Laptop gibt es diese Datei nicht. */
+:root { color-scheme: dark; --leiste: 76px; }  /* Höhe der Leiste unten, quer ihre Breite links */
+#spiel { font-size: 16px; }
+.kopf, .menue, .flaeche > .auftraege-box { display: none !important; }
+.flaeche { display: block; overflow: hidden; }
+.flaeche > .karte { position: absolute; inset: 0; }
+button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, summary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.schild { padding: 2px 7px; background: #0b1020d9; } .schild b, .schild small { display: inline; font-size: 12px; } .schild small { margin-left: 4px; color: #b4bcd8; }
+.vk-marke { width: 20px; height: 20px; font-size: 11px; line-height: 17px; }
+.h-i { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+#h-oben { position: absolute; z-index: 30; left: 10px; right: 10px; top: 10px; display: flex; gap: 8px; }
+#h-oben button { background: #141b33f2; border: 1px solid var(--rand); border-radius: 14px; min-height: 48px; padding: 0 12px; color: var(--text); font-weight: 600; display: flex; align-items: center; }
+.h-ort { flex: 1; } .h-ort .h-i { margin-left: auto; width: 18px; color: var(--leise); }
+.h-werte { gap: 14px; font-variant-numeric: tabular-nums; } .h-werte span { display: flex; align-items: center; gap: 5px; } .h-werte .h-i { width: 19px; }
+.h-werte span:first-child .h-i { color: #f5c542; } .h-werte span:last-child .h-i { color: #d78fb0; }
+#h-warn { position: absolute; z-index: 30; left: 10px; right: 10px; top: 66px; min-height: 46px; border-radius: 14px; background: #3a2a12f2; border: 1px solid var(--warn); color: #ffe0a3; display: flex; align-items: center; gap: 10px; padding: 0 12px; text-align: left; }
+#h-warn .h-i { width: 20px; } #h-warn .h-i:last-child { margin-left: auto; }
+#h-tipp { position: absolute; z-index: 30; left: 10px; right: 10px; top: 10px; margin: 0; padding: 12px 14px; background: #141b33f2; border: 1px solid var(--rand); border-radius: 14px; text-align: center; }
+#h-kreuz { position: absolute; z-index: 20; width: 84px; height: 84px; transform: translate(-50%, -50%); pointer-events: none; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 0 3px #000); }
+#h-start { position: absolute; z-index: 19; left: 0; top: 0; padding: 3px 10px; border-radius: 9px; background: #4cfaa8; color: #06241a; font-weight: 700; font-size: 14px; pointer-events: none; }
+#h-dunkel { position: absolute; inset: 0; z-index: 31; background: #060a18a6; }
+
+#h-leiste { position: absolute; z-index: 40; left: 0; right: 0; bottom: 0; height: var(--leiste); padding: 6px 4px 10px; background: #141b33fc; /* nicht ganz deckend: sonst schneidet mancher Browser die 3D-Karte dahinter falsch ab */ border-top: 1px solid var(--rand); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+#h-leiste button { position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; padding: 0; background: none; font-size: 13px; color: #aab3d1; border-radius: 12px; }
+#h-leiste [aria-current] { color: var(--akzent); font-weight: 600; background: #4fc1c61c; }
+#h-leiste em { position: absolute; top: 3px; left: calc(50% + 8px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--akzent); color: var(--bg); font: 700 12px/18px system-ui, sans-serif; }
+#h-leiste em.w { background: var(--warn); }
+
+#h-blatt { position: absolute; z-index: 35; left: 0; right: 0; bottom: var(--leiste); max-height: calc(100% - var(--leiste) - 70px); overflow-y: auto; overscroll-behavior: contain; background: #141b33fc; border-top: 1px solid var(--akzent); border-radius: 20px 20px 0 0; padding: 14px 16px; box-shadow: 0 -10px 30px #000a; }
+#h-blatt h3 { margin: 0 0 4px; font-size: 19px; } #h-blatt h3 .leise { font-weight: 400; } #h-blatt p { margin: 4px 0; } #h-blatt .leise, #h-seite .leise { color: var(--leise); }
+#h-blatt > button:not(.h-reihe), .h-zwei button { width: 100%; min-height: 50px; font-size: 17px; font-weight: 600; border-radius: 12px; margin: 10px 0 0; }
+.h-zwei { display: grid; grid-template-columns: 2fr 3fr; gap: 10px; }
+#h-blatt details { margin-top: 8px; } summary { min-height: 36px; padding: 6px 0; color: #b4bcd8; cursor: pointer; }
+.h-liste { margin: 8px 0; padding-left: 20px; } .h-liste li { margin: 4px 0; }
+#h-blatt h4, #h-seite h4 { margin: 16px 2px 8px; font-size: 15px; font-weight: 600; color: #b4bcd8; }
+
+#h-seite { position: absolute; z-index: 32; inset: 0 0 var(--leiste); background: var(--bg); overflow-y: auto; overscroll-behavior: contain; padding: 16px 14px 24px; }
+#h-seite h2 { font-size: 26px; margin: 2px 0; } .unter { color: var(--leise); margin: 0 0 12px; }
+.h-r, .h-f { display: block; width: 100%; text-align: left; color: var(--text); background: var(--flaeche); border: 1px solid var(--rand); border-radius: 14px; padding: 10px 14px 12px; margin-bottom: 8px; }
+.h-r.w { border-color: var(--warn); }
+.h-r .o, .h-f .o { display: flex; align-items: baseline; gap: 8px; font-size: 17px; } .o b { flex: 1; } .h-r .o span { font-variant-numeric: tabular-nums; font-weight: 600; }
+.h-r .u { display: flex; justify-content: space-between; font-size: 14px; color: #a3abc9; margin-top: 5px; font-variant-numeric: tabular-nums; }
+.h-r .bk { display: block; height: 6px; border-radius: 3px; background: var(--bg); margin-top: 8px; overflow: hidden; } .bk i { display: block; height: 100%; background: var(--akzent); } .bk i.v { background: var(--warn); }
+.h-r dl { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--rand); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; font-size: 15px; } .h-r dt { color: #c3cae2; } .h-r dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.h-f p { margin: 3px 0; font-size: 15px; } .h-f .o .leise { font-size: 14px; } .h-f button { width: 100%; min-height: 46px; margin-top: 8px; font-weight: 600; }
+.h-reihe { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 6px 14px; background: var(--flaeche); color: var(--text); border: 1px solid var(--rand); border-radius: 14px; margin: 0 0 8px; font-size: 17px; font-weight: 600; text-align: left; }
+.h-reihe > .h-i { color: #cfd8ff; } .h-reihe > span:not(.h-seg) { flex: 1; } .h-reihe small { font-weight: 400; font-size: 14px; color: #a3abc9; } .h-reihe span small { display: block; }
+.h-reihe.an { border-color: var(--akzent); background: #1a3a45; } .h-reihe.an > .h-i { color: var(--akzent); }
+.h-seg { display: flex; border: 1px solid var(--rand); border-radius: 10px; overflow: hidden; } .h-seg button { border-radius: 0; background: none; color: var(--text); padding: 0 11px; min-height: 44px; font-size: 15px; } .h-seg [aria-pressed=true] { background: var(--akzent); color: var(--bg); font-weight: 600; }
+.auftraege-box.h-auftraege { position: static; margin: 0; width: auto; max-width: none; max-height: none; font-size: 16px; padding: 4px 14px 14px; }
+.h-auftraege button.mini { min-width: 44px; min-height: 40px; font-size: 16px; } .h-auftraege .kopfzeile.teil:first-child { border: 0; }
+
+/* Kontinent, Planet, Sonnensystem: Die Seitenleiste wird zum Blatt, das man auf- und zuzieht */
+#h-griff, .panel { display: none; }
+body:not([data-ansicht=siedlung])[data-seite=karte] #h-griff { display: block; position: absolute; z-index: 26; left: 0; right: 0; bottom: calc(var(--leiste) + 34%); height: 30px; min-height: 0; padding: 0; background: var(--flaeche); border-top: 1px solid var(--rand); border-radius: 20px 20px 0 0; }
+#h-griff::before { content: ""; position: absolute; left: 50%; top: 11px; width: 44px; height: 5px; margin-left: -22px; border-radius: 3px; background: #5a6694; }
+body:not([data-ansicht=siedlung])[data-seite=karte] .panel { display: block; position: absolute; z-index: 25; left: 0; right: 0; bottom: var(--leiste); height: 34%; border: 0; padding: 4px 16px 16px; }
+body.h-gross:not([data-ansicht=siedlung])[data-seite=karte] #h-griff { bottom: calc(var(--leiste) + 68%); } body.h-gross:not([data-ansicht=siedlung]) .panel { height: 68% !important; }
+#kontinent, #planet, #sonnensystem { bottom: calc(var(--leiste) + 34% + 14px) !important; height: auto; }
+.panel button { min-height: 46px; }
+.forschung-ebene { z-index: 45; bottom: 0; padding: 8px; background: var(--bg); } .forschung-ebene .fenster { min-height: 100%; }
+.fehler { bottom: calc(var(--leiste) + 14px); z-index: 7000; width: max-content; }
+.gehalt-leiste { display: none; }
+.h-r .o b { overflow-wrap: anywhere; }
+#h-blatt .gehalt-leiste, #h-seite .gehalt-leiste { display: grid; margin: 0 0 8px; }
+#h-blatt .gehalt-liste { margin-top: 8px; }
+.h-kasten { background: var(--flaeche); border: 1px solid var(--rand); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; }
+.h-kasten p { margin: 4px 0; } .h-kasten h3 { margin: 12px 0 4px; font-size: 16px; } .h-kasten > :first-child { margin-top: 0; }
+.h-kasten button { min-height: 44px; margin-top: 6px; }
+
+/* Handy quer: Leiste links, Blatt rechts, dazwischen die Karte */
+@media (orientation: landscape) {
+  #h-leiste { top: 0; right: auto; width: var(--leiste); height: auto; padding: 4px; border-top: 0; border-right: 1px solid var(--rand); grid-auto-flow: row; grid-auto-rows: minmax(0, 1fr); }
+  #h-leiste button { font-size: 12px; gap: 1px; }
+  #h-oben, #h-tipp { left: calc(var(--leiste) + 10px); right: auto; width: min(340px, 45%); } #h-warn { left: calc(var(--leiste) + 10px); right: auto; width: min(340px, 45%); }
+  #h-blatt { left: auto; right: 0; top: 0; bottom: 0; width: min(340px, 42%); max-height: none; border-top: 0; border-left: 1px solid var(--akzent); border-radius: 0; }
+  #h-seite { inset: 0 0 0 var(--leiste); }
+  body:not([data-ansicht=siedlung])[data-seite=karte] #h-griff { display: none; }
+  body:not([data-ansicht=siedlung])[data-seite=karte] .panel { left: auto; top: 0; bottom: 0; width: min(340px, 42%); height: auto !important; border-left: 1px solid var(--rand); padding-top: 14px; }
+  #kontinent, #planet, #sonnensystem { left: var(--leiste) !important; right: min(340px, 42%) !important; bottom: 0 !important; width: auto; }
+}

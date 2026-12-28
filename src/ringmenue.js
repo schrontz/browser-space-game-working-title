@@ -15,7 +15,7 @@
 (function () {
   'use strict';
 
-  const WURZEL3 = Math.sqrt(3), GROESSE_MAX = 54, KLEIN = 44;   // Radius eines Sechsecks in Pixeln; unter KLEIN passen keine zweizeiligen Namen
+  const WURZEL3 = Math.sqrt(3), GROESSE_MAX = 54, KLEIN = window.HANDY ? 48 : 44;   // Radius eines Sechsecks in Pixeln; unter KLEIN passen keine zweizeiligen Namen
   const TIPP_SPERRE = 300;   // ms: Der Tipp, der das Menü öffnet, soll nicht gleich ein Sechseck darunter treffen
   // Symbole, 24 × 24, nur Linien
   const SYMBOLE = {
@@ -96,7 +96,8 @@
       el.hidden = !offen;
       if (!offen) { el.innerHTML = zuletzt = ''; kaertchen.zeige('', null); return; }
       ringe = Math.max(2, tiefe(eintraege()));
-      mass = Math.min(GROESSE_MAX, (container.clientWidth - 8) / (WURZEL3 * (2 * ringe + 1)), (container.clientHeight - 8) / (3 * ringe + 2));
+      const [b, h] = menue.frei ? menue.frei() : [container.clientWidth, container.clientHeight];   // frei: nur in der Handy-Ansicht gesetzt
+      mass = Math.min(GROESSE_MAX, (b - 8) / (WURZEL3 * (2 * ringe + 1)), (h - 8) / (3 * ringe + 2));
       const eb = ebenen(), oben = eb.length - 1;
       const html = eb.map((l, t) => l.liste.map(({ e, i }) => {
         const klasse = [l.wahl === e.id || (t === oben && detail === e.id) || e.an ? 'wahl' : '', l.wahl && l.wahl !== e.id ? 'rest' : '',
@@ -152,7 +153,8 @@
       if (war !== kaertchen.sichtbar()) geaendert();   // die Seitenleiste übernimmt oder gibt ab
     }).observe(container);
 
-    return { oeffne, schliesse, zeichne, stelle, gewaehlt, offen: () => offen, karteSichtbar: kaertchen.sichtbar };
+    const menue = { oeffne, schliesse, zeichne, stelle, gewaehlt, offen: () => offen, karteSichtbar: kaertchen.sichtbar };
+    return menue;
   }
 
   window.Ringmenue = { erstelle };

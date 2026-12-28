@@ -19,6 +19,8 @@ src/
   kaertchen.js         kleines Feld mit Text und Knöpfen auf einer Karte, z. B. neben dem Ringmenü
   hoehle.js            Höhle selbst erkunden: 2D-Spiel von oben, kennt das übrige Spiel nicht
   style.css
+  handy-weiche.js      entscheidet beim Start, ob die Handy-Ansicht gilt (window.HANDY), wird als erstes geladen
+  handy.css            Aussehen der Handy-Ansicht, wird nur am Handy geladen
   kern/
     grundlagen.js      Zustand, Hilfen, Server-Aufrufe, Spielwerte (regel), Andockstellen (modul)
     karte.js           Siedlungskarte: Daten an karte.js geben, Klicks annehmen
@@ -45,9 +47,10 @@ src/
     grafik.js          Auswahl der Grafikstufe im Menü (Detailliert oder Einfach)
     ansichten.js       blendet Forschung, Umwelt, Kontinent, Planet, Sonnensystem und Transporte erst ein, wenn sie
                        freigeschaltet sind, mit Hinweis „Neu: …“
+    handy.js           Handy-Ansicht: Leiste, Blatt, eigene Seiten (als letztes Modul geladen, am Laptop ohne Wirkung)
 ```
 
-Die Modulnamen sind dieselben wie unter `supabase/module/` (nur `ansichten`, `baumenue`, `boden`, `grafik`, `hoehlen`, `kontinentmenue` und `produktion` gibt es allein im Browser; die Höhlen-Regeln liegen in der Datenbank bei `kontinent`).
+Die Modulnamen sind dieselben wie unter `supabase/module/` (nur `ansichten`, `baumenue`, `boden`, `grafik`, `handy`, `hoehlen`, `kontinentmenue` und `produktion` gibt es allein im Browser; die Höhlen-Regeln liegen in der Datenbank bei `kontinent`).
 
 ## Wie die Dateien zusammenhängen
 
@@ -99,6 +102,17 @@ die Seitenleiste (`#panel`) scrollt für sich. Eigene Fenster (`.forschung-ebene
 in `.flaeche`: Dann liegen sie unter der Kopfzeile, und die Rohstoffe bleiben sichtbar. Scrollt in einem
 Fenster ein innerer Bereich, der bei jedem Laden neu gezeichnet wird, muss das Modul die Stelle merken
 (Beispiel: `zeichneForschung`).
+
+## Handy-Ansicht
+
+`handy-weiche.js` setzt `window.HANDY`. Ist es `false` (Laptop, Tablet, schmales Fenster), läuft alles wie ohne Handy-Ansicht.
+
+- Neues für das Handy gehört in `module/handy.js` und `handy.css`. Nur was tief in der Karte oder im Ring steckt, fragt dort selbst
+  nach `window.HANDY` (`karte.js`, `ringmenue.js`, `kaertchen.js`).
+- Kopfzeile und Seitenleiste laufen am Handy unsichtbar weiter. Ein neues Modul mit `auftraege()` oder Text in der Seitenleiste einer
+  Kachel erscheint deshalb von selbst, unter „Aufträge“ und unter „Alles zu dieser Kachel“.
+- Ein neuer Knopf in der Kopfzeile erscheint am Handy **nicht** von selbst. Er braucht einen Eintrag in `hMehr` oder bei „Wohin?“ (`hBlattHtml`).
+- Zum Testen am Laptop: in den Entwicklerwerkzeugen des Browsers (F12) ein Handy nachstellen und neu laden.
 
 ## Aussehen des Bodens
 

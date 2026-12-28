@@ -407,3 +407,12 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     - Jeder der 12 Funde der Stufe „Technik“ macht eine bestimmte Forschung einmalig 20 % billiger. Der Rabatt steht am Fund und im Forschungsbaum.
     - ❓ Er gilt für Punkte und Rohstoffe der nächsten Stufe, nicht für die Dauer. Wer abbricht, bekommt ihn zurück.
     - ❓ Ist die Forschung schon fertig, gibt es Forschungspunkte: 20 % der Punkte ihrer höchsten Stufe. Das gilt auch für schon gefundene.
+55. **Vereinfachte Ansicht am Handy** (Wunsch und Go von Lutz, mit Jan abgestimmt, 28.12.2026). Nur Browser, keine Migration, keine Spielregel geändert.
+    Am Laptop, am Tablet und in schmalen Fenstern bleibt alles wie bisher.
+    - Die Karte füllt den Bildschirm. Unten stehen nur Karte, Produktion, Aufträge, Forschung und Mehr, quer gehalten links.
+    - Ein Finger verschiebt die Karte, zwei Finger zoomen und drehen. Das Ringmenü bleibt, Kosten und Knopf stehen darunter.
+    - Wege und Trassen: Karte schieben, bis das Ziel im Kreuz liegt, dann „Bauen“.
+    - Oben links wechselt man zu Kontinent, Planet, Sonnensystem und zu anderen Siedlungen.
+    - Die alte Ansicht gibt es weiter: „Mehr“ → „Handy-Ansicht: Alt“, zurück über das Menü ⋯. Das merkt sich jedes Handy selbst.
+    - ❓ Annahmen von Claude: Als Handy zählt, was mit dem Finger bedient wird und an der kurzen Seite unter 600 Pixel hat. Am Handy
+      sind hohe Gebäude niedriger gezeichnet, und Schilder, die sich überdecken würden, fehlen, bis man näher heranzoomt.

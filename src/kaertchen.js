@@ -5,7 +5,7 @@
   'use strict';
 
   const RAND = 8, ABSTAND = 8;   // Pixel: Luft zum Rand der Karte und zu dem, woneben das Kärtchen steht
-  const KARTE_MIN = 560;         // schmalere Karten zeigen kein Kärtchen
+  const KARTE_MIN = window.HANDY ? Infinity : 560;   // schmalere Karten zeigen kein Kärtchen, die Handy-Ansicht nie: Dort steht alles im Blatt
 
   function erstelle(container) {
     const el = document.createElement('div');

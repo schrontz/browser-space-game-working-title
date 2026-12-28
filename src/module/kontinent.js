@@ -142,7 +142,7 @@ function kontinentPanel() {
     `Kacheln ${zahl(kach.genutzt)} von ${zahl(kach.max)} vergeben.` +
     (kontinent.kapazitaet ? ` Auf dem ganzen Planeten ${(stand.siedlungen || []).length} von ${ex.siedlungen_max} Siedlungen.` : '') + '</p>' +
     `<p class="leise">${bekannt} von ${kontinent.felder.length} Feldern bekannt. ` +
-    'Felder mit hellem Rand kann ein Erkundungstrupp erreichen. Ziehen dreht die Karte, Mausrad oder zwei Finger zoomen.</p>';
+    'Felder mit hellem Rand kann ein Erkundungstrupp erreichen. ' + (window.HANDY ? 'Ein Finger verschiebt die Karte, zwei Finger zoomen und drehen.' : 'Ziehen dreht die Karte, Mausrad oder zwei Finger zoomen.') + '</p>';
   const f = kFeldDaten();
   if (f && !feldAufKarte()) html = feldHtml(f) + html;   // zuerst, damit es am Handy gleich zu sehen ist
   else if (!f) html += '<p class="leise">Tippe auf ein Feld, dann öffnet sich sein Menü auf der Karte.</p>';

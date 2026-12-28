@@ -376,7 +376,7 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
     - ❓ Ohne Funde, nach „Abbrechen“ oder nach einem Einsturz bleibt die Höhle offen. Wer die Seite mittendrin schließt, fängt von vorn an.
     - Das 2D-Spiel läuft im Browser. Der Server begrenzt die Beute, kann einen verschwiegenen Einsturz aber nicht erkennen.
       Vor einer Öffnung für fremde Spieler noch einmal ansehen.
-    - Das Tor tief in der Höhle ist ein Platzhalter für spätere Artefakte.
+    - Das Tor tief in der Höhle war zuerst ein Platzhalter, seit Punkt 52 geht es auf.
 50. **Bestätigen am Ringmenü, Produktionsübersicht, Menü auf dem Kontinent** (Wünsche und Go von Lutz, 27.12.2026). Nur Browser, keine Migration, keine Spielregel geändert.
     - Kosten und Knopf stehen jetzt in einem Kärtchen direkt neben dem Ringmenü, für alle Aktionen: bauen, ausbauen, abbrechen, umziehen,
       abreißen, erkunden, Wege und Trassen. Eine gezeichnete Strecke bestätigt man an ihrem Ende. Rechts stehen weiter die ausführlichen Werte.
@@ -394,3 +394,8 @@ Wo Konzept-Dateien schon einen ❓-Vorschlag hatten, ist der übernommen. Alles 
       Reise erst nach der Rückkehr des Trupps.
     - Neue Ansicht „Funde“ ab dem ersten Fund, mit Wissen in Prozent und allen gefundenen Texten.
     - ❓ Schon untersuchte Höhlen bekommen ihren Fund nachträglich.
+52. **Das Tor in der Höhle, Schritt 2 der Funde** (Go von Lutz, mit Jan besprochen, 28.12.2026, `docs/funde.md`). Nur Browser, keine Migration.
+    - Das Tor an der tiefsten Stelle geht mit „Aktion“ auf. Dahinter liegen ein Teil der Rohstoffe und der Fund. Lesen kann man ihn, wenn der
+      Trupp heil zurück ist.
+    - ❓ Die Gesamtmenge an Rohstoffen bleibt gleich, ein Teil davon liegt jetzt hinter dem Tor.
+    - ❓ Wer das Tor nicht findet, bekommt den Fund trotzdem.

@@ -85,7 +85,8 @@ function erzeuge(seed, roh, menge) {
     }
     const torPlatz = wand.filter((w) => w.vorn).sort((a, b) => b.d - a.d)[0];
     if (torPlatz) k[I(torPlatz.x, torPlatz.y)] = TOR;
-    const funde = new Map(); let gewicht = 0;
+    const tor = torPlatz && { x: torPlatz.x, y: torPlatz.y, g: 2, offen: false };   // dahinter liegt der Fund und so viel wie an den besten Stellen
+    const funde = new Map(); let gewicht = tor ? tor.g : 0;
     const frei = wand.filter((w) => w !== torPlatz).sort(() => z() - 0.5).sort((a, b) => (b.vorn - a.vorn));
     for (let n = 0; n < W.funde; n++) {
       // über alle Tiefen verteilen, mit Abstand zueinander
@@ -96,9 +97,9 @@ function erzeuge(seed, roh, menge) {
       k[I(w.x, w.y)] = FUND; funde.set(I(w.x, w.y), { x: w.x, y: w.y, g: g0, rest: W.schlaege });
     }
     // Menge auf die Fundstellen verteilen, tiefer liegt mehr. Der Rest vom Runden kommt in die letzte.
-    const liste = [...funde.values()]; let rest = menge;
+    const liste = [...(tor ? [tor] : []), ...funde.values()]; let rest = menge;
     liste.forEach((a, n) => { a.menge = n === liste.length - 1 ? rest : Math.floor(menge * a.g / gewicht / 10) * 10; rest -= a.menge; });
-    return { k, weit, tief, funde, sx, sy, roh, deko: k.map(() => z()) };
+    return { k, weit, tief, funde, tor, sx, sy, roh, deko: k.map(() => z()) };
   }
 }
 
@@ -122,7 +123,7 @@ function neu(plan) {
   H = erzeuge(plan.seed, plan.rohstoff, plan.menge);
   s = { art: 'start', wahl: 0, zeit: 0, x: H.sx, y: H.sy, vx: H.sx, vy: H.sy, weg: 1, dir: 'runter', schritte: 0,
     spur: [], trupp: W.trupp, beute: 0, bruch: 0, beben: 9, risse: [], staub: [], wackeln: 0, unverwundbar: 0, flucht: null,
-    gesehen: new Uint8Array(W.breite * W.hoehe), text: null, zahl: null, schlag: 0, geroell: new Map(), torGesehen: false };
+    gesehen: new Uint8Array(W.breite * W.hoehe), text: null, zahl: null, schlag: 0, geroell: new Map() };
   sehen();
 }
 const sage = (zeilen, danach) => { s.text = { zeilen, danach, t: 0 }; };
@@ -161,7 +162,7 @@ function aktion() {
   if (s.art === 'ende') { if (s.warte <= 0) zu(); return; }
   if (s.art === 'frage') {
     if (s.wahl === 1) s.art = 'spiel';
-    else ende(true, s.beute ? ['Zurück!', '', 'Der Trupp bringt', tausend(s.beute) + ' ' + H.roh, 'mit.'] : ['Zurück!', '', 'Der Trupp kommt', 'ohne Fund heraus.', 'Die Höhle bleibt', 'offen.']);
+    else ende(true, s.beute ? ['Zurück!', '', 'Der Trupp bringt', tausend(s.beute) + ' ' + H.roh, ...(H.tor && H.tor.offen ? ['und etwas Altes', 'mit.'] : ['mit.'])] : ['Zurück!', '', 'Der Trupp kommt', 'ohne Fund heraus.', 'Die Höhle bleibt', 'offen.']);
     return;
   }
   if (s.weg < 1 || s.schlag > 0) return;
@@ -172,11 +173,20 @@ function aktion() {
   } else if (k === GEROELL) {
     const n = s.geroell.get(I(x, y)) - 1; s.schlag = 0.28; splitter(x, y); piep(140, 0.08, 'square', 0.05, 70);
     if (n <= 0) { H.k[I(x, y)] = BODEN; s.geroell.delete(I(x, y)); } else s.geroell.set(I(x, y), n);
-  } else if (k === TOR) { piep(98, 0.6, 'triangle', 0.1); sage(['Ein glattes Tor', 'mit fremden', 'Zeichen.'], () => sage(['Es bleibt zu.', 'Noch …'])); }
+  } else if (k === TOR) {
+    if (H.tor.offen) sage(['Die Kammer ist', 'jetzt leer.']);
+    else { piep(98, 0.6, 'triangle', 0.1); sage(['Ein glattes Tor', 'mit fremden', 'Zeichen.'], () => sage(['Eine Hand passt', 'genau hinein.'], torAuf)); }
+  }
   else if (k === AUSGANG) { s.art = 'frage'; s.wahl = 0; }
 }
 function richtung(r) {                      // einzelner Tastendruck für Menüs
   if ((s.art === 'start' || s.art === 'frage') && (r === 'hoch' || r === 'runter')) { s.wahl = 1 - s.wahl; piep(440, 0.04); }
+}
+// Das Tor gibt frei, was dahinter liegt. Was der Fund ist, steht erst im Bericht: Der Server schickt ihn, wenn der Trupp heil draußen ist.
+function torAuf() {
+  H.tor.offen = true; s.beute += H.tor.menge; s.zahl = { x: H.tor.x, y: H.tor.y, t: 1.1, z: '+' + H.tor.menge };
+  s.wackeln = 0.35; piep(70, 0.7, 'triangle', 0.1, 140); [392, 523, 659].forEach((h, i) => setTimeout(() => piep(h, 0.2, 'triangle', 0.08), 500 + i * 130));
+  sage(['Das Tor geht auf.', 'Dahinter liegt', H.roh + ' …'], () => sage(['… und etwas, das', 'nicht von uns', 'stammt.'], () => sage(['Wir nehmen es', 'mit. Draußen', 'sehen wir nach.'])));
 }
 const karteUm = () => { if (s.text) return; if (s.art === 'spiel') s.art = 'karte'; else if (s.art === 'karte') s.art = 'spiel'; };
 function splitter(x, y) { for (let i = 0; i < 7; i++) s.staub.push({ x: x * 16 + 8, y: y * 16 + 8, dx: (Math.random() - 0.5) * 60, dy: -20 - Math.random() * 40, t: 0.4 }); }
@@ -246,6 +256,9 @@ function zeichneKachel(x, y, px, py) {
     return;
   }
   if (k === AUSGANG) { R(3, px, py, 16, 16); R(0, px + 2, py + 3, 12, 13); R(0, px + 4, py + 1, 8, 2); R(1, px + 2, py + 13, 12, 3); return; }
+  if (k === TOR && H.tor.offen) {           // Torflügel zur Seite geschoben, dahinter die leere Kammer
+    R(3, px, py, 16, 16); R(1, px, py + 1, 3, 14); R(1, px + 13, py + 1, 3, 14); R(2, px + 4, py + 11, 8, 4); R(1, px + 5, py + 12, 6, 2); return;
+  }
   if (k === TOR) { R(3, px, py, 16, 16); R(1, px + 1, py + 1, 14, 14); R(2, px + 7, py + 1, 2, 14); R(3, px + 5, py + 5, 6, 6); R(0, px + 6, py + 6, 4, 4); if (s.zeit % 2 < 1) R(2, px + 7, py + 7, 2, 2); R(3, px + 3, py + 3, 1, 3); R(3, px + 12, py + 10, 1, 3); return; }
   // Boden
   R(1, px, py, 16, 16);
